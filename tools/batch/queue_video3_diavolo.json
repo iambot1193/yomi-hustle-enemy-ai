@@ -1,0 +1,20 @@
+{
+ "matches": [
+  {
+   "vclock": true,
+   "no_turn_ui": true,
+   "p1": "Diavolo",
+   "p2": "Cowboy",
+   "variant": "video3_diavolo",
+   "seed": 16000,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  }
+ ]
+}

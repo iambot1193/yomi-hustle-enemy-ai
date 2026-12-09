@@ -1,0 +1,20 @@
+{
+ "matches": [
+  {
+   "vclock": true,
+   "no_turn_ui": true,
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "video1_boss",
+   "seed": 14000,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  }
+ ]
+}

@@ -49,6 +49,12 @@ func _batch_boot(path):
 	# baixa sem o vsync.
 	OS.vsync_enabled = false
 	Engine.target_fps = 60
+	# Aviso vanilla de assinatura do Workshop (ui/ModWarningWindow) cobre a luta
+	# e ninguem clica no lote: fica escondido so neste processo.
+	var warn = main.find_node("ModWarningWindow", true, false)
+	if warn != null:
+		warn.hide()
+		warn.connect("visibility_changed", warn, "hide")
 	cfg["boot_ms"] = OS.get_ticks_msec()
 	Global.set_meta("ai_batch", cfg)
 	main._on_game_started(true)

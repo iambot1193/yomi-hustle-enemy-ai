@@ -4,7 +4,35 @@ Mod para o jogo de luta por turnos simultâneos [Your Only Move Is HUSTLE](https
 
 *English summary: a Godot 3.5 / GDScript mod that adds a simulation-based AI opponent to a simultaneous-turn fighting game. Each turn it simulates candidate moves for both players in a "ghost" copy of the match, builds a payoff matrix and plays the mixed-strategy equilibrium (regret matching) under a per-decision time budget. Includes a headless batch runner with deterministic seeds, mirrored pairs and SPRT for A/B testing engine changes, plus crash-dump tooling that recovers the GDScript call stack from Windows minidumps.*
 
+![Round final: a IA no Boss (P1) contra a IA no Hard (P2)](docs/media/final_round.gif)
+
+*Últimos 12 s de uma partida IA x IA: Cowboy no Boss (P1) vence Cowboy no Hard (P2) com 794 de HP sobrando. O tempo em que a IA pensa foi cortado.*
+
+[Ver o vídeo completo no navegador](https://iambot1193.github.io/yomi-hustle-enemy-ai/): quatro partidas, inclusive dois personagens de mod.
+
+| Cena | Resultado |
+|---|---|
+| Boss x Hard, Cowboy espelho | Boss vence, 794 HP |
+| Hard x Medium, Ninja espelho | Hard vence, 681 HP |
+| Diavolo (mod) x Cowboy, Hard x Hard | Cowboy vence, 562 HP |
+| Undyne (mod) x Wizard, Hard x Hard | Wizard vence, 1146 HP |
+
 ## Como funciona
+
+```mermaid
+flowchart LR
+    T[Turno abre] --> F1[Fase 1<br/>simula 1 variante<br/>de cada golpe]
+    F1 --> C[Corta para<br/>os 3 melhores]
+    C --> F2[Fase 2<br/>todas as variantes,<br/>nossas e do oponente]
+    F2 --> M[Matriz 3 x 3<br/>de resultados]
+    M --> E[Equilíbrio por<br/>regret matching]
+    E --> X[Extensão seletiva<br/>de quem fica livre]
+    X --> D{Dificuldade}
+    D -->|Medium / Hard| R[às vezes troca por<br/>um golpe pior]
+    D -->|Boss| S[sorteia pela<br/>estratégia mista]
+    R --> L[Trava o painel]
+    S --> L
+```
 
 A cada turno a IA:
 
@@ -22,6 +50,14 @@ Tudo dentro de um prazo por decisão: 1,5 s em Easy, Medium e Hard, e até 6 s n
 - **Boss:** não erra de propósito e tem mais tempo para pensar.
 
 ## Números (medidos em lote, jogo atualizado em 2026-12-08)
+
+![Escada de dificuldade](docs/media/ladder.svg)
+
+![Testes A/B contra a IA original](docs/media/ab_tests.svg)
+
+O único teste com efeito claro piorou a IA: analisar 6 golpes por decisão em vez de 3 não cabe no prazo de 1,5 s. Os outros ficaram dentro do ruído, por isso nenhum virou padrão.
+
+![Tempo por decisão](docs/media/timing.svg)
 
 | Medida | Resultado |
 |---|---|
@@ -48,8 +84,16 @@ tools/batch/           testes em lote sem interface: run_batch.py, filas, relat�
 tools/dump/            leitura de dump do Windows: pilha GDScript, método chamado em null
 tools/build/           deploy.ps1 (confere a sintaxe, tira o BOM e empacota o zip do mod)
 tools/tests/           testes Python da lógica
+tools/media/           record.py (grava o fim de uma partida em GIF/MP4) e charts.py (gráficos SVG)
+docs/index.html        página que toca o vídeo (GitHub Pages)
 docs/ESTADO_ATUAL.md   diário técnico completo (em português, §86 é o mais recente)
 ```
+
+## Variante 2v1 / 2v2
+
+`mods/EnemyLocalCoop` coloca dois humanos contra uma ou duas IAs, em cima do mod MultiHustle (experimental; o MultiHustle está desligado nesta máquina).
+
+![2v2 local: dois humanos contra duas IAs](assets/novoui.PNG)
 
 ## Testes em lote
 
@@ -58,6 +102,8 @@ docs/ESTADO_ATUAL.md   diário técnico completo (em português, §86 é o mais 
 - **Relógio virtual e semente fixa:** a mesma fila dá o mesmo resultado.
 - **Pares espelhados:** o mesmo confronto roda duas vezes, com a mudança testada em cada lado, para o desequilíbrio entre personagens não contaminar o resultado.
 - **SPRT:** o lote para sozinho quando a diferença já está decidida.
+
+Para gravar: `python tools/media/record.py tools/batch/queue_video1_boss.json saida.mp4 --tail 12 --caption "texto"` roda a fila, copia a janela do jogo com `PrintWindow` (funciona com ela coberta) e, quando a partida acaba, salva os últimos segundos sem os quadros parados. MP4 usa o ffmpeg do pacote `imageio-ffmpeg`.
 
 Os relatórios ficam em `tools/batch/analysis/`. Uma lição medida aqui: braços de 20 partidas deram ganhos falsos duas vezes, por isso as comparações usam 40 ou mais por braço.
 

@@ -1,0 +1,20 @@
+{
+ "matches": [
+  {
+   "vclock": true,
+   "no_turn_ui": true,
+   "p1": "Undyne",
+   "p2": "Wizard",
+   "variant": "video4_undyne",
+   "seed": 16002,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  }
+ ]
+}
