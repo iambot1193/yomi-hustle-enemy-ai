@@ -1,0 +1,265 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "v4_x_crua",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "crua",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "variant": "crua_x_v4",
+   "seat1": {
+    "engine": "crua",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Wizard",
+   "variant": "v4_x_crua",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "crua",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Ninja",
+   "variant": "crua_x_v4",
+   "seat1": {
+    "engine": "crua",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "variant": "v4_x_crua",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "crua",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Robot",
+   "p2": "Ninja",
+   "variant": "crua_x_v4",
+   "seat1": {
+    "engine": "crua",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "v4_x_crua",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "crua",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "crua_x_v4",
+   "seat1": {
+    "engine": "crua",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "v4_x_crua",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "crua",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Cowboy",
+   "variant": "crua_x_v4",
+   "seat1": {
+    "engine": "crua",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Robot",
+   "variant": "v4_x_crua",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "crua",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Robot",
+   "p2": "Cowboy",
+   "variant": "crua_x_v4",
+   "seat1": {
+    "engine": "crua",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "v4_x_crua",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "crua",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "variant": "crua_x_v4",
+   "seat1": {
+    "engine": "crua",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Robot",
+   "variant": "v4_x_crua",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "crua",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Robot",
+   "p2": "Wizard",
+   "variant": "crua_x_v4",
+   "seat1": {
+    "engine": "crua",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "v4_x_crua",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "crua",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "variant": "crua_x_v4",
+   "seat1": {
+    "engine": "crua",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "v4_x_crua",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "crua",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "crua_x_v4",
+   "seat1": {
+    "engine": "crua",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  }
+ ],
+ "repeat": 1
+}

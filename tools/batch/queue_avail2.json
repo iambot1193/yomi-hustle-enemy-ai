@@ -1,0 +1,34 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "variant": "noui",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "log_avail": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Wizard",
+   "variant": "noui",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "log_avail": true,
+   "no_turn_ui": true
+  }
+ ]
+}

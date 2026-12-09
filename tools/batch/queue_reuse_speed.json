@@ -1,0 +1,149 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "base",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "reuse",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "obj_reuse": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Wizard",
+   "variant": "base",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Wizard",
+   "variant": "reuse",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "obj_reuse": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "variant": "base",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "variant": "reuse",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "obj_reuse": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "base",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "reuse",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "obj_reuse": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "base",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "reuse",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "obj_reuse": true
+  }
+ ]
+}

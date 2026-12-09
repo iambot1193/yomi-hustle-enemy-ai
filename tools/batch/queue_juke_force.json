@@ -1,0 +1,1092 @@
+{
+ "matches": [
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "juke_new_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "juke_new_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "juke_old_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "juke_old_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "juke_mirror_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "juke_mirror_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "juke_mirror_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "juke_mirror_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "juke_mirror_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "juke_mirror_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "juke_mirror_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "juke_mirror_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": -1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "juke_force": 1
+   },
+   "no_turn_ui": true
+  }
+ ]
+}

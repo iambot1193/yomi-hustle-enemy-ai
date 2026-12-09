@@ -1,0 +1,21 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "pos_update",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 14000,
+   "log_sv": true,
+   "no_turn_ui": true,
+   "vclock": true
+  }
+ ]
+}

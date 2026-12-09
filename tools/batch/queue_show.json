@@ -1,0 +1,284 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Wizard",
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Robot",
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Robot",
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "easy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Wizard",
+   "variant": "easy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "variant": "easy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "easy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "easy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Robot",
+   "variant": "easy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "easy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Robot",
+   "variant": "easy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "easy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "easy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  }
+ ]
+}

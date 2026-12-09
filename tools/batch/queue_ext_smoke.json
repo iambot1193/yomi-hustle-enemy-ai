@@ -1,0 +1,55 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "EXT_W": 1
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 7000,
+   "pair": "Ninja-Ninja-7000",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "EXT_W": 1
+    }
+   },
+   "seed": 7000,
+   "pair": "Ninja-Ninja-7000",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  }
+ ],
+ "sprt": {
+  "p0": 0.5,
+  "p1": 0.6,
+  "alpha": 0.05,
+  "beta": 0.05,
+  "min_pairs": 10
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "easy_cont",
+   "seat1": {
+    "difficulty": 0
+   },
+   "seat2": {
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Robot",
+   "variant": "easy_cont",
+   "seat1": {
+    "difficulty": 0
+   },
+   "seat2": {
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "easy_cont",
+   "seat1": {
+    "difficulty": 0
+   },
+   "seat2": {
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "easy_cont",
+   "seat1": {
+    "difficulty": 0
+   },
+   "seat2": {
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "easy_noui",
+   "seat1": {
+    "difficulty": 0
+   },
+   "seat2": {
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Robot",
+   "variant": "easy_noui",
+   "seat1": {
+    "difficulty": 0
+   },
+   "seat2": {
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "easy_noui",
+   "seat1": {
+    "difficulty": 0
+   },
+   "seat2": {
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "easy_noui",
+   "seat1": {
+    "difficulty": 0
+   },
+   "seat2": {
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  }
+ ]
+}

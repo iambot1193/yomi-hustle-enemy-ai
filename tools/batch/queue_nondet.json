@@ -1,0 +1,154 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "nondet",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "obj_fast": true,
+   "copy_check": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Wizard",
+   "variant": "nondet",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "obj_fast": true,
+   "copy_check": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "variant": "nondet",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "obj_fast": true,
+   "copy_check": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "nondet",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "obj_fast": true,
+   "copy_check": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "nondet",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "obj_fast": true,
+   "copy_check": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Robot",
+   "variant": "nondet",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "obj_fast": true,
+   "copy_check": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "nondet",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "obj_fast": true,
+   "copy_check": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Robot",
+   "variant": "nondet",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "obj_fast": true,
+   "copy_check": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "nondet",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "obj_fast": true,
+   "copy_check": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "nondet",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "obj_fast": true,
+   "copy_check": true
+  }
+ ]
+}

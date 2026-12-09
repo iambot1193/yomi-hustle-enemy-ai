@@ -1,0 +1,14 @@
+# resultados e artefatos locais (grandes ou com caminhos da máquina)
+tools/batch/out/
+observer/
+crashdumps/
+backups/
+*.log
+*.dmp
+*.jsonl
+batch.json
+__pycache__/
+.claude/
+docs/a fazer.txt
+docs/README.md
+docs/AIController - Copy.txt

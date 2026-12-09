@@ -1,0 +1,101 @@
+{
+ "matches": [
+  {
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream",
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "ctrl"
+  },
+  {
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream",
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "kill5s",
+   "test_kill_child_ms": 5000
+  },
+  {
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream",
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "kill25s",
+   "test_kill_child_ms": 25000
+  },
+  {
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream",
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "kill40s",
+   "test_kill_child_ms": 40000
+  },
+  {
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream",
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "quit_menu",
+   "test_quit_ms": 25000,
+   "test_quit_how": "menu"
+  },
+  {
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream",
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "quit_prog",
+   "test_quit_ms": 25000,
+   "test_quit_how": "program"
+  }
+ ]
+}

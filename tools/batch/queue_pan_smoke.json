@@ -1,0 +1,158 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "pan_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "pan_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Robot",
+   "variant": "pan_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "pan_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Diavolo",
+   "variant": "pan_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Yharim",
+   "variant": "pan_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Yharim",
+   "p2": "Sans",
+   "variant": "pan_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Sans",
+   "p2": "Undyne",
+   "variant": "pan_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Undyne",
+   "p2": "Chara",
+   "variant": "pan_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Chara",
+   "p2": "Beast (Remastered)",
+   "variant": "pan_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Beast (Remastered)",
+   "p2": "Ninja",
+   "variant": "pan_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  }
+ ]
+}

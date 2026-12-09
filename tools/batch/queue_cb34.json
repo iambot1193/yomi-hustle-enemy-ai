@@ -1,0 +1,340 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "variant": "v3",
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "v3",
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Robot",
+   "variant": "v3",
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Cowboy",
+   "variant": "v3",
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "v3",
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Cowboy",
+   "variant": "v3",
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Robot",
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Cowboy",
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Cowboy",
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "variant": "v3",
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "v3",
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Robot",
+   "variant": "v3",
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Cowboy",
+   "variant": "v3",
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "v3",
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Cowboy",
+   "variant": "v3",
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Robot",
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Cowboy",
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Cowboy",
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  }
+ ]
+}

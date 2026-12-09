@@ -1,0 +1,260 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Ninja",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Cowboy",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Wizard",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Ninja",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Cowboy",
+   "variant": "reuse_check",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "copy_check": true,
+   "copy_check_mode": "reuse",
+   "no_turn_ui": true
+  }
+ ]
+}

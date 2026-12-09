@@ -1,0 +1,379 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Wizard",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Robot",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Ninja",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Cowboy",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Robot",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Robot",
+   "p2": "Ninja",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Robot",
+   "p2": "Cowboy",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Robot",
+   "p2": "Wizard",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Robot",
+   "p2": "Mutant",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "roster_stream",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  }
+ ]
+}

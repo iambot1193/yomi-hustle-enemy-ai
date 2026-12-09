@@ -1,0 +1,424 @@
+{
+ "matches": [
+  {
+   "p1": "Diavolo",
+   "p2": "Ninja",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Diavolo",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Cowboy",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Diavolo",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "YOMI CATCH",
+   "p2": "Ninja",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "YOMI CATCH",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "YOMI CATCH",
+   "p2": "Cowboy",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "YOMI CATCH",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Yharim",
+   "p2": "Ninja",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Yharim",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Yharim",
+   "p2": "Cowboy",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Yharim",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Sans",
+   "p2": "Ninja",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Sans",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Sans",
+   "p2": "Cowboy",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Sans",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Undyne",
+   "p2": "Ninja",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Undyne",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Undyne",
+   "p2": "Cowboy",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Undyne",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Chara",
+   "p2": "Ninja",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Chara",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Chara",
+   "p2": "Cowboy",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Chara",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Beast (Remastered)",
+   "p2": "Ninja",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Beast (Remastered)",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Beast (Remastered)",
+   "p2": "Cowboy",
+   "variant": "modtab_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Beast (Remastered)",
+   "variant": "modtab_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_avail": true
+  }
+ ]
+}

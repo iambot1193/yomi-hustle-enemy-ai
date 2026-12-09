@@ -1,0 +1,108 @@
+{
+ "matches": [
+  {
+   "p1": "Diavolo",
+   "p2": "Diavolo",
+   "variant": "holder_p1",
+   "seed": 15000,
+   "pair": "Diavolo-15000",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "log_avail": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "AIM_FIRST": 1
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "AIM_FIRST": 0
+    }
+   }
+  },
+  {
+   "p1": "Sans",
+   "p2": "Sans",
+   "variant": "holder_p1",
+   "seed": 15000,
+   "pair": "Sans-15000",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "log_avail": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "AIM_FIRST": 1
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "AIM_FIRST": 0
+    }
+   }
+  },
+  {
+   "p1": "Undyne",
+   "p2": "Undyne",
+   "variant": "holder_p1",
+   "seed": 15000,
+   "pair": "Undyne-15000",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "log_avail": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "AIM_FIRST": 1
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "AIM_FIRST": 0
+    }
+   }
+  },
+  {
+   "p1": "Chara",
+   "p2": "Chara",
+   "variant": "holder_p1",
+   "seed": 15000,
+   "pair": "Chara-15000",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "log_avail": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "AIM_FIRST": 1
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "AIM_FIRST": 0
+    }
+   }
+  }
+ ]
+}

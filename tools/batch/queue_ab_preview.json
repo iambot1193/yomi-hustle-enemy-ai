@@ -1,0 +1,6 @@
+{"matches": [
+  {"p1": "Ninja", "p2": "Cowboy", "variant": "base"},
+  {"p1": "Ninja", "p2": "Cowboy", "variant": "sem_previa", "no_preview_ghost": true},
+  {"p1": "Ninja", "p2": "Cowboy", "variant": "base"},
+  {"p1": "Ninja", "p2": "Cowboy", "variant": "sem_previa", "no_preview_ghost": true}
+], "repeat": 1}

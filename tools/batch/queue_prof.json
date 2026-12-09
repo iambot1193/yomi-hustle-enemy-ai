@@ -1,0 +1,12 @@
+{"matches": [
+  {"p1": "Ninja", "p2": "Cowboy", "variant": "prof59"},
+  {"p1": "Ninja", "p2": "Wizard", "variant": "prof59"},
+  {"p1": "Ninja", "p2": "Robot", "variant": "prof59"},
+  {"p1": "Ninja", "p2": "Mutant", "variant": "prof59"},
+  {"p1": "Cowboy", "p2": "Wizard", "variant": "prof59"},
+  {"p1": "Cowboy", "p2": "Robot", "variant": "prof59"},
+  {"p1": "Cowboy", "p2": "Mutant", "variant": "prof59"},
+  {"p1": "Wizard", "p2": "Robot", "variant": "prof59"},
+  {"p1": "Wizard", "p2": "Mutant", "variant": "prof59"},
+  {"p1": "Robot", "p2": "Mutant", "variant": "prof59"}
+], "repeat": 1}

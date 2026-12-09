@@ -1,0 +1,45 @@
+extends "res://SoupModOptions/ModOptions.gd"
+
+func _ready():
+	var my_menu = generate_menu("_EnemyAIOptions", "AI Opponent Options")
+	var player_dropdown = my_menu.add_dropdown_menu("target_player", "IA controla", 2)
+	player_dropdown.add_item("Desligada")
+	player_dropdown.add_item("Player 1")
+	player_dropdown.add_item("Player 2")
+	_add_difficulty_dropdown(my_menu, "difficulty", "Dificuldade", 1)
+	my_menu.add_label("lbl_diff", "Easy: sem simulacao. Medium e Hard: erram de proposito as vezes (Medium mais). Boss: sem erro e pensa ate ~6 s por turno.")
+	add_menu(my_menu)
+
+# Menu so com as 2 opcoes acima (pedido do usuario, 2026-12-09). Opcao que saiu do menu
+# pode continuar salva no _EnemyAIOptions.json antigo (ex.: modo show ligado); aqui ela
+# vale sempre o padrao, e chave sem valor nao quebra o get_setting do SoupModOptions.
+# Lote nao le estas opcoes (usa a fila).
+const _FIXED = {"experimental_speedup": true, "v4_1v1": true}
+
+func get_setting(internal_name, setting):
+	if internal_name == "_EnemyAIOptions" and not setting in ["target_player", "difficulty"]:
+		return _FIXED.get(setting)
+	return .get_setting(internal_name, setting)
+
+func _add_difficulty_dropdown(my_menu, key, label, default = 0):
+	var dropdown = my_menu.add_dropdown_menu(key, label, default)
+	dropdown.add_item("Easy")
+	dropdown.add_item("Medium")
+	dropdown.add_item("Hard")
+	dropdown.add_item("Boss")
+	return dropdown
+
+# O SoupModOptions conecta os sinais do menu a "_<nome-do-menu>_<evento>" neste
+# no exista ou nao o metodo; sem estes stubs todo startup loga "Method not
+# found" pro late_init. Mesmos stubs que o EnemyLocalCoop ja tinha.
+func __EnemyAIOptions_late_init(_node):
+	pass
+
+func __EnemyAIOptions_opened(_node):
+	pass
+
+func __EnemyAIOptions_closed(_node):
+	pass
+
+export var min_value = 0
+export var max_value = 100

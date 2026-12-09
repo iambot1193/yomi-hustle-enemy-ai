@@ -1,0 +1,34 @@
+{
+ "matches": [
+  {
+   "p1": "Diavolo",
+   "p2": "Ninja",
+   "variant": "stream_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Diavolo",
+   "variant": "stream_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  }
+ ]
+}

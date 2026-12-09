@@ -1,0 +1,244 @@
+{
+ "matches": [
+  {
+   "p1": "Diavolo",
+   "p2": "Ninja",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Diavolo",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "YOMI CATCH",
+   "p2": "Ninja",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "YOMI CATCH",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Undyne",
+   "p2": "Ninja",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Undyne",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Yharim",
+   "p2": "Ninja",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Yharim",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Goon",
+   "p2": "Ninja",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Goon",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Beast (Remastered)",
+   "p2": "Ninja",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Beast (Remastered)",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Sans",
+   "p2": "Ninja",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Sans",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Chara",
+   "p2": "Ninja",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Chara",
+   "variant": "roster_mod",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "author": "TODO",
+  "client_side": true,
+  "description": "Local co-op vs AI: humans P1+P3 team up against AI P2 (2v1) or AI P2+P4 (2v2). Requires MultiHustle.",
+  "friendly_name": "Enemy Local Coop",
+  "id": "yomi_enemy_local_coop",
+  "link": "",
+  "name": "Enemy Local Coop",
+  "overwrites": false,
+  "priority": -9990,
+  "requires": [
+    ""
+  ],
+  "version": "0.1.0"
+}

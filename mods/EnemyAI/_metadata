@@ -1,0 +1,15 @@
+{
+  "author": "iambot1193 (based on AxNoodle's AI Opponent)",
+  "client_side": true,
+  "description": "Custom enemy AI opponent",
+  "friendly_name": "Enemy AI",
+  "id": "yomi_enemy_ai_custom",
+  "link": "",
+  "name": "Enemy AI",
+  "overwrites": false,
+  "priority": -10000,
+  "requires": [
+    ""
+  ],
+  "version": "1.0.0"
+}

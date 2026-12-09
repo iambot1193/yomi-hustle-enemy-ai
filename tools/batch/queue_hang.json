@@ -1,0 +1,73 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "A_igual",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 14000,
+   "log_sv": true,
+   "no_turn_ui": true,
+   "trace_from": 0
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "B_vclock",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 14000,
+   "log_sv": true,
+   "no_turn_ui": true,
+   "trace_from": 0,
+   "vclock": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "C_hard_hard",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 14000,
+   "log_sv": true,
+   "no_turn_ui": true,
+   "trace_from": 0
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "D_outra_seed",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 14001,
+   "log_sv": true,
+   "no_turn_ui": true,
+   "trace_from": 0
+  }
+ ]
+}

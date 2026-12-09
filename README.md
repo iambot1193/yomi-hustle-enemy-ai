@@ -1,0 +1,77 @@
+# Enemy AI: oponente de IA para Your Only Move Is HUSTLE
+
+Mod para o jogo de luta por turnos simultâneos [Your Only Move Is HUSTLE](https://store.steampowered.com/app/2212330/) (Godot 3.5). Uma IA controla um dos lados contra você e funciona com qualquer personagem, inclusive os de mod: ela lê os botões de golpe do próprio jogo e não tem nada escrito por personagem.
+
+*English summary: a Godot 3.5 / GDScript mod that adds a simulation-based AI opponent to a simultaneous-turn fighting game. Each turn it simulates candidate moves for both players in a "ghost" copy of the match, builds a payoff matrix and plays the mixed-strategy equilibrium (regret matching) under a per-decision time budget. Includes a headless batch runner with deterministic seeds, mirrored pairs and SPRT for A/B testing engine changes, plus crash-dump tooling that recovers the GDScript call stack from Windows minidumps.*
+
+## Como funciona
+
+A cada turno a IA:
+
+1. **Simula cada golpe disponível** numa cópia "fantasma" da partida (fase 1, uma variante por botão) e corta para os 3 melhores.
+2. **Refina** esses 3 com todas as variantes (direção, alvo, opções do painel) e faz o mesmo para o oponente (fase 2).
+3. **Monta a matriz de resultados** (nossos 3 × os 3 dele), resolve o equilíbrio por *regret matching* e sorteia pela estratégia mista. Prever um golpe só e responder a ele deixava a IA fácil de explorar.
+4. **Estende** a melhor linha de quem fica livre enquanto o outro está preso em animação (extensão seletiva).
+
+Tudo dentro de um prazo por decisão: 1,5 s em Easy, Medium e Hard, e até 6 s no Boss.
+
+**Dificuldade:**
+
+- **Easy:** não simula, decide pelos dados de frame dos golpes.
+- **Medium e Hard:** a IA inteira, mas escolhem de propósito um golpe pior (31% e 15% das decisões, medido).
+- **Boss:** não erra de propósito e tem mais tempo para pensar.
+
+## Números (medidos em lote, jogo atualizado em 2026-12-08)
+
+| Medida | Resultado |
+|---|---|
+| Partidas IA x IA sem crash | 534 seguidas, mais 8 com personagens de mod |
+| Medium vence Easy | 17/20 |
+| Hard vence Medium | 16/20 |
+| Boss vence Hard | 13/20 |
+| Tempo por decisão no Hard (mediana / p95) | 0,9 s / 2,4 s |
+| Hard contra a IA original do Workshop, em espelho | ~40% de vitórias (140 partidas) |
+
+A IA original não tem prazo: passa de 3 s em ~20% das decisões e chega a 13 s.
+
+## Estrutura
+
+```
+mods/EnemyAI/          o mod (GDScript)
+  AIController.gd      motor de decisão: simulação, fases 1 e 2, matriz, extensão, dificuldade
+  game.gd              extensão do game.gd do jogo: cria a IA, cópia rápida da partida para a simulação
+  ModMain.gd           registro do mod e partida automática para os testes em lote
+  ModOptions.gd        menu: quem a IA controla e a dificuldade
+  Observer.gd          registro por turno (só nos testes em lote)
+mods/EnemyLocalCoop/   variante 2v1 / 2v2 (experimental, precisa do mod MultiHustle)
+tools/batch/           testes em lote sem interface: run_batch.py, filas, relatórios
+tools/dump/            leitura de dump do Windows: pilha GDScript, método chamado em null
+tools/build/           deploy.ps1 (confere a sintaxe, tira o BOM e empacota o zip do mod)
+tools/tests/           testes Python da lógica
+docs/ESTADO_ATUAL.md   diário técnico completo (em português, §86 é o mais recente)
+```
+
+## Testes em lote
+
+`tools/batch/run_batch.py fila.json --jobs 6` abre o jogo várias vezes em paralelo e faz cada cópia jogar uma partida sozinha, sem interface de turno. Em cada partida:
+
+- **Relógio virtual e semente fixa:** a mesma fila dá o mesmo resultado.
+- **Pares espelhados:** o mesmo confronto roda duas vezes, com a mudança testada em cada lado, para o desequilíbrio entre personagens não contaminar o resultado.
+- **SPRT:** o lote para sozinho quando a diferença já está decidida.
+
+Os relatórios ficam em `tools/batch/analysis/`. Uma lição medida aqui: braços de 20 partidas deram ganhos falsos duas vezes, por isso as comparações usam 40 ou mais por braço.
+
+## Lições de depuração
+
+- **Godot 3.5 em release:** chamar método em `null` não gera erro de script, mata o processo. `tools/dump/dump_gdstack.py` recupera a pilha GDScript de um dump completo do Windows e achou crashes que o log não mostrava (o log se perde quando o jogo fecha de repente).
+- **Opções salvas em JSON voltam como float.** `2 - id % 2` com `2.0` é operador inválido. No release o resultado vira `null` sem aviso, e a IA não achava o próprio painel. Os testes em lote nunca pegaram isso porque usam inteiros: lote verde não prova o modo contra humano.
+
+## Instalar
+
+1. Instale o [SoupModOptions](https://steamcommunity.com/sharedfiles/filedetails/?id=2931722541) (menu de opções).
+2. Rode `tools/build/deploy.ps1 EnemyAI`, ou zipe a pasta `mods/EnemyAI` (a pasta, não o conteúdo) e copie para `<pasta do jogo>/mods/`.
+3. No jogo, abra Mod Options > AI Opponent Options, escolha o lado da IA e a dificuldade, e jogue em Singleplayer.
+
+## Créditos
+
+Começou como cópia do mod [General AI - ALL CHARACTERS OPPONENT](https://steamcommunity.com/workshop/filedetails/?id=3577160476), de AxNoodle: extensão de scripts pelo ModLoader, partida fantasma para simular e a avaliação original de golpes (a "IA crua", ainda disponível no código para comparação). O motor de decisão v4, a extensão seletiva, os níveis de dificuldade, a cópia rápida da partida, os testes em lote e as ferramentas de dump foram escritos neste projeto.

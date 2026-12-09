@@ -1,0 +1,78 @@
+{
+ "matches": [
+  {
+   "p1": "Goon",
+   "p2": "Ninja",
+   "variant": "goon_plain",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Sans",
+   "p2": "Ninja",
+   "variant": "mod2",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Sans",
+   "variant": "mod2",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Chara",
+   "variant": "mod2",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  },
+  {
+   "p1": "Undyne",
+   "p2": "Ninja",
+   "variant": "mod2",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream"
+  }
+ ]
+}

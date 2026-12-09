@@ -1,0 +1,70 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "variant": "dl",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DEF_LOCK_WEIGHT": 1
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DEF_LOCK_WEIGHT": 1
+    }
+   },
+   "no_turn_ui": true,
+   "log_v4": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "dl",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DEF_LOCK_WEIGHT": 1
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DEF_LOCK_WEIGHT": 1
+    }
+   },
+   "no_turn_ui": true,
+   "log_v4": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Wizard",
+   "variant": "dl",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DEF_LOCK_WEIGHT": 1
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DEF_LOCK_WEIGHT": 1
+    }
+   },
+   "no_turn_ui": true,
+   "log_v4": true,
+   "log_p1": true
+  }
+ ]
+}

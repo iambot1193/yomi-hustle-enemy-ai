@@ -1,0 +1,36 @@
+{
+ "matches": [
+  {
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream",
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "kill5s",
+   "test_kill_child_ms": 5000
+  },
+  {
+   "seat1": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 0
+   },
+   "no_turn_ui": true,
+   "precompute": "stream",
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "kill25s",
+   "test_kill_child_ms": 25000
+  }
+ ]
+}

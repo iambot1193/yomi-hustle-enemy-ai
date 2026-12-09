@@ -1,0 +1,46 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "variant": "op",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "OPP_PUNISH": 1
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "OPP_PUNISH": 1
+    }
+   },
+   "no_turn_ui": true,
+   "log_v4": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "variant": "op",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "OPP_PUNISH": 1
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "OPP_PUNISH": 1
+    }
+   },
+   "no_turn_ui": true,
+   "log_v4": true
+  }
+ ]
+}

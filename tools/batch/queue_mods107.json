@@ -1,0 +1,132 @@
+{
+ "matches": [
+  {
+   "p1": "Diavolo",
+   "p2": "Cowboy",
+   "variant": "mods107",
+   "seed": 16000,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Sans",
+   "p2": "Ninja",
+   "variant": "mods107",
+   "seed": 16001,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Undyne",
+   "p2": "Wizard",
+   "variant": "mods107",
+   "seed": 16002,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Chara",
+   "p2": "Robot",
+   "variant": "mods107",
+   "seed": 16003,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Diavolo",
+   "variant": "mods107",
+   "seed": 16004,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Sans",
+   "variant": "mods107",
+   "seed": 16005,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Undyne",
+   "variant": "mods107",
+   "seed": 16006,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Chara",
+   "variant": "mods107",
+   "seed": 16007,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  }
+ ]
+}

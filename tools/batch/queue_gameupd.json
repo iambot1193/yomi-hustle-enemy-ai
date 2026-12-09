@@ -1,0 +1,89 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "pos_update",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 14000,
+   "log_sv": true,
+   "no_turn_ui": true,
+   "vclock": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "pos_update",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 14000,
+   "log_sv": true,
+   "no_turn_ui": true,
+   "vclock": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "pos_update",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 14000,
+   "log_sv": true,
+   "no_turn_ui": true,
+   "vclock": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "pos_update",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 14000,
+   "log_sv": true,
+   "no_turn_ui": true,
+   "vclock": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "pos_update",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 14000,
+   "log_sv": true,
+   "no_turn_ui": true,
+   "vclock": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "boss_x_hard",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 14000,
+   "holder": 1,
+   "pair": "Cowboy-14000",
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "boss_x_hard",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 14000,
+   "holder": 1,
+   "pair": "Robot-14000",
+   "log_sv": true,
+   "no_turn_ui": true
+  }
+ ]
+}
