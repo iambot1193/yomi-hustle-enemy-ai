@@ -8,7 +8,7 @@ Mod para o jogo de luta por turnos simultâneos [Your Only Move Is HUSTLE](https
 
 *Últimos 12 s de uma partida IA x IA: Cowboy no Boss (P1) vence Cowboy no Hard (P2) com 794 de HP sobrando. O tempo em que a IA pensa foi cortado.*
 
-[Ver o vídeo completo no navegador](https://iambot1193.github.io/yomi-hustle-enemy-ai/): quatro partidas, inclusive dois personagens de mod.
+**[Baixar na Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3853844733)** · [Ver o vídeo completo no navegador](https://iambot1193.github.io/yomi-hustle-enemy-ai/): quatro partidas, inclusive dois personagens de mod.
 
 | Cena | Resultado |
 |---|---|
@@ -120,7 +120,7 @@ Os relatórios ficam em `tools/batch/analysis/`. Uma lição medida aqui: braço
 
 ## Instalar
 
-**Pela Steam Workshop:** assine o Enemy AI e o [Mod Options Menu](https://steamcommunity.com/sharedfiles/filedetails/?id=2931722541), abra Mod Options > AI Opponent Options, escolha o lado da IA e a dificuldade, e jogue em Singleplayer. Para enviar uma versão nova: `tools/build/deploy.ps1 EnemyAI`, copie o zip para `%APPDATA%/YourOnlyMoveIsHUSTLE/modupload/` (junto do `preview.png` e do `workshop_data.json`) e use o enviador de mods do próprio jogo.
+**Pela Steam Workshop:** assine o [Enemy AI](https://steamcommunity.com/sharedfiles/filedetails/?id=3853844733) e o [Mod Options Menu](https://steamcommunity.com/sharedfiles/filedetails/?id=2931722541), abra Mod Options > AI Opponent Options, escolha o lado da IA e a dificuldade, e jogue em Singleplayer. Para enviar uma versão nova: `tools/build/deploy.ps1 EnemyAI`, copie o zip para `%APPDATA%/YourOnlyMoveIsHUSTLE/modupload/` (junto do `preview.png` e do `workshop_data.json`) e use o enviador de mods do próprio jogo.
 
 **Pelo código:**
 
