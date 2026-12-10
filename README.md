@@ -129,6 +129,8 @@ docs/ESTADO_ATUAL.md   diário técnico completo (em português, §86 é o mais 
 
 ## Testes em lote
 
+> **English:** full guide to every tool (parallel batch runner, move-by-move crash sweep, crash dump readers, tests) in [`tools/README.md`](tools/README.md).
+
 `tools/batch/run_batch.py fila.json --jobs 6` abre o jogo várias vezes em paralelo e faz cada cópia jogar uma partida sozinha, sem interface de turno. Em cada partida:
 
 - **Relógio virtual e semente fixa:** a mesma fila dá o mesmo resultado.
