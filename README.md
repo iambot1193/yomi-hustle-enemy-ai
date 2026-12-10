@@ -1,5 +1,9 @@
 # Enemy AI: oponente de IA para Your Only Move Is HUSTLE
 
+> **Fork do [General AI - ALL CHARACTERS OPPONENT](https://steamcommunity.com/sharedfiles/filedetails/?id=3577160476), de AxNoodle.** A ideia e a base são dele: carregamento pelo ModLoader, partida fantasma para simular e a avaliação de golpes original, que continua dentro deste mod. Começou como um estudo de como a IA dele funciona, porque no meu PC as decisões travavam o jogo por vários segundos. Ver [Créditos](#créditos) e [o que mudou](#o-que-mudou-em-relação-ao-original).
+>
+> *English: fork of AxNoodle's General AI. The base (ModLoader setup, ghost-match simulation, original move scoring) is theirs. This fork focuses on a per-decision time limit, a payoff-matrix engine, escape DI and modded character support. It is not stronger than the original (Hard wins ~40% in 140 mirror matches).*
+
 Mod para o jogo de luta por turnos simultâneos [Your Only Move Is HUSTLE](https://store.steampowered.com/app/2212330/) (Godot 3.5). Uma IA controla um dos lados contra você e funciona com qualquer personagem, inclusive os de mod: ela lê os botões de golpe do próprio jogo e não tem nada escrito por personagem.
 
 *English summary: a Godot 3.5 / GDScript mod that adds a simulation-based AI opponent to a simultaneous-turn fighting game. Each turn it simulates candidate moves for both players in a "ghost" copy of the match, builds a payoff matrix and plays the mixed-strategy equilibrium (regret matching) under a per-decision time budget. Includes a headless batch runner with deterministic seeds, mirrored pairs and SPRT for A/B testing engine changes, plus crash-dump tooling that recovers the GDScript call stack from Windows minidumps.*
@@ -157,6 +161,20 @@ Os relatórios ficam em `tools/batch/analysis/`. Uma lição medida aqui: braço
 
 ## Créditos
 
-Começou como cópia do mod [General AI - ALL CHARACTERS OPPONENT](https://steamcommunity.com/workshop/filedetails/?id=3577160476), de AxNoodle: extensão de scripts pelo ModLoader, partida fantasma para simular e a avaliação original de golpes (a "IA crua", ainda disponível no código para comparação). O motor de decisão v4, a extensão seletiva, os níveis de dificuldade, a cópia rápida da partida, os testes em lote e as ferramentas de dump foram escritos neste projeto.
+Este mod é um fork do [General AI - ALL CHARACTERS OPPONENT](https://steamcommunity.com/sharedfiles/filedetails/?id=3577160476), de **AxNoodle**. Vêm do mod original: a extensão de scripts pelo ModLoader, a partida fantasma para simular, a leitura do painel de cada golpe, a cópia rápida da partida e a avaliação original de golpes (a "IA crua"). Essa avaliação continua no código, sem alterações, e é a referência dos testes. Medido sobre o código atual, ~95% das linhas do `AIController.gd` original e ~98% do `game.gd` original seguem presentes.
+
+A primeira versão foi publicada sem pedir permissão ao AxNoodle, e o crédito ficava no fim da página. Isso foi corrigido. Se o autor quiser alguma mudança ou a retirada do fork, é só avisar.
+
+### O que mudou em relação ao original
+
+| | Original (AxNoodle 1.1.1) | Este fork |
+|---|---|---|
+| Tamanho | ~1.260 linhas | ~7.000 linhas |
+| Tempo por decisão | sem limite: acima de 3 s em ~20% das decisões, até 13 s | prazo de 1,5 s (Boss até ~6 s); Hard: mediana 0,9 s |
+| Decisão | prevê 1 resposta do oponente e responde a ela (Hard: mais uma rodada) | matriz 3×3 de golpes nossos × respostas dele, estratégia mista (*regret matching*) + extensão seletiva |
+| DI | sempre na direção contrária ao oponente | simula 3 direções e escolhe a que leva menos dano |
+| Personagens de mod | lê o painel, mas a simulação podia divergir do jogo real | correções de divergência da partida fantasma (builds 108-113) |
+| Dificuldade | filtra quais tipos de golpe cada nível pode usar | Easy sem simulação; Medium/Hard erram de propósito (31% / 15%); Boss sem erros |
+| Força | — | **não é mais forte:** Hard vence ~40% contra a IA original em 140 partidas espelhadas |
 
 **Código gerado com IA:** a maior parte do código deste projeto foi escrita com a ajuda de um assistente de programação de IA (Claude) e verificada em centenas de partidas automáticas. A página da Steam Workshop traz o mesmo aviso e a etiqueta "Contains AI Code".

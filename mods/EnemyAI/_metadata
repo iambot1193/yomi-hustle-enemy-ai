@@ -1,5 +1,5 @@
 {
-  "author": "iambot1193 (based on AxNoodle's AI Opponent)",
+  "author": "iambot1193 (fork of AxNoodle's General AI)",
   "client_side": true,
   "description": "Enemy AI opponent for 1v1 (Easy/Medium/Hard/Boss). Works with modded characters. Needs Mod Options Menu.",
   "friendly_name": "Enemy AI",
