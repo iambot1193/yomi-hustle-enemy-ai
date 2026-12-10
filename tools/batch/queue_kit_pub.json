@@ -1,0 +1,293 @@
+{
+ "matches": [
+  {
+   "p1": "Gyre",
+   "p2": "Undyne",
+   "variant": "kit_pub",
+   "seed": 24000,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "The Knight",
+   "p2": "Yharim",
+   "variant": "kit_pub",
+   "seed": 24001,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Vessel  JJS",
+   "p2": "DiegoAW",
+   "variant": "kit_pub",
+   "seed": 24002,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "YOMI CATCH",
+   "p2": "Delta",
+   "variant": "kit_pub",
+   "seed": 24003,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Alonso",
+   "p2": "Hope",
+   "variant": "kit_pub",
+   "seed": 24004,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Undyne",
+   "p2": "Goon",
+   "variant": "kit_pub",
+   "seed": 24005,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Yharim",
+   "p2": "Lash",
+   "variant": "kit_pub",
+   "seed": 24006,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "DiegoAW",
+   "p2": "Beast (Remastered)",
+   "variant": "kit_pub",
+   "seed": 24007,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Delta",
+   "p2": "Unchained Drake",
+   "variant": "kit_pub",
+   "seed": 24008,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Hope",
+   "p2": "Chara",
+   "variant": "kit_pub",
+   "seed": 24009,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Goon",
+   "p2": "Guy",
+   "variant": "kit_pub",
+   "seed": 24010,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Lash",
+   "p2": "Diavolo",
+   "variant": "kit_pub",
+   "seed": 24011,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Beast (Remastered)",
+   "p2": "Gyre",
+   "variant": "kit_pub",
+   "seed": 24012,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Unchained Drake",
+   "p2": "The Knight",
+   "variant": "kit_pub",
+   "seed": 24013,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Chara",
+   "p2": "Vessel  JJS",
+   "variant": "kit_pub",
+   "seed": 24014,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Guy",
+   "p2": "YOMI CATCH",
+   "variant": "kit_pub",
+   "seed": 24015,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Alonso",
+   "variant": "kit_pub",
+   "seed": 24016,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  }
+ ]
+}

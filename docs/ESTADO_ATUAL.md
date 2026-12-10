@@ -1,6 +1,6 @@
 # Estado atual — mod EnemyLocalCoop (YOMI Hustle)
 
-Atualizado em 2026-12-09. **Retomar pelo fim do §87** (`EnemyAI`, build no ar **`111-datashape`**; v5 = opcoes `char_vars`/`obj_tail`/`unlock_min`, desligadas por padrao). Visão geral pública: `README.md` na raiz.
+Atualizado em 2026-12-10. **Retomar pelo fim do §88** (`EnemyAI` 1.1.0 publicado na Steam Workshop, item 3853844733; build `114-reveal` com a revelacao desligada; v5 = opcoes `char_vars`/`obj_tail`/`unlock_min`, desligadas por padrao). Visão geral pública: `README.md` na raiz.
 Build do `EnemyLocalCoop`: **`simtick-autopause`** (registrado em 2026-08-03, não reconferido depois).
 
 > **Seções 14 e 24-27 são de um mod diferente** — `EnemyAI` vanilla (autoplay do
@@ -3542,3 +3542,4 @@ Foco do usuário: IA **inimiga** (1v1 contra humano), não o modo show. Backup d
 - **Envio para a Steam:** o uploader do jogo (modloader/workshop_uploader/ModUploader.gd) le `%APPDATA%/YourOnlyMoveIsHUSTLE/modupload/`: um `.zip`, `preview.png` e `workshop_data.json` {name, desc, id, tags}; id vazio = item novo. Pasta montada com EnemyAI.zip (build 114), capa 640x360 tirada do demo.mp4 e descricao em BBCode (ingles). Tags: Tweaks, Clientside, Contains AI Code. `_metadata` 1.1.0 com link do GitHub. `requires` continua `[""]`: o ModLoader ignora soupModOptions como dependencia; o "Required item" tem que ser marcado na pagina da Steam depois do envio.
 - Codigo do lote/stream/observador fica no zip: tudo e preload, tirar exigiria mexer em codigo que roda; inerte sem YOMI_BATCH. Zip 125 KB.
 - Pacote final conferido: Cowboy x Ninja (Medium x Hard) e Guy x Gyre ok (`out/20261210-083056`).
+- **Uso de kit na configuracao publicada** (build 114, char_vars/obj_tail OFF, `out/20261210-101050`, 17 chars, 16 ok; relatorio `docs/golpes_kit_publicado_2026-12-10.md`): usado 38-74% do menu (Gyre 74%, Drake 71%, Goon 69% ... Chara 40%, Delta 38%), praticamente igual ao relatorio com v5 ligada; cego real so OffensiveBurst/InstantCancel. Hope 5 -> 39 golpes (fix do forfeit). Diavolo sem char_vars usa 12 comandos do Stand (KCRock, KCUppercut, KCRush...; nota ate 112): o Stand cego de §87 nao aparece mais nesta partida (1 so registrada; v5 nao e necessaria para ele). Incidentes: Diavolo x Alonso crash na sim de `minion_toss` do Alonso e hang em `KCRock` (Alonso = mod com crash proprio, §87).

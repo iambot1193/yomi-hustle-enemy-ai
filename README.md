@@ -57,7 +57,7 @@ O único teste com efeito claro piorou a IA: analisar 6 golpes por decisão em v
 
 A IA original não tem prazo: passa de 3 s em ~20% das decisões e chega a 13 s.
 
-## Personagens de mod (2026-12-09)
+## Personagens de mod (2026-12-09/10)
 
 A meta é a IA enxergar e escolher o kit inteiro de qualquer personagem, sem nada escrito por personagem. Com 20 personagens de mod ligados, o relatório por golpe (`tools/batch/analysis/move_usage.py`) separa cada botão em usado, visto (simulado, perdeu para outro), cego (simulado sem efeito visível), cortado e nunca disponível. Lista completa: [docs/golpes_mods_novos_2026-12-09.md](docs/golpes_mods_novos_2026-12-09.md).
 
@@ -71,7 +71,30 @@ Quase tudo o que aparecia como "cego" era a simulação diferente do jogo real, 
 | Som do golpe só é criado no frame seguinte | Calamity crashava ao simular `DashForward` | prepara o áudio da cópia na hora |
 | Formato do `data` diferente do painel real | Delta lia `data.Aim.x` e recebia `{x, y}` | acerta cada variante pelo `get_data()` do próprio painel |
 
-As duas últimas valem sempre. As três primeiras ainda estão em teste A/B contra a v4 (1ª rodada: pair score 0,45 ± 0,07, empate dentro do ruído) e ficam desligadas por padrão até haver amostra suficiente. Crash dentro do código do próprio mod (ex.: Simon) fica fora do escopo: o personagem sai do lote.
+Mais duas correções valem sempre: golpe de desistência nunca é escolhido (a Hope desistia no 1º turno com "No Escape (FORFEIT)", que zera a própria vida depois do fim da simulação), e listas com nós do jogo real não entram na cópia.
+
+As correções de som, `data` e desistência valem sempre. As três primeiras da tabela ficaram **desligadas**: em 55 pares espelhados contra a v4, `char_vars` + `obj_tail` empataram (pair score 0,518 ± 0,037) e `unlock_min` perdeu (~0,45). Crash dentro do código do próprio mod (Simon, Alonso x Alonso) fica fora do escopo.
+
+**Uso do kit na versão publicada** (17 personagens de mod, 2 partidas cada; [relatório golpe a golpe](docs/golpes_kit_publicado_2026-12-10.md)):
+
+| Personagem | Golpes no menu | Usados | Nunca disponíveis |
+|---|---|---|---|
+| Gyre | 67 | 50 (74%) | 8 |
+| Unchained Drake | 49 | 35 (71%) | 10 |
+| Goon | 43 | 30 (69%) | 9 |
+| Lash | 54 | 36 (66%) | 9 |
+| Beast | 66 | 43 (65%) | 10 |
+| Undyne / Guy / The Knight | 64 / 61 / 50 | 62% | 7-12 |
+| DiegoAW | 68 | 42 (61%) | 11 |
+| Hope | 66 | 39 (59%) | 12 |
+| Alonso | 53 | 31 (58%) | 9 |
+| Yharim | 72 | 41 (56%) | 14 |
+| Vessel JJS | 68 | 32 (47%) | 24 |
+| Diavolo | 73 | 31 (42%) | 12 |
+| Chara | 113 | 46 (40%) | 42 |
+| Delta | 136 | 52 (38%) | 55 |
+
+O resto do menu a IA simulou e preferiu outro golpe. Golpes "cegos" (simulados sem efeito nenhum) sobram só dois, InstantCancel e OffensiveBurst, ambos situacionais. Os "nunca disponíveis" são quase todos kit de transformação (Delta, Chara, Vessel): o jogo só libera depois que o personagem entra no modo, e a IA não planeja a transformação com antecedência. É o principal limite conhecido.
 
 ## Estrutura
 
