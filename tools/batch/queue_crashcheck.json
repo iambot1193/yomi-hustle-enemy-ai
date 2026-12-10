@@ -1,0 +1,38 @@
+{
+ "matches": [
+  {
+   "p1": "Calamity",
+   "p2": "Guy",
+   "variant": "b109_check",
+   "seed": 19000,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Simon",
+   "p2": "Alonso",
+   "variant": "b109_check",
+   "seed": 19005,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  }
+ ]
+}

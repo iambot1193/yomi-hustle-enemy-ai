@@ -1,0 +1,256 @@
+{
+ "matches": [
+  {
+   "p1": "Calamity",
+   "p2": "Guy",
+   "variant": "novos",
+   "seed": 19000,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Guy",
+   "p2": "Gyre",
+   "variant": "novos",
+   "seed": 19001,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Gyre",
+   "p2": "The Knight",
+   "variant": "novos",
+   "seed": 19002,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "The Knight",
+   "p2": "Vessel  JJS",
+   "variant": "novos",
+   "seed": 19003,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Vessel  JJS",
+   "p2": "Simon",
+   "variant": "novos",
+   "seed": 19004,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Simon",
+   "p2": "Alonso",
+   "variant": "novos",
+   "seed": 19005,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Alonso",
+   "p2": "DiegoAW",
+   "variant": "novos",
+   "seed": 19006,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "DiegoAW",
+   "p2": "Lash",
+   "variant": "novos",
+   "seed": 19007,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Lash",
+   "p2": "Hope",
+   "variant": "novos",
+   "seed": 19008,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Hope",
+   "p2": "Calamity",
+   "variant": "novos",
+   "seed": 19009,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Unchained Drake",
+   "p2": "Gyre",
+   "variant": "novos",
+   "seed": 19100,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Lash",
+   "p2": "Unchained Drake",
+   "variant": "novos",
+   "seed": 19101,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  }
+ ]
+}

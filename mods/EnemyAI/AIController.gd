@@ -73,6 +73,18 @@ export var METER_BAR_COST = 20.0   # por barra (MAX_SUPER_METER) gasta
 export var BURST_COST = 40.0       # por burst cheio (MAX_BURST_METER) gasto
 export var PROJ_TAIL_TICKS = 0  # §61: 40 no A/B; desligado ate decidir (Mutant/Ninja pioram)
 export var PROJ_TAIL_WEIGHT = 0.5
+# v5: cauda de objeto JA em campo (Stand, invocacao, pet) que o golpe mandou
+# agir: comando do Stand libera o dono em poucos ticks e a sim parava antes do
+# Stand bater -- PunchCommand do Diavolo nunca passava de nota 3 (§87).
+# Segue enquanto algum objeto do evaluee estiver fora do estado de antes.
+export var OBJ_TAIL_TICKS = 0
+# v5 §87: golpe que liga um modo (Awakening do Vessel JJS, transformacao,
+# instalacao) nao abre categoria de cancel -- muda o is_usable dos golpes do
+# neutro. Conta golpes de dano usaveis antes x quando o evaluee fica livre, na
+# mesma categoria (chao/ar); >= UNLOCK_MIN novos = bonus igual ao de setup.
+# 0 = desligado. Pedido: IA ver/escolher todo o kit, generico.
+export var UNLOCK_MIN = 0
+export var CHAR_VARS = 0  # v5 §87: copia variaveis proprias do personagem pro ghost (game.gd _ai_copy_char_vars)
 # §64 bonus de armar (§60 itens 1-2): o dano de agarrao/setup mora no turno
 # seguinte, fora do horizonte de 1 jogada. SETUP: maior dano entre golpes que
 # NAO estavam disponiveis antes do candidato e ficam depois (sacar arma ->
@@ -838,6 +850,12 @@ func _apply_batch_seat_opts():
 		MAX_DECISION_MS = int(s.max_ms)
 	if s.has("proj_tail"):
 		PROJ_TAIL_TICKS = int(s.proj_tail)
+	if s.has("obj_tail"):
+		OBJ_TAIL_TICKS = int(s.obj_tail)
+	if s.has("char_vars"):
+		CHAR_VARS = int(s.char_vars)
+	if s.has("unlock_min"):
+		UNLOCK_MIN = int(s.unlock_min)
 	if s.has("setup_bonus"):
 		SETUP_BONUS_WEIGHT = float(s.setup_bonus)
 	if s.has("grab_hold"):
@@ -859,6 +877,22 @@ func _has_live_projectile(fighter, pre):
 			return true
 	return false
 
+# estado de cada objeto do fighter em campo (nome -> state_name), antes da sim
+func _obj_states(fighter):
+	var d = {}
+	for o in ghost_game.objects:
+		if is_instance_valid(o) and not o.disabled and o.has_method("get_fighter") and o.get_fighter() == fighter and o.has_method("current_state") and o.current_state() != null:
+			d[o.obj_name] = o.current_state().state_name
+	return d
+
+# algum objeto que ja existia saiu do estado de antes (o golpe mandou ele agir)
+func _obj_acting(fighter, pre_states):
+	for o in ghost_game.objects:
+		if is_instance_valid(o) and not o.disabled and pre_states.has(o.obj_name) and o.has_method("get_fighter") and o.get_fighter() == fighter and o.current_state() != null and o.current_state().state_name != pre_states[o.obj_name]:
+			return true
+	return false
+
+var _obj_log_n = 0
 func _obj_names():
 	var d = {}
 	for o in ghost_game.objects:
@@ -1425,6 +1459,24 @@ func _setup_usable(f, after = false):
 				_setup_dmg[key] = 0 if (sl != null and sl > 0) or cs.get("combo_only") else _setup_state_damage(cs, f)
 			if _setup_dmg[key] > 0 and cs.is_usable() and cs.allowed_in_stance():
 				out[n] = _setup_dmg[key]
+	return out
+
+# §87 golpes de dano usaveis agora na categoria do lugar (chao ou ar) -> {nome: dano}
+func _usable_dmg(f):
+	var out = {}
+	var c = "Grounded" if f.is_grounded() else "Aerial"
+	if not f.action_cancels.has(c):
+		return out
+	for cs in f.action_cancels[c]:
+		var n = cs.state_name
+		if n in states_to_ignore:
+			continue
+		var key = str(f.id) + n
+		if not _setup_dmg.has(key):
+			var sl = cs.get("super_level_")
+			_setup_dmg[key] = 0 if (sl != null and sl > 0) or cs.get("combo_only") else _setup_state_damage(cs, f)
+		if _setup_dmg[key] > 0 and cs.is_usable() and cs.allowed_in_stance():
+			out[n] = _setup_dmg[key]
 	return out
 
 # §64: o estado cancela pra golpe de dano fora do neutro (Brandish -> Gun ->
@@ -2310,6 +2362,18 @@ func _apply_batch_blacklist():
 	if _blacklist_applied:
 		return
 	_blacklist_applied = true
+	# §87: golpe de desistencia (Hope "No Escape (FORFEIT)": congela o oponente,
+	# fica invulneravel e zera o proprio hp no frame 170, alem do horizonte da
+	# sim). A sim so ve a parte boa e a IA desistia no 1o turno. Generico: o
+	# titulo do golpe declara "forfeit"/"surrender".
+	for pid in [1, 2]:
+		var f = game.get_player(pid)
+		if f == null or f.get("state_machine") == null:
+			continue
+		for st in f.state_machine.get_children():
+			var t = (str(st.get("title")) + " " + st.name).to_lower()
+			if ("forfeit" in t or "surrender" in t) and not (st.name in states_to_ignore):
+				states_to_ignore.append(st.name)
 	for entry in _batch_cfg().get("blacklist", []):
 		var parts = str(entry).split("|")
 		if parts.size() < 2:
@@ -2593,9 +2657,13 @@ func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opp
 
 	var frames_to_simulate = FRAMES_TO_SIMULATE if difficulty >= 2 else int(FRAMES_TO_SIMULATE * 0.6)
 	var _pre_objs = _obj_names()
+	var _pre_states = _obj_states(evaluee) if OBJ_TAIL_TICKS > 0 else {}
 	var had_obj = SPAWN_REPEAT_FREE > 0 and _has_live_projectile(evaluee, {})
 	var usable_before = _setup_usable(evaluee)
 	var usable_after = null  # lido no tick em que o evaluee fica livre (proxima decisao)
+	var unlock_before = _usable_dmg(evaluee) if UNLOCK_MIN > 0 else null
+	var unlock_ground = evaluee.is_grounded()
+	var unlock_after = null
 	var current_frame = 0
 	var first_hit = -1  # §65h tick do 1o dano no oponente
 	# ponytail: teto normal cobre a maioria dos golpes; se o proprio recovery do
@@ -2629,6 +2697,8 @@ func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opp
 		if (evaluee.state_interruptable or evaluee.dummy_interruptable or evaluee.state_hit_cancellable) and evaluee_ready_tick == null:
 			evaluee_ready_tick = evaluee_tick
 			usable_after = _setup_usable(evaluee, true)
+			if unlock_before != null and evaluee.is_grounded() == unlock_ground:
+				unlock_after = _usable_dmg(evaluee)
 			if (opponent.current_state().interruptible_on_opponent_turn or opponent.feinting or ghost_game.negative_on_hit(opponent)) and opponent_ready_tick == null:
 				opponent_ready_tick = current_frame
 				break
@@ -2640,6 +2710,8 @@ func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opp
 			if (evaluee.current_state().interruptible_on_opponent_turn or evaluee.feinting or ghost_game.negative_on_hit(evaluee)) and evaluee_ready_tick == null:
 				evaluee_ready_tick = current_frame
 				usable_after = _setup_usable(evaluee, true)
+				if unlock_before != null and evaluee.is_grounded() == unlock_ground:
+					unlock_after = _usable_dmg(evaluee)
 			elif OPP_PUNISH > 0 and evaluee_ready_tick == null and not opp_punished:
 				var es = evaluee.current_state()
 				var window = max(0, es.anim_length - es.current_tick) if es != null and not es.get("endless") else 0
@@ -2680,15 +2752,23 @@ func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opp
 	# vivo. O oponente fica parado nessa cauda (nao desvia), entao o dano
 	# dela vale PROJ_TAIL_WEIGHT.
 	# ponytail: so projetil (get_fighter); setup sem objeto (sacar arma) fica de fora.
-	if PROJ_TAIL_TICKS > 0 and opponent.hp > 0 and evaluee.hp > 0 and _has_live_projectile(evaluee, _pre_objs):
+	var proj_on = PROJ_TAIL_TICKS > 0 and _has_live_projectile(evaluee, _pre_objs)
+	var obj_on = not _pre_states.empty() and _obj_acting(evaluee, _pre_states)
+	if (proj_on or obj_on) and opponent.hp > 0 and evaluee.hp > 0:
 		var hp_o = opponent.hp
 		var hp_e = evaluee.hp
 		var tail = 0
-		while tail < PROJ_TAIL_TICKS and opponent.hp > 0 and evaluee.hp > 0 and _has_live_projectile(evaluee, _pre_objs):
+		while opponent.hp > 0 and evaluee.hp > 0 and ((proj_on and tail < PROJ_TAIL_TICKS and _has_live_projectile(evaluee, _pre_objs)) or (obj_on and tail < OBJ_TAIL_TICKS and _obj_acting(evaluee, _pre_states))):
 			tail += 1
 			ghost_game.simulate_one_tick()
 		damage_dealt += (hp_o - opponent.hp) * PROJ_TAIL_WEIGHT
 		damage_taken += (hp_e - evaluee.hp) * PROJ_TAIL_WEIGHT
+		if _obj_log_n < 400 and _batch_opt("log_obj") and id == ai_id:
+			_obj_log_n += 1
+			_batch_event({"ev": "obj_tail", "t": game.current_tick, "a": action, "pre": _pre_states, "now": _obj_states(evaluee), "tail": tail, "d": [hp_o - opponent.hp, hp_e - evaluee.hp], "rdy": [evaluee_ready_tick, opponent_ready_tick]})
+	elif _obj_log_n < 400 and _batch_opt("log_obj") and id == ai_id and not _pre_states.empty():
+		_obj_log_n += 1
+		_batch_event({"ev": "obj_tail", "t": game.current_tick, "a": action, "pre": _pre_states, "now": _obj_states(evaluee), "tail": -1, "rdy": [evaluee_ready_tick, opponent_ready_tick]})
 	var raw_dealt = damage_dealt
 	var raw_taken = damage_taken
 	if LATE_HIT_WEIGHT != 1.0 and first_hit > opponent_ready_tick:
@@ -2965,6 +3045,16 @@ func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opp
 			if not usable_before.has(n) and after[n] > setup_gain:
 				setup_gain = after[n]
 				setup_name = n
+		if unlock_after != null:
+			var fresh = []
+			for n in unlock_after:
+				if not unlock_before.has(n):
+					fresh.append(n)
+			if fresh.size() >= UNLOCK_MIN:
+				for n in fresh:
+					if unlock_after[n] > setup_gain:
+						setup_gain = unlock_after[n]
+						setup_name = "unlock:" + n
 	var grab_gain = 0
 	if GRAB_HOLD_WEIGHT > 0 and evaluee_state and opponent.hp > 0 and opponent.current_state().state_name == "Grabbed":
 		grab_gain = _grab_damage(evaluee_state, evaluee)
@@ -3210,8 +3300,39 @@ func get_option_data(option: String, extra: Dictionary, data_ui_scene, fighter) 
 			possible_data = get_data_structure(data_scene_instance, fighter) 
 			data_scene_instance.free()
 		temp_data = split_potential_data(possible_data) if possible_data is Dictionary else possible_data
+		temp_data = _match_data_shape(temp_data, data_ui_scene, fighter)
 		debug_print(temp_data)
 	return temp_data
+
+# §87: a sim tem que mandar o MESMO formato de data que o painel real manda.
+# get_data_structure desembrulha painel com 1 controle reconhecido, mas o painel
+# pode ter mais filhos e get_data proprio (Delta BlasterSummon: {"Aim": {x,y}},
+# a varredura dava {x,y}; DeltaBlasterSpawn le data.Aim.x -> null.x -> crash).
+# Formato de referencia = get_data() do proprio painel, cacheado por cena.
+var _data_shape_cache = {}
+func _match_data_shape(variants, data_ui_scene, fighter):
+	if not variants is Array or data_ui_scene == null:
+		return variants
+	var key = data_ui_scene.resource_path
+	if not _data_shape_cache.has(key):
+		var node = data_ui_scene.instance()
+		activate_action_ui_data(node, fighter)
+		_data_shape_cache[key] = node.get_data() if node.has_method("get_data") else null
+		if node.get_parent():
+			node.get_parent().remove_child(node)
+		node.free()
+	var shape = _data_shape_cache[key]
+	if not shape is Dictionary or shape.empty():
+		return variants
+	var out = []
+	for v in variants:
+		if v is Dictionary and v.keys() == shape.keys():
+			out.append(v)
+		elif shape.size() == 1 and v != null and not (v is Dictionary and v.has(shape.keys()[0])):
+			out.append({shape.keys()[0]: v})
+		else:
+			out.append(shape.duplicate(true))
+	return out
 
 func setup_ghost_game():
 	# ponytail: root cause of the multi-second freeze per AI decision was
@@ -3240,6 +3361,7 @@ func setup_ghost_game():
 	# de relogio por simulacao.
 	var _resync_start_ms = OS.get_ticks_msec()
 	if experimental_speedup:
+		ghost_game.ai_char_vars = CHAR_VARS > 0
 		game.fast_copy_to(ghost_game)
 	else:
 		game.copy_to(ghost_game) # Also needs to be faster

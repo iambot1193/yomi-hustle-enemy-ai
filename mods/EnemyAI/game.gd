@@ -5,7 +5,7 @@ extends "res://game.gd"
 # ser um literal inline no print() la embaixo (_ready), nao so a const abaixo
 # -- ja tentou usar so a const e so comentario acima e os dois quebraram o
 # grep (pegou o texto errado). Atualize a string nos dois lugares junto.
-const _BUILD_TAG = "107-cleanup"
+const _BUILD_TAG = "113-noforfeit"
 
 # ponytail: estatisticas de uso de golpe por partida (autoplay). Usa os sinais
 # reais que o vanilla ja dispara (on_parry/on_block/on_player_acted, conectados
@@ -39,7 +39,7 @@ var _match_over_reported = false
 var _observer = null
 
 func _ready():
-	print("EnemyAI: build 107-cleanup")
+	print("EnemyAI: build 113-noforfeit")
 	if Global.has_meta("ai_batch"):
 		ai_obj_fast = Global.get_meta("ai_batch").get("opts", {}).get("obj_fast", false)
 		ai_obj_reuse = Global.get_meta("ai_batch").get("opts", {}).get("obj_reuse", false)
@@ -847,6 +847,11 @@ func fast_copy_to(game:Game):
 	_t = OS.get_ticks_usec()
 	fighter_fast_copy(p1, game.p1)
 	fighter_fast_copy(p2, game.p2)
+	if game.get("ai_char_vars"):
+		_ai_copy_char_vars(p1, game.p1)
+		_ai_copy_char_vars(p2, game.p2)
+	_ai_ready_audio(game.p1)
+	_ai_ready_audio(game.p2)
 	_ai_prof("fighters", _t)
 	_t = OS.get_ticks_usec()
 	
@@ -970,6 +975,73 @@ func undo(cut = true):
 	if _observer:
 		_observer.on_undo()
 	.undo(cut)
+
+# v5 (§87): personagem (vanilla ou de mod) que guarda estado em variavel propria
+# fora de state_variables leva ela no proprio copy_to(f) -- fighter_fast_copy nao
+# chama copy_to, entao no ghost ela ficava no valor inicial. Diavolo: kingCrimsonID
+# null no ghost, get_kc() nulo, todo comando do Stand virava nada na sim.
+# Copia as variaveis de script declaradas abaixo de BaseChar.gd, so valores
+# (referencia a no apontaria pro jogo real). Lista em cache por script.
+var _ai_char_var_cache = {}
+var ai_char_vars = false
+
+func _ai_char_var_names(f):
+	var sc = f.get_script()
+	if _ai_char_var_cache.has(sc):
+		return _ai_char_var_cache[sc]
+	var base = {}
+	var bc = load("res://characters/BaseChar.gd")
+	if bc != null:
+		for p in bc.get_script_property_list():
+			base[p.name] = true
+	var names = []
+	for p in sc.get_script_property_list():
+		if not base.has(p.name) and not p.name in f.state_variables:
+			names.append(p.name)
+	_ai_char_var_cache[sc] = names
+	return names
+
+func _ai_copy_char_vars(src, dst):
+	if not is_instance_valid(src) or not is_instance_valid(dst):
+		return
+	for n in _ai_char_var_names(src):
+		var v = src.get(n)
+		var t = typeof(v)
+		if t == TYPE_OBJECT or t == TYPE_NIL and dst.get(n) is Object:
+			continue
+		if v is Array or v is Dictionary:
+			# lista com no/objeto do jogo real (Robot chainsaw_arm_ghosts): a
+			# copia apontaria o ghost pros nos reais e a sim mexeria na partida
+			if _ai_has_object(v):
+				continue
+			dst.set(n, v.duplicate(true))
+		else:
+			dst.set(n, v)
+
+func _ai_has_object(c) -> bool:
+	for x in (c.values() if c is Dictionary else c):
+		if typeof(x) == TYPE_OBJECT or ((x is Array or x is Dictionary) and _ai_has_object(x)):
+			return true
+	return false
+
+# §87: ObjectState.init cria sfx_player/enter_sfx_player com call_deferred
+# ("setup_audio"); o ghost nasce e simula no mesmo frame, entao eles ainda sao
+# null. Vanilla confere (if sfx_player); mod que chama sfx_player.play() direto
+# (CalamityMod DashForward._enter) mata o processo. Prepara o audio na hora.
+func _ai_ready_audio(o):
+	if not is_instance_valid(o):
+		return
+	var sm = o.get("state_machine")
+	if sm == null:
+		return
+	for st in sm.states_map.values():
+		if is_instance_valid(st) and st.has_method("setup_audio") and ((st.get("sfx") != null and st.get("sfx_player") == null) or (st.get("enter_sfx") != null and st.get("enter_sfx_player") == null)):
+			st.setup_audio()
+
+func on_object_spawned(obj: BaseObj):
+	.on_object_spawned(obj)
+	if is_ghost:
+		_ai_ready_audio(obj)
 
 func _ai_fix_objs_map_nulls():
 	var stand_in = null

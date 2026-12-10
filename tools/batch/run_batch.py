@@ -31,6 +31,7 @@ ROOT = r"D:\dev\yomi hustle"
 GAME_DIR = r"D:\Steam\steamapps\common\YourOnlyMoveIsHUSTLE"
 EXE = os.path.join(GAME_DIR, "YourOnlyMoveIsHUSTLE.exe")
 EXE_NAME = "YourOnlyMoveIsHUSTLE.exe"
+MODDED_JSON = os.path.join(os.environ.get("APPDATA", ""), "YourOnlyMoveIsHUSTLE", "modded.json")
 PROCDUMP = os.path.join(ROOT, "crashdumps", "tools", "procdump64.exe")
 DUMP_DIR = os.path.join(ROOT, "crashdumps")
 GDSTACK = os.path.join(ROOT, "tools", "dump", "dump_gdstack.py")
@@ -334,6 +335,11 @@ def launch_gate():
         if wait > 0:
             time.sleep(wait)
         _last_launch[0] = time.time()
+        # Portao de crash do ModLoader (jogo de 2026-12-08): abertura que nao termina
+        # o boot (lote mata em timeout; jogo paralelo ainda carregando) deixa
+        # lastLaunchOk false, e a proxima abre SEM mods e grava modsEnabled false --
+        # todo lote seguinte vira boot_hang (§87). O lote sempre quer mods ligados.
+        write_json(MODDED_JSON, {"modsEnabled": True, "lastLaunchOk": True})
 
 
 def run_one(run_dir, m, match_id, bl, attempt=1):

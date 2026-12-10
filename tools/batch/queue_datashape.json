@@ -1,0 +1,88 @@
+{
+ "matches": [
+  {
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true,
+   "variant": "datashape",
+   "p1": "Delta",
+   "p2": "Delta",
+   "seed": 20031,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   }
+  },
+  {
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true,
+   "variant": "datashape",
+   "p1": "Delta",
+   "p2": "Cowboy",
+   "seed": 20032,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   }
+  },
+  {
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true,
+   "variant": "datashape",
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "seed": 20033,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   }
+  },
+  {
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true,
+   "variant": "datashape",
+   "p1": "Wizard",
+   "p2": "Robot",
+   "seed": 20034,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   }
+  }
+ ]
+}

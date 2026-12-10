@@ -1,0 +1,57 @@
+{
+ "matches": [
+  {
+   "p1": "Alonso",
+   "p2": "Alonso",
+   "variant": "alonso_v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 22000,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Alonso",
+   "p2": "Alonso",
+   "variant": "alonso_cv",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 22000,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Alonso",
+   "p2": "Alonso",
+   "variant": "alonso_ot",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 22000,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  }
+ ]
+}

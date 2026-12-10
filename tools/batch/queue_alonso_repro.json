@@ -1,0 +1,88 @@
+{
+ "matches": [
+  {
+   "p1": "Alonso",
+   "p2": "Alonso",
+   "variant": "alonso_repro",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 22000,
+   "pair": "Alonso-Alonso-22000",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Alonso",
+   "p2": "Alonso",
+   "variant": "alonso_repro",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seed": 22000,
+   "pair": "Alonso-Alonso-22000",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Alonso",
+   "p2": "Alonso",
+   "variant": "alonso_repro",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 20000,
+   "pair": "Alonso-Alonso-20000",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Alonso",
+   "p2": "Alonso",
+   "variant": "alonso_repro",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seed": 20000,
+   "pair": "Alonso-Alonso-20000",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  }
+ ]
+}

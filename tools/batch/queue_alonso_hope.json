@@ -1,0 +1,42 @@
+{
+ "matches": [
+  {
+   "p1": "Alonso",
+   "p2": "Alonso",
+   "variant": "alonso_v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 22000,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Hope",
+   "p2": "Chara",
+   "variant": "kit_v5",
+   "seed": 24009,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "matches": [
+  {
+   "p1": "Unchained Drake",
+   "p2": "Gyre",
+   "variant": "novos",
+   "seed": 19100,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Lash",
+   "p2": "Unchained Drake",
+   "variant": "novos",
+   "seed": 19101,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40
+   },
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true
+  }
+ ]
+}

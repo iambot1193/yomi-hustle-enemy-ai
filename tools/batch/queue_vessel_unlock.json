@@ -1,0 +1,50 @@
+{
+ "matches": [
+  {
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true,
+   "variant": "vessel_unlock",
+   "p1": "Vessel  JJS",
+   "p2": "Gyre",
+   "seed": 19200,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40,
+    "unlock_min": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40,
+    "unlock_min": 3
+   }
+  },
+  {
+   "vclock": true,
+   "no_turn_ui": true,
+   "log_p1": true,
+   "variant": "vessel_unlock",
+   "p1": "Lash",
+   "p2": "Vessel  JJS",
+   "seed": 19201,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40,
+    "unlock_min": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "char_vars": 1,
+    "obj_tail": 40,
+    "unlock_min": 3
+   }
+  }
+ ]
+}

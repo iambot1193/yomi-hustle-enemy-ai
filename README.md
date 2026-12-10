@@ -70,6 +70,22 @@ O único teste com efeito claro piorou a IA: analisar 6 golpes por decisão em v
 
 A IA original não tem prazo: passa de 3 s em ~20% das decisões e chega a 13 s.
 
+## Personagens de mod (2026-12-09)
+
+A meta é a IA enxergar e escolher o kit inteiro de qualquer personagem, sem nada escrito por personagem. Com 20 personagens de mod ligados, o relatório por golpe (`tools/batch/analysis/move_usage.py`) separa cada botão em usado, visto (simulado, perdeu para outro), cego (simulado sem efeito visível), cortado e nunca disponível. Lista completa: [docs/golpes_mods_novos_2026-12-09.md](docs/golpes_mods_novos_2026-12-09.md).
+
+Quase tudo o que aparecia como "cego" era a simulação diferente do jogo real, não falta de inteligência:
+
+| Problema | Exemplo | Correção (genérica) |
+|---|---|---|
+| A cópia não levava variáveis próprias do personagem | Diavolo: o Stand não recebia os comandos na simulação | copia toda variável declarada abaixo de `BaseChar.gd` (`char_vars`) |
+| Objeto já em campo agindo depois que o dono fica livre | Stand termina o soco depois do fim da simulação | continua a simulação enquanto ele age (`obj_tail`) |
+| Golpe que liga um modo e destrava outros | Vessel JJS: `Awakening` libera o kit do Sukuna | bônus quando 3+ golpes de dano passam a ficar disponíveis (`unlock_min`); kit usado 25 → 45 de 68 |
+| Som do golpe só é criado no frame seguinte | Calamity crashava ao simular `DashForward` | prepara o áudio da cópia na hora |
+| Formato do `data` diferente do painel real | Delta lia `data.Aim.x` e recebia `{x, y}` | acerta cada variante pelo `get_data()` do próprio painel |
+
+As duas últimas valem sempre. As três primeiras ainda estão em teste A/B contra a v4 (1ª rodada: pair score 0,45 ± 0,07, empate dentro do ruído) e ficam desligadas por padrão até haver amostra suficiente. Crash dentro do código do próprio mod (ex.: Simon) fica fora do escopo: o personagem sai do lote.
+
 ## Estrutura
 
 ```
@@ -111,6 +127,9 @@ Os relatórios ficam em `tools/batch/analysis/`. Uma lição medida aqui: braço
 
 - **Godot 3.5 em release:** chamar método em `null` não gera erro de script, mata o processo. `tools/dump/dump_gdstack.py` recupera a pilha GDScript de um dump completo do Windows e achou crashes que o log não mostrava (o log se perde quando o jogo fecha de repente).
 - **Opções salvas em JSON voltam como float.** `2 - id % 2` com `2.0` é operador inválido. No release o resultado vira `null` sem aviso, e a IA não achava o próprio painel. Os testes em lote nunca pegaram isso porque usam inteiros: lote verde não prova o modo contra humano.
+
+- **Toda diferença entre a cópia fantasma e o jogo real cega a IA.** Variável que só o `copy_to` do personagem copia, nó criado com `call_deferred`, `data` com formato diferente do painel: cada um apareceu como golpe que "nunca dá dano" ou como crash só na simulação.
+- **O jogo desliga os mods sozinho depois de uma abertura interrompida** (`modded.json`: `lastLaunchOk`, depois `modsEnabled: false`). Matar um lote no meio fazia todo lote seguinte travar sem mods; o rodador agora regrava o arquivo antes de cada abertura.
 
 ## Instalar
 
