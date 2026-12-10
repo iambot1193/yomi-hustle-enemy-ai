@@ -1,15 +1,15 @@
 {
   "author": "iambot1193 (based on AxNoodle's AI Opponent)",
   "client_side": true,
-  "description": "Custom enemy AI opponent",
+  "description": "Enemy AI opponent for 1v1 (Easy/Medium/Hard/Boss). Works with modded characters. Needs Mod Options Menu.",
   "friendly_name": "Enemy AI",
   "id": "yomi_enemy_ai_custom",
-  "link": "",
+  "link": "https://github.com/iambot1193/yomi-hustle-enemy-ai",
   "name": "Enemy AI",
   "overwrites": false,
   "priority": -10000,
   "requires": [
     ""
   ],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

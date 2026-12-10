@@ -5,7 +5,7 @@ extends "res://game.gd"
 # ser um literal inline no print() la embaixo (_ready), nao so a const abaixo
 # -- ja tentou usar so a const e so comentario acima e os dois quebraram o
 # grep (pegou o texto errado). Atualize a string nos dois lugares junto.
-const _BUILD_TAG = "113-noforfeit"
+const _BUILD_TAG = "114-reveal"
 
 # ponytail: estatisticas de uso de golpe por partida (autoplay). Usa os sinais
 # reais que o vanilla ja dispara (on_parry/on_block/on_player_acted, conectados
@@ -39,7 +39,7 @@ var _match_over_reported = false
 var _observer = null
 
 func _ready():
-	print("EnemyAI: build 113-noforfeit")
+	print("EnemyAI: build 114-reveal")
 	if Global.has_meta("ai_batch"):
 		ai_obj_fast = Global.get_meta("ai_batch").get("opts", {}).get("obj_fast", false)
 		ai_obj_reuse = Global.get_meta("ai_batch").get("opts", {}).get("obj_reuse", false)
@@ -941,6 +941,140 @@ func fast_copy_to(game:Game):
 # (partida real, ghost_tick, AIController chamando direto): simulate_one_tick,
 # porque o ghost recebe este mesmo script via
 # set_script(Global.current_game.get_script()) (AIController.gd:1442).
+# EM DESENVOLVIMENTO (desligado, ver ModOptions.gd). Revelacao da jogada da IA. A IA arma
+# com ai_reveal_arm ao travar o painel; quando os 2 lados ja escolheram
+# (vanilla is_waiting_on_player() == false) o turno segura REVEAL_MS com o
+# personagem da IA brilhando na cor do tipo de golpe e um letreiro com tudo o
+# que ela escolheu. Segura so o process_tick (laco principal): is_waiting_on_player
+# continua honesto pros outros chamadores (Network, simulate_until_ready).
+const REVEAL_MS = 800
+const REVEAL_COLORS = [Color(0.3, 1.0, 0.45), Color(1.0, 0.25, 0.2), Color(1.0, 0.5, 0.1),
+	Color(1.0, 0.85, 0.1), Color(0.3, 0.6, 1.0), Color(0.7, 0.7, 0.7)]
+const REVEAL_TYPES = ["MOVIMENTO", "ATAQUE", "ESPECIAL", "SUPER", "DEFESA", ""]
+var _ai_reveal = null
+var _ai_reveal_until = 0
+var _ai_reveal_ui = null
+
+func ai_reveal_arm(fighter, action, data, extra):
+	if is_ghost or not is_instance_valid(fighter):
+		return
+	_ai_reveal = {"f": fighter, "action": str(action), "data": data, "extra": extra}
+	_ai_reveal_until = 0
+
+func process_tick():
+	if _ai_reveal != null and not is_ghost and not ReplayManager.playback and game_started \
+			and super_freeze_ticks <= 0 and not .is_waiting_on_player():
+		if _ai_reveal_until == 0:
+			_ai_reveal_until = OS.get_ticks_msec() + REVEAL_MS
+			_ai_reveal_show()
+		if OS.get_ticks_msec() < _ai_reveal_until:
+			_ai_reveal_pulse()
+			game_paused = true
+			camera.tick()
+			return
+		_ai_reveal_hide()
+	.process_tick()
+
+func _ai_reveal_hide():
+	if is_instance_valid(_ai_reveal_ui):
+		_ai_reveal_ui.queue_free()
+	_ai_reveal_ui = null
+	if _ai_reveal != null and is_instance_valid(_ai_reveal.get("aura")):
+		_ai_reveal.aura.queue_free()
+	_ai_reveal = null
+	_ai_reveal_until = 0
+
+func _ai_reveal_type(f, action):
+	var st = f.state_machine.states_map.get(action) if f.get("state_machine") != null else null
+	var t = int(st.get("type")) if st != null and st.get("type") != null else 5
+	var title = str(st.get("title")) if st != null and st.get("title") else action
+	return [clamp(t, 0, 5), title]
+
+func _ai_reveal_pulse():
+	if not is_instance_valid(_ai_reveal.f):
+		return
+	var k = 0.5 + 0.5 * sin(OS.get_ticks_msec() / 70.0)
+	var aura = _ai_reveal.get("aura")
+	if is_instance_valid(aura):
+		aura.scale = Vector2.ONE * (1.0 + 0.3 * k)
+		aura.color.a = 0.2 + 0.25 * k
+
+func _ai_reveal_show():
+	var f = _ai_reveal.f
+	if not is_instance_valid(f):
+		return
+	var tt = _ai_reveal_type(f, _ai_reveal.action)
+	_ai_reveal.type = tt[0]
+	var c = REVEAL_COLORS[tt[0]]
+	var parts = [str(tt[1]).to_upper()]
+	var d = _ai_reveal_data_text(_ai_reveal.data)
+	if d != "":
+		parts.append(d)
+	var e = _ai_reveal.extra if _ai_reveal.extra is Dictionary else {}
+	if e.get("DI") is Dictionary and (e.DI.get("x", 0) != 0 or e.DI.get("y", 0) != 0):
+		parts.append("DI " + _ai_arrow(e.DI.x, e.DI.y))
+	if e.get("feint"):
+		parts.append("FINTA")
+	if e.get("reverse"):
+		parts.append("REVERSO")
+	# aura atras do personagem (tingir com modulate escondia ele dentro do disco)
+	var aura = Polygon2D.new()
+	var pts = PoolVector2Array()
+	for i in 24:
+		var a = i * TAU / 24.0
+		pts.append(Vector2(cos(a) * 30, sin(a) * 34))
+	aura.polygon = pts
+	aura.color = Color(c.r, c.g, c.b, 0.4)
+	aura.position = Vector2(0, -18)
+	aura.show_behind_parent = true
+	f.add_child(aura)
+	f.move_child(aura, 0)  # 1o filho = desenhado antes do sprite (atras dele)
+	_ai_reveal.aura = aura
+	var layer = CanvasLayer.new()
+	layer.layer = 90
+	var lbl = Label.new()
+	lbl.text = "IA  " + REVEAL_TYPES[tt[0]] + "\n" + PoolStringArray(parts).join("   ")
+	lbl.align = Label.ALIGN_CENTER
+	lbl.add_color_override("font_color", c.lightened(0.3))
+	lbl.add_color_override("font_color_shadow", Color(0, 0, 0, 0.9))
+	lbl.add_constant_override("shadow_offset_x", 2)
+	lbl.add_constant_override("shadow_offset_y", 2)
+	lbl.rect_scale = Vector2(2, 2)
+	var vp = get_viewport().get_visible_rect().size if get_viewport() else Vector2(640, 360)
+	lbl.rect_size = Vector2(vp.x / 2, 40)
+	lbl.rect_position = Vector2(0, vp.y * 0.16)
+	layer.add_child(lbl)
+	add_child(layer)
+	_ai_reveal_ui = layer
+
+func _ai_arrow(x, y):
+	x = float(x)
+	y = float(y)
+	if abs(x) < 0.01 and abs(y) < 0.01:
+		return "o"
+	# ASCII: a fonte pixel do jogo pode nao ter as setas unicode
+	var arrows = [">", "v>", "v", "<v", "<", "<^", "^", "^>"]
+	var i = int(round(atan2(y, x) / (PI / 4.0))) % 8
+	return arrows[(i + 8) % 8]
+
+func _ai_reveal_data_text(data):
+	if data is Dictionary:
+		if data.has("x") and data.has("y"):
+			return _ai_arrow(data.x, data.y)
+		var out = []
+		for k in data:
+			var t = _ai_reveal_data_text(data[k])
+			if t != "":
+				out.append(t)
+		return PoolStringArray(out).join(" ")
+	if data is bool:
+		return ""
+	if data is int or data is float:
+		return str(data)
+	if data is String and data != "":
+		return data
+	return ""
+
 # Godot 3 chama _physics_process em cada nivel da heranca (call_multilevel):
 # o vanilla ja roda sozinho, chamar ._physics_process aqui tickaria 2x.
 func _physics_process(_delta):

@@ -8,6 +8,10 @@ func _ready():
 	player_dropdown.add_item("Player 2")
 	_add_difficulty_dropdown(my_menu, "difficulty", "Dificuldade", 1)
 	my_menu.add_label("lbl_diff", "Easy: sem simulacao. Medium e Hard: erram de proposito as vezes (Medium mais). Boss: sem erro e pensa ate ~6 s por turno.")
+	# EM DESENVOLVIMENTO (2026-12-10): revelacao da jogada da IA. Pedido real = brilhar
+	# no painel os botoes que a IA escolheu; o prototipo (aura + letreiro, game.gd
+	# ai_reveal_arm) fica desligado e fora do menu ate isso ser feito.
+	# my_menu.add_bool("reveal", "Revelar a jogada da IA (brilho antes do turno)", false)
 	add_menu(my_menu)
 
 # Menu so com as 2 opcoes acima (pedido do usuario, 2026-12-09). Opcao que saiu do menu

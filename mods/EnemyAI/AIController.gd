@@ -634,6 +634,9 @@ var debug_state = false
 var engine = "sim"
 # §62 motor show ("dumb anime fight"): luta vistosa, nao esperta. Ver _show_move.
 var show_engine = false
+# EM DESENVOLVIMENTO: revelacao da jogada contra humano (game.gd ai_reveal_arm).
+# Desligada e fora do menu (ModOptions.gd); so o lote liga, por assento ("reveal").
+var reveal = false
 var show_combo = true
 var _show_rng = RandomNumberGenerator.new()
 var _show_last = []
@@ -1051,6 +1054,9 @@ func _decide():
 		# Fighter.on_action_selected (which is what clears state_interruptable and
 		# lets the turn resolve). Deferred because we are inside game.process_tick
 		# emitting player_actionable.
+		# lote: opcao de assento "reveal" mostra a revelacao no autoplay (gravar video/teste)
+		if Global.has_meta("ai_batch") and _batch_seat_opt("reveal") and game.has_method("ai_reveal_arm"):
+			game.ai_reveal_arm(target_player, queued_action, queued_data, queued_extra)
 		call_deferred("_auto_submit")
 	if not autoplay and not Network.multiplayer_active and is_instance_valid(target_player) and target_player.state_interruptable:
 		# Contra humano (pedido do usuario, 2026-12-09): a IA trava o proprio painel
@@ -1070,6 +1076,8 @@ func _submit_when_panel_open():
 	yield(get_tree(), "idle_frame")
 	yield(get_tree(), "idle_frame")
 	if is_instance_valid(target_player) and target_player.state_interruptable:
+		if reveal and game.has_method("ai_reveal_arm"):
+			game.ai_reveal_arm(target_player, queued_action, queued_data, queued_extra)
 		_auto_submit()
 
 func _turn_prof(decide_start_ms):

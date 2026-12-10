@@ -1,0 +1,36 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "variant": "final",
+   "seed": 26001,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "vclock": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Guy",
+   "p2": "Gyre",
+   "variant": "final",
+   "seed": 26002,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "no_turn_ui": true
+  }
+ ]
+}

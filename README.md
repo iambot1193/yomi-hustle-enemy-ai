@@ -19,20 +19,7 @@ Mod para o jogo de luta por turnos simultâneos [Your Only Move Is HUSTLE](https
 
 ## Como funciona
 
-```mermaid
-flowchart LR
-    T[Turno abre] --> F1[Fase 1<br/>simula 1 variante<br/>de cada golpe]
-    F1 --> C[Corta para<br/>os 3 melhores]
-    C --> F2[Fase 2<br/>todas as variantes,<br/>nossas e do oponente]
-    F2 --> M[Matriz 3 x 3<br/>de resultados]
-    M --> E[Equilíbrio por<br/>regret matching]
-    E --> X[Extensão seletiva<br/>de quem fica livre]
-    X --> D{Dificuldade}
-    D -->|Medium / Hard| R[às vezes troca por<br/>um golpe pior]
-    D -->|Boss| S[sorteia pela<br/>estratégia mista]
-    R --> L[Trava o painel]
-    S --> L
-```
+![Como a IA escolhe o golpe: 9 passos, da leitura do menu ao painel travado](docs/media/decision.svg)
 
 A cada turno a IA:
 
@@ -100,7 +87,7 @@ tools/batch/           testes em lote sem interface: run_batch.py, filas, relat�
 tools/dump/            leitura de dump do Windows: pilha GDScript, método chamado em null
 tools/build/           deploy.ps1 (confere a sintaxe, tira o BOM e empacota o zip do mod)
 tools/tests/           testes Python da lógica
-tools/media/           record.py (grava o fim de uma partida em GIF/MP4) e charts.py (gráficos SVG)
+tools/media/           record.py (grava o fim de uma partida em GIF/MP4) e charts.py (gráficos e diagrama SVG)
 docs/index.html        página que toca o vídeo (GitHub Pages)
 docs/ESTADO_ATUAL.md   diário técnico completo (em português, §86 é o mais recente)
 ```
@@ -133,10 +120,20 @@ Os relatórios ficam em `tools/batch/analysis/`. Uma lição medida aqui: braço
 
 ## Instalar
 
+**Pela Steam Workshop:** assine o Enemy AI e o [Mod Options Menu](https://steamcommunity.com/sharedfiles/filedetails/?id=2931722541), abra Mod Options > AI Opponent Options, escolha o lado da IA e a dificuldade, e jogue em Singleplayer. Para enviar uma versão nova: `tools/build/deploy.ps1 EnemyAI`, copie o zip para `%APPDATA%/YourOnlyMoveIsHUSTLE/modupload/` (junto do `preview.png` e do `workshop_data.json`) e use o enviador de mods do próprio jogo.
+
+**Pelo código:**
+
 1. Instale o [SoupModOptions](https://steamcommunity.com/sharedfiles/filedetails/?id=2931722541) (menu de opções).
 2. Rode `tools/build/deploy.ps1 EnemyAI`, ou zipe a pasta `mods/EnemyAI` (a pasta, não o conteúdo) e copie para `<pasta do jogo>/mods/`.
 3. No jogo, abra Mod Options > AI Opponent Options, escolha o lado da IA e a dificuldade, e jogue em Singleplayer.
 
+## Em desenvolvimento
+
+- **Brilho da jogada da IA:** fazer brilhar, no painel, os botões que a IA escolheu, antes da animação do turno. Há um protótipo no código (`game.gd`, `ai_reveal_arm`: aura colorida no personagem + letreiro com golpe, mira e DI), desligado e fora do menu.
+
 ## Créditos
 
 Começou como cópia do mod [General AI - ALL CHARACTERS OPPONENT](https://steamcommunity.com/workshop/filedetails/?id=3577160476), de AxNoodle: extensão de scripts pelo ModLoader, partida fantasma para simular e a avaliação original de golpes (a "IA crua", ainda disponível no código para comparação). O motor de decisão v4, a extensão seletiva, os níveis de dificuldade, a cópia rápida da partida, os testes em lote e as ferramentas de dump foram escritos neste projeto.
+
+**Código gerado com IA:** a maior parte do código deste projeto foi escrita com a ajuda de um assistente de programação de IA (Claude) e verificada em centenas de partidas automáticas. A página da Steam Workshop traz o mesmo aviso e a etiqueta "Contains AI Code".

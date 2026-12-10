@@ -1,0 +1,20 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "variant": "reveal",
+   "seed": 25001,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "reveal": true
+   },
+   "vclock": true
+  }
+ ]
+}

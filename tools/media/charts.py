@@ -87,7 +87,67 @@ def timing():
     return svg(W, top + rh * 3 + 30, b, "Tempo por decisão")
 
 
+def box(x, y, w, h, fill="#ffffff", stroke=GRID):
+    return f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='8' fill='{fill}' stroke='{stroke}'/>"
+
+
+def arrow(x, y1, y2):
+    return (f"<line x1='{x}' y1='{y1}' x2='{x}' y2='{y2 - 6}' stroke='{INK2}' stroke-width='1.5'/>"
+            f"<path d='M{x - 5},{y2 - 7} L{x + 5},{y2 - 7} L{x},{y2} Z' fill='{INK2}'/>")
+
+
+def decision():
+    """Fluxo de uma decisao (README "Como funciona"; AIController.gd v4 + EXT, §80)."""
+    steps = [
+        ("Lê o menu do personagem", "botões que o jogo liberou neste turno; serve para personagem de mod"),
+        ("Fase 1: simula cada golpe", "uma variante por botão, numa cópia fantasma da partida"),
+        ("Corta para os 3 melhores", "nota = dano, vantagem de frame, posição e risco"),
+        ("Fase 2: refina", "todas as variantes (direção, alvo, painel) e as 3 respostas do oponente"),
+        ("Matriz 3 x 3", "cada par (golpe da IA, golpe seu) simulado até o fim"),
+        ("Equilíbrio (regret matching)", "estratégia mista: não dá para ler a IA prevendo um golpe só"),
+        ("Extensão seletiva", "segue a linha de quem fica livre enquanto o outro está preso"),
+        ("Dificuldade", "Medium/Hard às vezes trocam por um golpe pior (31% / 15%); Boss não erra"),
+        ("Trava o painel", "o golpe escolhido vai para o jogo como se fosse um jogador"),
+    ]
+    W, x0, bw, bh, gap, top = 760, 20, 460, 50, 16, 72
+    b = text(20, 30, "Como a IA escolhe o golpe", 17, weight="600")
+    b += text(20, 50, "a cada turno, dentro de um prazo: 1,5 s em Easy/Medium/Hard, até 6 s no Boss", 12, INK2)
+    for i, (t, sub) in enumerate(steps):
+        y = top + i * (bh + gap)
+        hi = i in (1, 3, 4, 5)
+        b += box(x0, y, bw, bh, "#eef5fd" if hi else BG, BLUE if hi else GRID)
+        b += f"<circle cx='{x0 + 22}' cy='{y + bh / 2}' r='12' fill='{BLUE}'/>"
+        b += text(x0 + 22, y + bh / 2 + 4, i + 1, 12, "#ffffff", "middle", "600")
+        b += text(x0 + 44, y + 21, t, 14, INK, weight="600")
+        b += text(x0 + 44, y + 39, sub, 11, INK2)
+        if i < len(steps) - 1:
+            b += arrow(x0 + 22, y + bh, y + bh + gap)
+    # matriz de exemplo ao lado do passo 5
+    my = top + 4 * (bh + gap) - 40
+    mx, c = 540, 58
+    y5 = top + 4 * (bh + gap) + bh / 2
+    b += f"<line x1='{x0 + bw}' y1='{y5}' x2='{mx + 8}' y2='{my + 64}' stroke='{BLUE}' stroke-dasharray='4 3'/>"
+    b += text(mx + c * 1.5 + 30, my - 14, "exemplo (HP de vantagem)", 11, INK2, "middle")
+    b += text(mx + 30 + c * 1.5, my + 4, "seu golpe", 11, INK2, "middle")
+    vals = [[120, -40, 60], [-80, 90, 30], [40, 20, -10]]
+    names_ai, names_you = ["Grab", "Slash", "Parry"], ["Jab", "Grab", "Dash"]
+    for j, n in enumerate(names_you):
+        b += text(mx + 30 + c * j + c / 2, my + 22, n, 11, INK, "middle")
+    for i, row in enumerate(vals):
+        y = my + 30 + i * 34
+        b += text(mx + 24, y + 21, names_ai[i], 11, INK, "end")
+        for j, v in enumerate(row):
+            a = min(abs(v) / 120, 1) * 0.55 + 0.08
+            col = f"rgba(37,125,224,{a:.2f})" if v > 0 else f"rgba(224,80,60,{a:.2f})"
+            b += f"<rect x='{mx + 30 + c * j}' y='{y}' width='{c - 4}' height='30' rx='4' fill='{col}'/>"
+            b += text(mx + 30 + c * j + (c - 4) / 2, y + 20, f"{v:+d}", 12, INK, "middle")
+    for k, ln in enumerate(("linhas = golpe da IA. Ela mistura as", "linhas para não perder feio em", "nenhuma coluna (seu golpe).")):
+        b += text(mx, my + 30 + 3 * 34 + 18 + 16 * k, ln, 11, INK2)
+    H = top + len(steps) * (bh + gap) + 4
+    return svg(W, H, b, "Como a IA escolhe o golpe")
+
+
 os.makedirs(OUT, exist_ok=True)
-for name, f in (("ladder", ladder), ("ab_tests", ab), ("timing", timing)):
+for name, f in (("ladder", ladder), ("ab_tests", ab), ("timing", timing), ("decision", decision)):
     open(os.path.join(OUT, name + ".svg"), "w", encoding="utf8").write(f())
     print("ok", name)
