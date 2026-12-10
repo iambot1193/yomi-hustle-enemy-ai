@@ -170,6 +170,7 @@ A primeira versão foi publicada sem pedir permissão ao AxNoodle, e o crédito 
 | | Original (AxNoodle 1.1.1) | Este fork |
 |---|---|---|
 | Tamanho | ~1.260 linhas | ~7.000 linhas |
+| Partida fantasma | recriada do zero (`Game.tscn`, personagens inclusos) a cada golpe testado: a causa dos travamentos | criada uma vez e só ressincronizada a cada golpe |
 | Tempo por decisão | sem limite: acima de 3 s em ~20% das decisões, até 13 s | prazo de 1,5 s (Boss até ~6 s); Hard: mediana 0,9 s |
 | Decisão | prevê 1 resposta do oponente e responde a ela (Hard: mais uma rodada) | matriz 3×3 de golpes nossos × respostas dele, estratégia mista (*regret matching*) + extensão seletiva |
 | DI | sempre na direção contrária ao oponente | simula 3 direções e escolhe a que leva menos dano |

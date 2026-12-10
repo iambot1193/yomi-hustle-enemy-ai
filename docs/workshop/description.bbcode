@@ -5,6 +5,7 @@ It started as a study of how AxNoodle's AI works, because on my PC the decisions
 
 [h2]What is different from the original[/h2]
 [list]
+[*][b]No more multi-second freezes:[/b] the original rebuilt the whole ghost match (characters included) for every move it tested. This fork keeps one ghost match and resyncs it.
 [*][b]Time limit per decision:[/b] 1.5 s (Boss up to ~6 s). In my tests the original decision code (kept inside this mod for comparison) took over 3 s in ~20% of decisions and up to 13 s.
 [*][b]Decision engine:[/b] instead of predicting one answer and countering it, it simulates its top moves against your top answers and picks a mix (payoff matrix), so it is harder to exploit.
 [*][b]Escape DI:[/b] simulates a few DI directions and takes the one that takes the least damage.
