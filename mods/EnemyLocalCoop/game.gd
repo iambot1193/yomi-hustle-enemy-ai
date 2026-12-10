@@ -69,7 +69,8 @@ func _ready():
 	if not is_ghost:
 		_coop_main = find_parent("Main")
 		connect("player_actionable", self, "_coop_setup_ui")
-	._ready()
+	# sem ._ready(): Godot 3 ja chama o _ready do script base (call_multilevel);
+	# chamar de novo rodava o do jogo 2x
 
 # Vanilla connects 'parried' with the player bound as an argument
 # (p1.connect("parried", self, "on_parry", [p1])) and on_parry(parrier) applies
@@ -422,7 +423,7 @@ func _process(delta):
 	# The real-match sweep that used to live here is gone: the base _process gets
 	# to the crash through simulate_one_tick(), which is now overridden above, so
 	# this one was both redundant and an unconditional dict scan every frame.
-	._process(delta)
+	# sem ._process(delta): o do jogo base ja roda sozinho (call_multilevel)
 	# ponytail: MultiHustle toggles `game_started` on/off every _process via
 	# set_vanilla_game_started, so gating on it returned early forever. Gate on
 	# stable facts: real game + fighters spawned.

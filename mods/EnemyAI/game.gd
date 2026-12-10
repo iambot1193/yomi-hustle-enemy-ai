@@ -5,7 +5,7 @@ extends "res://game.gd"
 # ser um literal inline no print() la embaixo (_ready), nao so a const abaixo
 # -- ja tentou usar so a const e so comentario acima e os dois quebraram o
 # grep (pegou o texto errado). Atualize a string nos dois lugares junto.
-const _BUILD_TAG = "114-reveal"
+const _BUILD_TAG = "120-dolls"
 
 # ponytail: estatisticas de uso de golpe por partida (autoplay). Usa os sinais
 # reais que o vanilla ja dispara (on_parry/on_block/on_player_acted, conectados
@@ -38,8 +38,14 @@ var _match_over_reported = false
 # Observador de partida (Observer.gd, docs/OBSERVADOR_PLANO.md). null no ghost.
 var _observer = null
 
+# Godot 3 chama _ready/_process/_physics_process de TODO nivel da heranca
+# (call_multilevel): o do res://game.gd ja roda antes deste. Chamar ._ready() ou
+# ._process() aqui rodava o do jogo 2x (apontado por dev de mod, 2026-12-10).
 func _ready():
-	print("EnemyAI: build 114-reveal")
+	print("EnemyAI: build 120-dolls")
+	# partida online: o mod nao mexe em nada (sem IA, sem Observer, sem log)
+	if _ai_online():
+		return
 	if Global.has_meta("ai_batch"):
 		ai_obj_fast = Global.get_meta("ai_batch").get("opts", {}).get("obj_fast", false)
 		ai_obj_reuse = Global.get_meta("ai_batch").get("opts", {}).get("obj_reuse", false)
@@ -51,14 +57,21 @@ func _ready():
 				"build": _BUILD_TAG, "match_id": Global.get_meta("ai_batch").get("match_id")})
 		# antes dos AIControllers: a ordem de connect em player_actionable e a
 		# ordem de chamada, e o snapshot do turno tem que sair antes da decisao.
-		_observer = preload("res://EnemyAI/Observer.gd").new()
-		add_child(_observer)
+		# Observer grava em pasta de dev (D:/dev/...): so no lote ou com o
+		# arquivo-flag user://enemyai_dev.flag. No PC de quem baixou o mod, nada.
+		if _ai_dev_logs():
+			_observer = preload("res://EnemyAI/Observer.gd").new()
+			add_child(_observer)
 	# Autoplay: a controller per seat, so nobody has to play. Only on the real
 	# game -- AIController._ready frees itself on ghosts anyway, and ~300 ghosts
 	# per session would build 600 of them.
 	var _stream_visible = not is_ghost and _ai_pre_mode() == "stream"
 	if _stream_visible:
 		pass  # §63b: quem calcula e o processo filho; este Game fica parado ate o replay
+	elif not is_ghost and Global.has_meta("ai_batch") and Global.get_meta("ai_batch").get("opts", {}).get("probe") == "diavolo_airgrab":
+		call_deferred("_ai_probe_airgrab", Global.get_meta("ai_batch"))
+	elif not is_ghost and Global.has_meta("ai_batch") and Global.get_meta("ai_batch").get("opts", {}).get("probe") == "sweep":
+		call_deferred("_ai_sweep", Global.get_meta("ai_batch"))
 	elif not is_ghost and (Global.has_meta("ai_batch") or _ai_option("autoplay", false)):
 		for pid in [1, 2]:
 			var c = preload("res://EnemyAI/AIController.tscn").instance()
@@ -85,7 +98,6 @@ func _ready():
 			_stream_writer.game = self
 			_stream_writer.path = Global.get_meta("ai_batch").opts.stream
 			add_child(_stream_writer)
-	._ready()
 
 # §77 semente fixa no lote (opts.seed): mesma semente = mesmos sorteios da luta.
 # match_data e o mesmo Dictionary do Main -- o ghost da IA e o replay leem dele.
@@ -157,6 +169,8 @@ func _ai_batch_ev(rec):
 # dificuldade/motor de cada assento -- em autoplay cada lado pode estar num
 # tier diferente (secao 14).
 func _ai_on_game_won(winner):
+	if _ai_online():
+		return
 	if _stream_writer != null:
 		_stream_writer.flush()
 	if _ai_is_replay:
@@ -268,7 +282,7 @@ func _ai_auto_rematch():
 # heuristica por HP, dado direto de quem defendeu o que.
 func on_player_acted(action, data, extra, player):
 	.on_player_acted(action, data, extra, player)
-	if is_ghost:
+	if is_ghost or _ai_online():
 		return
 	if _pre_overlay != null and is_instance_valid(_pre_overlay) and action != "Continue":
 		_pre_overlay.add_action(player.id, action)
@@ -333,8 +347,7 @@ func _is_ready(p):
 	return p.state_interruptable or p.dummy_interruptable or p.state_hit_cancellable
 
 func _process(delta):
-	._process(delta)
-	if is_ghost:
+	if is_ghost or _ai_online():
 		return
 	# §56: frames entre o envio e o 1o tick -- frame pesado ou jogo parado sem tickar?
 	if ai_tp.sub_us != 0 and ai_tp.n == 0:
@@ -365,7 +378,7 @@ func _process(delta):
 # uma conclusao errada minha e esta na origem do erro #5 do ESTADO_ATUAL (§27).
 func on_parry(parrier):
 	.on_parry(parrier)
-	if is_ghost:
+	if is_ghost or _ai_online():
 		return
 	if _observer:
 		_observer.on_parry(parrier)
@@ -378,7 +391,7 @@ func on_parry(parrier):
 
 func on_block(blocker):
 	.on_block(blocker)
-	if is_ghost:
+	if is_ghost or _ai_online():
 		return
 	if _observer:
 		_observer.on_block(blocker)
@@ -523,6 +536,8 @@ const _STATS_FILE = "D:/dev/yomi hustle/enemyai_stats.jsonl"
 const _BATCH_RESULTS_FILE = "D:/dev/yomi hustle/batch_results.jsonl"
 
 func _append_stats_file(match_num):
+	if not _ai_dev_logs():
+		return
 	_append_jsonl(_STATS_FILE, {
 		"match": match_num,
 		"build": _BUILD_TAG,
@@ -812,6 +827,16 @@ func _forgotten_moves(pid):
 			forgotten.append(button.action_name)
 	return forgotten
 
+func _ai_online():
+	return Network.multiplayer_active
+
+# log de desenvolvimento (Observer, enemyai_stats): lote ou flag no user://
+var _ai_dev_logs_cache = null
+func _ai_dev_logs():
+	if _ai_dev_logs_cache == null:
+		_ai_dev_logs_cache = Global.has_meta("ai_batch") or File.new().file_exists("user://enemyai_dev.flag")
+	return _ai_dev_logs_cache
+
 func _ai_option(key, fallback):
 	var m = find_parent("Main")
 	if m and m.has_node("ModOptions"):
@@ -821,7 +846,295 @@ func _ai_option(key, fallback):
 	return fallback
 #
 
-# Code for faster deep copy 
+# Copia do jogo real pro ghost. Unico ponto: IA (AIController.setup_ghost_game)
+# e o teste do AirGrab (_ai_probe_airgrab) passam por aqui.
+# ponytail: personagem de mod vai pelo copy_to vanilla. fast_copy_to e parcial
+# (so state atual + state_variables); mod que guarda referencia fora disso fica
+# com nulo no ghost e mata o processo (dump 2026-12-10: Diavolo.OnAirGrab ->
+# get_kc() nulo, kingCrimsonID so vai no Diavolo.copy_to; ESTADO §47.3).
+# Custo: sim ~3x mais lenta com mod.
+func ai_copy_to_ghost(ghost, fast, char_vars):
+	if fast and not ai_has_mod_char():
+		ghost.ai_char_vars = char_vars
+		fast_copy_to(ghost)
+		return "fast"
+	copy_to(ghost)
+	# copy_to vanilla nao leva variavel propria do personagem (Alonso `dolls`):
+	# no ghost reaproveitado ela ficava com bonecos de sims anteriores ja
+	# liberados e Alonso.tick chamava get_pos() neles (crash, sweep #18 PinSummon)
+	_ai_copy_char_vars(p1, ghost.p1)
+	_ai_copy_char_vars(p2, ghost.p2)
+	# build 109: setup_audio e deferred, ghost simula no mesmo frame -> sfx_player null
+	_ai_ready_audio(ghost.p1)
+	_ai_ready_audio(ghost.p2)
+	return "full"
+
+func ai_has_mod_char():
+	for f in [p1, p2]:
+		if is_instance_valid(f) and not f.filename.begins_with("res://characters/"):
+			return true
+	return false
+
+# Teste dirigido (lote, opts.probe = "diavolo_airgrab"): Stand do Diavolo (P1)
+# no AirGrab encostado no P2, copia pro ghost pelo mesmo ai_copy_to_ghost da IA
+# e simula ate o agarrao conectar (Crimson AirGrab._on_hit_something ->
+# Diavolo.OnAirGrab -> kc.set_pos). Sem a correcao, kc e nulo no ghost e o
+# processo morre aqui. Sem AIController no jogo real: ele fica parado no turno.
+func _ai_probe_airgrab(cfg):
+	var res = {"match_id": cfg.get("match_id"), "build": _BUILD_TAG, "p1": cfg.p1, "p2": cfg.p2,
+		"probe": "diavolo_airgrab", "winner": -1, "hp": {}, "seats": {}}
+	for _i in range(600):
+		if game_started and is_instance_valid(p1) and p1.initialized and p2.initialized:
+			break
+		yield(get_tree(), "idle_frame")
+	if not p1.has_method("spawn_kc"):
+		res["error"] = "P1 nao e Diavolo"
+		_ai_probe_end(cfg, res)
+		return
+	p1.set_pos(-40, 0)
+	p2.set_pos(0, 0)
+	p1.spawn_kc()
+	var kc = p1.get_kc()
+	# Stand recem-nascido ainda sem state (init roda no tick do jogo, que esta
+	# parado no turno): CallAttack -> state_machine.tick com state nulo = crash.
+	if not kc.initialized:
+		kc.init()
+	_ai_batch_ev({"ev": "probe", "step": "kc_spawned", "init": kc.initialized})
+	kc.set_pos(-14, -10)
+	p1.summonCanTP = true
+	p1.CallCommand("AirGrab")
+	res["kc_real"] = kc.obj_name
+	res["kc_state_real"] = kc.current_state().state_name
+	var main_node = find_parent("Main")
+	var ghost = load("res://Game.tscn").instance()
+	ghost.is_ghost = true
+	ghost.visible = false
+	main_node.find_node("GhostViewport").add_child(ghost)
+	ghost.start_game(true, main_node.match_data)
+	ghost.ghost_speed = 100
+	ghost.ghost_freeze = false
+	# probe_old: comportamento de antes do build 115 (fast_copy_to sempre), controle do A/B
+	if cfg.get("opts", {}).get("probe_old", false):
+		ghost.ai_char_vars = false
+		fast_copy_to(ghost)
+		res["copy"] = "fast_old"
+	else:
+		res["copy"] = ai_copy_to_ghost(ghost, true, false)
+	res["kc_in_ghost"] = ghost.p1.get("kingCrimsonID") != null
+	var hp0 = ghost.p2.hp
+	_ai_batch_ev({"ev": "probe", "step": "sim", "copy": res.copy, "kc_in_ghost": res.kc_in_ghost})
+	res["hit_tick"] = -1
+	for t in range(90):
+		ghost.simulate_one_tick()
+		if ghost.p2.hp < hp0:
+			res["hit_tick"] = t
+			break
+	# agarrao nao conectou pela geometria: chama o mesmo callback do acerto
+	if res.hit_tick < 0:
+		_ai_batch_ev({"ev": "probe", "step": "forced"})
+		ghost.p1.OnAirGrab()
+		res["forced"] = true
+	res["p2_hp_ghost"] = [hp0, ghost.p2.hp]
+	res["survived"] = true
+	_ai_probe_end(cfg, res)
+
+# Varredura golpe por golpe (lote, opts.probe = "sweep"; rodador: tools/batch/sweep.py).
+# Todo botao do P1, em ordem, forcado no ghost perto do P2, pelo mesmo
+# ai_copy_to_ghost da IA. Evento "sweep" ANTES de cada etapa: se o processo morrer,
+# o ultimo "sweep" sem "sweep_ok" diz qual golpe/posicao (sweep.py reabre em i+1).
+# opts:
+#   sweep_start  indice inicial (retomada depois de crash)
+#   sweep_ticks  ticks maximos por simulacao (padrao 60; para cedo, ver abaixo)
+#   sweep_only   lista de golpes (reproduzir um caso so)
+#   sweep_pos    lista de rotulos de posicao ("chao0", "ar25"...)
+#   sweep_copy   "auto" (o da IA) | "fast" (fast_copy_to sempre = antes do build 115) | "full"
+#   sweep_all    true = testa golpe escondido no menu tambem (padrao: so o que a IA veria)
+# Alternador de posicao: P1 a esquerda do P2, 4 distancias x chao/ar. Cada golpe
+# para na 1a posicao que acerta (o crash procurado e no acerto).
+# 0 px ficou de fora: os dois no mesmo ponto exato nao acontece em partida e o
+# Grab vanilla crasha em ThrowState._release (todo personagem, copia rapida e completa)
+const _SWEEP_DIST = [10, 25, 60, 120]
+const _SWEEP_ALT = [["chao", 0], ["ar", -60]]
+
+func _ai_sweep_positions(only):
+	var out = []
+	for alt in _SWEEP_ALT:
+		for d in _SWEEP_DIST:
+			var label = alt[0] + str(d)
+			if only.empty() or label in only:
+				out.append([label, -d, alt[1]])
+	return out
+
+func _ai_sweep(cfg):
+	var opts = cfg.get("opts", {})
+	var start = int(opts.get("sweep_start", 0))
+	var ticks = int(opts.get("sweep_ticks", 60))
+	var only = opts.get("sweep_only", [])
+	var copy_mode = str(opts.get("sweep_copy", "auto"))
+	var test_hidden = opts.get("sweep_all", false)
+	var main_node = find_parent("Main")
+	var ab = null
+	# espera o 1o turno real: a abertura (Start/Intro) roda inteira. Alonso so
+	# entra na postura "Normal" no fim do Intro; antes, todo ataque dele some do menu.
+	for _i in range(1800):
+		ab = main_node.find_node("P1ActionButtons", true, false)
+		if game_started and is_instance_valid(p1) and p1.initialized and p2.initialized and is_instance_valid(ab) and ab.buttons.size() > 0 and is_waiting_on_player():
+			break
+		yield(get_tree(), "idle_frame")
+	var moves = []
+	for b in ab.buttons:
+		if not b.action_name in moves and (only.empty() or b.action_name in only):
+			moves.append(b.action_name)
+	_ai_batch_ev({"ev": "sweep_list", "n": moves.size(), "moves": moves, "copy_mode": copy_mode})
+	# Stand do Diavolo: comandos do Stand so existem com ele em campo
+	if p1.has_method("spawn_kc") and p1.get_kc() == null:
+		_ai_batch_ev({"ev": "sweep", "i": -1, "move": "spawn_kc", "pos": "setup"})
+		p1.spawn_kc()
+		if not p1.get_kc().initialized:
+			p1.get_kc().init()
+		_ai_batch_ev({"ev": "sweep_ok", "i": -1, "move": "spawn_kc", "pos": "setup", "skip": true, "hit": false})
+	p1.set("summonCanTP", true)
+	var ghost = load("res://Game.tscn").instance()
+	ghost.is_ghost = true
+	ghost.visible = false
+	main_node.find_node("GhostViewport").add_child(ghost)
+	ghost.start_game(true, main_node.match_data)
+	ghost.ghost_speed = 100
+	ghost.ghost_freeze = false
+	var extra = {"DI": {"x": 0, "y": 0}, "feint": false, "prediction": -1, "reverse": false}
+	var n_hit = 0
+	var positions = _ai_sweep_positions(opts.get("sweep_pos", []))
+	for i in range(start, moves.size()):
+		var mv = moves[i]
+		var st = p1.state_machine.get_node_or_null(mv)
+		# montar o painel tambem pode matar o processo: pos "data" no culpado
+		_ai_batch_ev({"ev": "sweep", "i": i, "move": mv, "pos": "data"})
+		var data = _ai_sweep_data(st)
+		_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": "data", "skip": true, "hit": false, "data": str(data).left(80)})
+		for pos in positions:
+			# set_pos com int: float nao pega (posicao fica a da largada, -125/+125)
+			p1.set_pos(int(pos[1]), int(pos[2]))
+			p2.set_pos(0, int(pos[2]))
+			# menu lido no estado "Start" da largada escondia quase todo ataque de
+			# personagem de mod (Alonso: 224 escondidos, 0 acertos). Em partida a IA
+			# decide a partir do Wait.
+			_ai_sweep_wait(p1)
+			_ai_sweep_wait(p2)
+			if not test_hidden and not _ai_sweep_visible(ab, mv):
+				_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": pos[0], "skip": true, "hidden": true, "hit": false, "why": _ai_sweep_why(p1, mv)})
+				continue
+			_ai_batch_ev({"ev": "sweep", "i": i, "move": mv, "pos": pos[0]})
+			# sweep_real: simula na partida real (sem ghost) -- separa bug do
+			# personagem (crasha nos dois) de divergencia da copia (so no ghost)
+			var real = opts.get("sweep_real", false)
+			var copy = "real" if real else _ai_sweep_copy(ghost, copy_mode)
+			if real:
+				ghost = self
+			var e = ghost.p1
+			var o = ghost.p2
+			# set(): campo ausente nao vira erro de script (que abortaria a varredura)
+			e.set("supers_available", 9)
+			e.set("super_meter", 999)
+			var gst = e.state_machine.get_node_or_null(mv)
+			if gst == null or (gst.has_method("is_usable") and not gst.is_usable()):
+				_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": pos[0], "copy": copy, "skip": true, "hit": false})
+				continue
+			e.queued_action = mv
+			e.queued_data = data
+			e.queued_extra = extra
+			o.queued_action = "Continue"
+			o.queued_data = null
+			var hp0 = o.hp
+			var diag = {"e0": [e.get_pos().x, e.get_pos().y], "o0": [o.get_pos().x, o.get_pos().y]}
+			# para cedo: 10 ticks depois do acerto (o callback que crasha ja rodou)
+			# ou quando o P1 fica livre de novo (golpe acabou sem acertar)
+			var hit_t = -1
+			var sim_t = 0
+			# igual a IA (AIController liga isso na sim): sem ele ThrowState._release
+			# chama release_sfx_player.play() com o player ainda nulo (nasce deferred)
+			ReplayManager.resimulating = true
+			for t in range(ticks):
+				ghost.simulate_one_tick()
+				sim_t = t + 1
+				if t == 1:
+					diag["st"] = e.current_state().name
+				if hit_t < 0 and o.hp < hp0:
+					hit_t = t
+				if hit_t >= 0 and t - hit_t >= 10:
+					break
+				if hit_t < 0 and t >= 3 and (e.state_interruptable or e.dummy_interruptable):
+					break
+			var hit = o.hp < hp0
+			ReplayManager.resimulating = false
+			_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": pos[0], "copy": copy, "hit": hit,
+				"dmg": hp0 - o.hp, "ticks": sim_t, "hit_t": hit_t, "diag": diag})
+			if hit:
+				n_hit += 1
+				break
+	_ai_probe_end(cfg, {"match_id": cfg.get("match_id"), "build": _BUILD_TAG, "p1": cfg.p1, "p2": cfg.p2,
+		"probe": "sweep", "winner": -1, "hp": {}, "seats": {}, "n": moves.size(), "start": start, "hits": n_hit})
+
+func _ai_sweep_wait(f):
+	if f.current_state().name != "Wait" and f.state_machine.get_node_or_null("Wait") != null:
+		f.change_state("Wait")
+
+func _ai_sweep_copy(ghost, mode):
+	if mode == "fast":
+		ghost.ai_char_vars = false
+		fast_copy_to(ghost)
+		return "fast_forced"
+	return ai_copy_to_ghost(ghost, mode != "full", false)
+
+# mesmo filtro da IA (_candidate_buttons_for): botao visivel depois de atualizar o
+# menu pra posicao atual. Esconde arremesso fora de agarrao, golpe de ar no chao...
+# mesmo caminho do ActionButtons.update_buttons vanilla, devolvido como texto
+func _ai_sweep_why(f, mv):
+	var st = f.state_machine.state
+	var into = st.busy_interrupt_into if f.busy_interrupt else (st.hit_cancel_into if f.state_hit_cancellable else st.interrupt_into)
+	var cs = f.state_machine.get_node_or_null(mv)
+	var cats = []
+	for c in f.action_cancels:
+		for x in f.action_cancels[c]:
+			if x.state_name == mv:
+				cats.append(c)
+	return {"st": st.state_name, "busy": f.busy_interrupt, "into": into, "cats": cats,
+		"from": cs.get("interrupt_from") if cs else null,
+		"usable": cs.is_usable_with_grounded_check(false, false) if cs and cs.has_method("is_usable_with_grounded_check") else null,
+		"stance": cs.allowed_in_stance() if cs and cs.has_method("allowed_in_stance") else null,
+		"ground": f.is_grounded()}
+
+func _ai_sweep_visible(ab, mv):
+	if ab.get("fighter") != null and is_instance_valid(ab.fighter):
+		ab.update_buttons(false)
+	for b in ab.buttons:
+		if b.action_name == mv and b.is_visible():
+			return true
+	return false
+
+# data padrao do painel do golpe, montado como a IA monta
+# (AIController.activate_action_ui_data: fighter + na arvore + fighter_update).
+# Painel solto, sem fighter, deu data nula (Roll do Ninja: RollStartup._frame_2
+# le a direcao -> crash) e crash no proprio get_data (StickyBomb).
+func _ai_sweep_data(st):
+	if st == null or st.get("data_ui_scene") == null:
+		return null
+	var node = st.data_ui_scene.instance()
+	if node is ActionUIData:
+		node.fighter = p1
+		add_child(node)
+		node.fighter_update()
+	var d = node.get_data() if node.has_method("get_data") else null
+	if node.get_parent():
+		node.get_parent().remove_child(node)
+	node.queue_free()
+	return d
+
+func _ai_probe_end(cfg, res):
+	print("EnemyAI probe: ", JSON.print(res))
+	_append_jsonl(cfg.get("results", _BATCH_RESULTS_FILE), res)
+	get_tree().quit()
+
+# Code for faster deep copy
 
 func fast_copy_to(game:Game):
 	if not game_started:
@@ -962,7 +1275,7 @@ func ai_reveal_arm(fighter, action, data, extra):
 	_ai_reveal_until = 0
 
 func process_tick():
-	if _ai_reveal != null and not is_ghost and not ReplayManager.playback and game_started \
+	if _ai_reveal != null and not is_ghost and not _ai_online() and not ReplayManager.playback and game_started \
 			and super_freeze_ticks <= 0 and not .is_waiting_on_player():
 		if _ai_reveal_until == 0:
 			_ai_reveal_until = OS.get_ticks_msec() + REVEAL_MS
@@ -1082,6 +1395,9 @@ func _physics_process(_delta):
 		ai_tp.phys += 1
 
 func simulate_one_tick():
+	if _ai_online():
+		.simulate_one_tick()
+		return
 	if is_ghost:
 		ai_ghost_ticks += 1
 	else:
@@ -1100,13 +1416,13 @@ func simulate_one_tick():
 
 func on_clash():
 	.on_clash()
-	if _observer:
+	if _observer and not _ai_online():
 		_observer.on_clash()
 
 # marcador so -- a re-simulacao que vem depois liga ReplayManager.playback e o
 # Observer ignora tudo ate ela alcancar o tick (decisao do usuario: undo so marca).
 func undo(cut = true):
-	if _observer:
+	if _observer and not _ai_online():
 		_observer.on_undo()
 	.undo(cut)
 
@@ -1141,16 +1457,48 @@ func _ai_copy_char_vars(src, dst):
 	for n in _ai_char_var_names(src):
 		var v = src.get(n)
 		var t = typeof(v)
-		if t == TYPE_OBJECT or t == TYPE_NIL and dst.get(n) is Object:
+		if t == TYPE_OBJECT:
+			# objeto do jogo (tem obj_name): aponta pro equivalente do ghost
+			var m = _ai_ghost_obj(v, dst)
+			if m != null:
+				dst.set(n, m)
+			continue
+		if t == TYPE_NIL and dst.get(n) is Object:
+			continue
+		if v is Array and _ai_has_object(v):
+			# lista de objetos do jogo (Alonso dolls): troca cada um pelo do ghost,
+			# o que nao existe la fica de fora. Lista com no que nao e objeto do
+			# jogo (Robot chainsaw_arm_ghosts) fica como esta no ghost.
+			var out = []
+			var ok = true
+			for x in v:
+				if typeof(x) == TYPE_OBJECT:
+					if not is_instance_valid(x) or x.get("obj_name") == null:
+						ok = false
+						break
+					var m = _ai_ghost_obj(x, dst)
+					if m != null:
+						out.append(m)
+				elif x is Array or x is Dictionary:
+					ok = false
+					break
+				else:
+					out.append(x)
+			if ok:
+				dst.set(n, out)
 			continue
 		if v is Array or v is Dictionary:
-			# lista com no/objeto do jogo real (Robot chainsaw_arm_ghosts): a
-			# copia apontaria o ghost pros nos reais e a sim mexeria na partida
 			if _ai_has_object(v):
 				continue
 			dst.set(n, v.duplicate(true))
 		else:
 			dst.set(n, v)
+
+func _ai_ghost_obj(o, dst):
+	if not is_instance_valid(o) or o.get("obj_name") == null or dst.get("objs_map") == null:
+		return null
+	var m = dst.objs_map.get(o.obj_name)
+	return m if is_instance_valid(m) else null
 
 func _ai_has_object(c) -> bool:
 	for x in (c.values() if c is Dictionary else c):
@@ -1174,7 +1522,7 @@ func _ai_ready_audio(o):
 
 func on_object_spawned(obj: BaseObj):
 	.on_object_spawned(obj)
-	if is_ghost:
+	if is_ghost and not _ai_online():
 		_ai_ready_audio(obj)
 
 func _ai_fix_objs_map_nulls():

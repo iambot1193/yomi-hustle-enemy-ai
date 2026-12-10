@@ -142,8 +142,11 @@ Os relatórios ficam em `tools/batch/analysis/`. Uma lição medida aqui: braço
 - **Godot 3.5 em release:** chamar método em `null` não gera erro de script, mata o processo. `tools/dump/dump_gdstack.py` recupera a pilha GDScript de um dump completo do Windows e achou crashes que o log não mostrava (o log se perde quando o jogo fecha de repente).
 - **Opções salvas em JSON voltam como float.** `2 - id % 2` com `2.0` é operador inválido. No release o resultado vira `null` sem aviso, e a IA não achava o próprio painel. Os testes em lote nunca pegaram isso porque usam inteiros: lote verde não prova o modo contra humano.
 
-- **Toda diferença entre a cópia fantasma e o jogo real cega a IA.** Variável que só o `copy_to` do personagem copia, nó criado com `call_deferred`, `data` com formato diferente do painel: cada um apareceu como golpe que "nunca dá dano" ou como crash só na simulação.
+- **Toda diferença entre a cópia fantasma e o jogo real cega a IA.** Variável que só o `copy_to` do personagem copia, nó criado com `call_deferred`, `data` com formato diferente do painel: cada um apareceu como golpe que "nunca dá dano" ou como crash só na simulação. **Sete casos já consertados** (Stand do Diavolo, som criado com atraso, formato do `data` do Delta, bonecos velhos do Alonso...), listados em `docs/ESTADO_ATUAL.md` §89.4. O ghost é reaproveitado entre simulações para não travar o jogo, então tudo que o `copy_to` não leva fica velho nele.
 - **O jogo desliga os mods sozinho depois de uma abertura interrompida** (`modded.json`: `lastLaunchOk`, depois `modsEnabled: false`). Matar um lote no meio fazia todo lote seguinte travar sem mods; o rodador agora regrava o arquivo antes de cada abertura.
+
+- **Godot 3 já chama `_ready`, `_process` e `_physics_process` do script base.** Chamar `._ready()` numa extensão roda o do jogo duas vezes. A versão 1.1.0 fazia isso, gravava log numa pasta de desenvolvimento (`D:/dev/...`) e mexia na partida online. Corrigido na 1.1.1 (apontado por um dev de mod), com `tools/tests/test_clientside.py` para não voltar.
+- **Teste automático também erra.** A varredura golpe por golpe (`tools/batch/sweep.py`) deu crash falso até passar posição como inteiro, montar o painel do golpe como a IA monta e testar só golpe visível no menu. Um personagem vanilla na lista serve de controle: se ele crasha, o problema é o teste.
 
 ## Instalar
 

@@ -3543,3 +3543,53 @@ Foco do usuário: IA **inimiga** (1v1 contra humano), não o modo show. Backup d
 - Codigo do lote/stream/observador fica no zip: tudo e preload, tirar exigiria mexer em codigo que roda; inerte sem YOMI_BATCH. Zip 125 KB.
 - Pacote final conferido: Cowboy x Ninja (Medium x Hard) e Guy x Gyre ok (`out/20261210-083056`).
 - **Uso de kit na configuracao publicada** (build 114, char_vars/obj_tail OFF, `out/20261210-101050`, 17 chars, 16 ok; relatorio `docs/golpes_kit_publicado_2026-12-10.md`): usado 38-74% do menu (Gyre 74%, Drake 71%, Goon 69% ... Chara 40%, Delta 38%), praticamente igual ao relatorio com v5 ligada; cego real so OffensiveBurst/InstantCancel. Hope 5 -> 39 golpes (fix do forfeit). Diavolo sem char_vars usa 12 comandos do Stand (KCRock, KCUppercut, KCRush...; nota ate 112): o Stand cego de §87 nao aparece mais nesta partida (1 so registrada; v5 nao e necessaria para ele). Incidentes: Diavolo x Alonso crash na sim de `minion_toss` do Alonso e hang em `KCRock` (Alonso = mod com crash proprio, §87).
+
+## 89. Erros cometidos e como nao repetir (2026-12-10, builds 115-119)
+
+### 89.1. Apontados por dev de mod (o mod publicado 1.1.0 tinha os 3)
+
+| Erro | Efeito | Regra daqui pra frente |
+|---|---|---|
+| `._ready()` e `._process(delta)` no game.gd (e no EnemyLocalCoop) | Godot 3 ja chama `_ready/_process/_physics_process/_enter_tree/_exit_tree/_input` de TODO nivel da heranca (call_multilevel). O super rodava o do jogo **2x**. O proprio arquivo ja sabia disso pro `_physics_process` (comentario) e mesmo assim chamava os outros | Nunca chamar `.` em callback do motor. So em metodo comum (`process_tick`, `on_player_acted`...). Trava: `tools/tests/test_clientside.py` |
+| Observer e `enemyai_stats.jsonl` gravando em `D:/dev/yomi hustle/...` em toda partida | No PC de quem baixou: erro de arquivo ou pasta criada no D: da pessoa | Log de desenvolvimento so com `_ai_dev_logs()` (lote ou `user://enemyai_dev.flag`, criado so nesta maquina). Nada de caminho absoluto fora disso; se precisar, `user://` |
+| `game.gd` (extensao global) mudando a partida real online | `_ai_fix_objs_map_nulls` no `simulate_one_tick` REAL troca nulo por lutador so neste PC = risco de dessincronia; IA e Observer criados online. E o `_metadata` dizia `client_side: true` | Online (`Network.multiplayer_active`) todo override passa direto pro vanilla (`_ai_online()`). Override novo em game.gd = guarda online obrigatoria, coberta pelo teste |
+
+Antes de publicar na Workshop: `python tools/tests/test_clientside.py` + suite toda.
+
+### 89.2. Varredura golpe por golpe (`tools/batch/sweep.py`): falsos positivos que custaram rodadas
+
+1. `set_pos` com float e ignorado: todo golpe saiu da largada (-125/+125, 250 px). Sempre `int`. Conferir no evento (`diag.e0`) que a posicao pegou antes de confiar em 0 acertos.
+2. Painel de golpe solto (sem `fighter`, fora da arvore) da `data` nula: `Roll` do Ninja crashou em `RollStartup._frame_2`, `StickyBomb` no proprio `get_data`. Montar como a IA (`activate_action_ui_data`).
+3. Forcar golpe que o menu esconde (arremesso fora de agarrao) crasha e nunca acontece em partida: filtrar por botao visivel (`update_buttons`), como `_candidate_buttons_for`.
+4. Menu lido no estado `Start` da largada esconde quase todo ataque de personagem de mod (Alonso 224 escondidos, 0 acertos): por o lutador em `Wait` antes.
+5. Distancia 0 (os dois no mesmo ponto) crasha o Grab vanilla em `ThrowState._release` em todo personagem: minimo 10 px.
+6. Controle vanilla (Ninja) na lista sempre: crash no vanilla = suspeitar do teste primeiro.
+7. Primeira sonda do AirGrab crashou no jogo REAL: Stand recem-criado sem `init()` (state nulo).
+
+### 89.3. Ferramenta e processo
+
+- `run_batch.py` rodava `dump_gdstack.py` com `python -I`, que esconde o `minidump` (site do usuario): pilha de crash vinha vazia. Corrigido.
+- Edit falhando em silencio depois de `sed` no mesmo arquivo: um deploy saiu sem a correcao (116b) e gastou uma rodada. Conferir o diff/grep antes do deploy.
+- Teste em primeiro plano com `timeout` morre no limite e mata o resultado: lote longo sempre em segundo plano.
+- `--gap 3` entre aberturas deu `boot_hang` em 5 personagens com 10 jogos; 6 s + reabertura automatica no `sweep.py`.
+
+### 89.4. **GHOST DIFERENTE DO JOGO REAL: TODOS OS CASOS JA CONSERTADOS** (a classe de bug que mais custou)
+
+> **Regra:** o ghost e REAPROVEITADO entre simulacoes (o original do AxNoodle fazia `free()` + `instance()` a cada sim: lento, mas sempre limpo). Entao **todo estado que o `copy_to` vanilla nao leva fica velho ou nulo no ghost.** Personagem de mod guarda estado em variavel propria, objeto criado por `call_deferred`, formato proprio de `data`. Na sim isso vira metodo em NIL = processo morto (release), ou IA cega.
+>
+> **Ao ver crash so com IA:** rodar o mesmo caminho na partida real (`tools/batch/sweep.py <char> --real`). Crasha so no ghost = **nosso**. Crasha nos dois = do mod alheio (anota e tira do lote).
+
+| # | Build | Caso | O que ficava diferente no ghost | Efeito | Conserto |
+|---|---|---|---|---|---|
+| 1 | 53 | golpe em andamento | `fast_copy_to` nao copiava `game.current_tick` nem as variaveis do state atual | golpe do oponente "voltava ao inicio" na sim; IA atacava oponente ocupado e tomava 33-203 de dano | copia `current_tick` + `current_state.copy_to` |
+| 2 | (herdado) | `objs_map` com NIL | `fast_copy_to` do Workshop planta `null` pra objeto descartado | metodo em NIL = crash | `_ai_fix_objs_map_nulls` poe um lutador vivo no lugar (so no ghost; online desligado) |
+| 3 | 108 | Diavolo: Stand inerte | `fighter_fast_copy` nao chama `copy_to` do personagem: `kingCrimsonID` null | comando do Stand virava nada na sim; IA nunca usava o Stand | `_ai_copy_char_vars` (variaveis abaixo de BaseChar.gd, so valor) |
+| 4 | 109 | som nulo | `ObjectState.setup_audio` e `call_deferred`; ghost nasce e simula no mesmo frame: `sfx_player` null | CalamityMod `DashForward._enter` -> `sfx_player.play()` = crash | `_ai_ready_audio` prepara o audio na hora |
+| 5 | 111 | Delta: formato do `data` | painel com `get_data` proprio manda `{"Aim":{x,y}}`, a IA mandava `{x,y}` | `DeltaBlasterSpawn._frame_2` le `data.Aim.x` = crash | `_match_data_shape` respeita o formato do painel |
+| 6 | 115 | **Diavolo AirGrab (crash do usuario)** | copia rapida: `kingCrimsonID` null no ghost | `Diavolo.OnAirGrab` -> `kc.set_pos` em NIL = ACCESS VIOLATION | personagem de mod usa o `copy_to` completo (`ai_copy_to_ghost`) |
+| 7 | **120** | **Alonso PinSummon** | `copy_to` vanilla nao leva variavel propria: `dolls` ficava com bonecos de sims anteriores ja liberados | `Alonso.tick` -> `get_pos()` em boneco liberado = crash (2/2; partida real 0) | copia completa tambem passa as variaveis proprias, trocando cada objeto pelo do ghost via `obj_name` (`_ai_ghost_obj`) |
+| 8 | 113 | Hope "No Escape (FORFEIT)" | nao e copia: o `hp = 0` cai no frame 170, alem do horizonte da sim | a sim so via a parte boa; Hope desistia sozinho | `_apply_batch_blacklist` ignora estado com "forfeit"/"surrender" no titulo ou nome |
+
+**Ainda aberto do mesmo tipo:** `obj_reuse` (reaproveitar objetos do ghost) e 99,7% fiel, nao 100%: algum campo de objeto fica velho. Por isso continua **desligado**.
+
+**Teste que pega essa classe:** `tools/batch/sweep.py` (todo golpe de todo personagem, 8 posicoes, ghost reaproveitado igual a IA) + `--real` pra separar nosso de alheio. Rodar antes de publicar, sempre que mexer na copia do ghost.

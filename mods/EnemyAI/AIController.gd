@@ -3368,11 +3368,7 @@ func setup_ghost_game():
 	# (resync_ms/sims, §49.7) saia zerado com o debug desligado. Custo: 2 leituras
 	# de relogio por simulacao.
 	var _resync_start_ms = OS.get_ticks_msec()
-	if experimental_speedup:
-		ghost_game.ai_char_vars = CHAR_VARS > 0
-		game.fast_copy_to(ghost_game)
-	else:
-		game.copy_to(ghost_game) # Also needs to be faster
+	game.ai_copy_to_ghost(ghost_game, experimental_speedup, CHAR_VARS > 0)
 	_resync_ms += OS.get_ticks_msec() - _resync_start_ms
 	_resync_calls += 1
 

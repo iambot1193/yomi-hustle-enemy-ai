@@ -306,7 +306,7 @@ def prune_dumps():
 
 def gdstack(dmp):
     try:
-        r = subprocess.run([sys.executable, "-I", GDSTACK, dmp], capture_output=True,
+        r = subprocess.run([sys.executable, GDSTACK, dmp], capture_output=True,
                            text=True, timeout=300)
         return (r.stdout + r.stderr).strip().splitlines()[:20]
     except (subprocess.TimeoutExpired, OSError) as e:
