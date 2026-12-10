@@ -121,7 +121,7 @@ var _vclock = false
 # §79 valor de estado aprendido (Fase 3.4 do docs/PLANO_FORCA_2026-12-05.md): no fim
 # de cada sim, eval += VALUE_W * V(estado). V = saldo de HP (fracao do maximo, meu -
 # dele) esperado daqui a ValueModel.K decisoes, aprendido de partidas v4 x v4 gravadas
-# (tools/batch/analysis/value_fit.py --export-gd). E o que o horizonte de 1 turno nao
+# (tools/analysis/value_fit.py --export-gd). E o que o horizonte de 1 turno nao
 # ve. 300 = V vale como dano real (1% de HP ~ 3 pontos: DEALT 4, TAKEN 2). 0 = desligado.
 const VM = preload("res://EnemyAI/ValueModel.gd")
 export var VALUE_W = 0.0

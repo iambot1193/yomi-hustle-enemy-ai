@@ -1,0 +1,116 @@
+{
+ "matches": [
+  {
+   "p1": "Diavolo",
+   "p2": "Ninja",
+   "variant": "modcopy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Diavolo",
+   "variant": "modcopy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Wizard",
+   "variant": "modcopy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Diavolo",
+   "variant": "modcopy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Diavolo",
+   "variant": "modcopy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Diavolo",
+   "variant": "modcopy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Cowboy",
+   "variant": "modcopy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Diavolo",
+   "variant": "modcopy",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "no_turn_ui": true
+  }
+ ]
+}

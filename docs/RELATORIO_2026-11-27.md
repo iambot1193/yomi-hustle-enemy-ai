@@ -30,7 +30,7 @@ aberto.
 
 Pra rodar a base de novo (eu não reiniciei sozinho, porque o harness pede pra não fazer isso):
 ```
-python tools\batch\run_batch.py tools\batch\queue_baseline.json
+python tools\batch\run_batch.py tools\batch\queues\queue_baseline.json
 ```
 Agora roda com 4 jogos por padrão. Pra voltar a usar 6 com segurança, proponho que o rodador meça a RAM
 de cada jogo e não abra um novo abaixo de um piso de memória livre.
@@ -80,7 +80,7 @@ própria**. Se forem metade cada, reaproveitar a previsão entre turnos é outro
 ## Como usar
 
 ```
-python tools\batch\run_batch.py tools\batch\queue_baseline.json
+python tools\batch\run_batch.py tools\batch\queues\queue_baseline.json
 ```
 
 Agora com `--jobs 4` e procdump só na 2ª tentativa por padrão. Os resultados ficam em

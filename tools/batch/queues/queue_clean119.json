@@ -1,0 +1,36 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "clean119",
+   "seed": 41000,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Robot",
+   "variant": "clean119",
+   "seed": 41001,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  }
+ ]
+}

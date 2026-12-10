@@ -206,7 +206,7 @@ def export_gd(path, X, td, k, n_games):
     diff = np.abs(m.predict(Xe) - np.array([gd_predict(c, x) for x in Xe]))
     print("export: %d arvores, R2 treino %.3f, |heap - sklearn| max %.2e (>1e-6 em %d linhas)" % (
         len(leaf) // 8, r2_score(td, m.predict(Xe)), diff.max(), int((diff > 1e-6).sum())))
-    lines = ["# Gerado por tools/batch/analysis/value_fit.py --export-gd (ESTADO §79). Nao editar a mao.",
+    lines = ["# Gerado por tools/analysis/value_fit.py --export-gd (ESTADO §79). Nao editar a mao.",
              "# V(s) = saldo de HP (meu - dele, fracao do HP maximo) esperado daqui a K decisoes minhas.",
              "# GBR em heap: no i vai pra 2i+1 se x[FEAT] <= THR, senao 2i+2; folhas 7..14 -> LEAF.",
              "# Treino: %d decisoes de %d partidas v4 x v4 vanilla." % (len(td), n_games),

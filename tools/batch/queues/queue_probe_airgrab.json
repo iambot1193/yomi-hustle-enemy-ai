@@ -1,0 +1,49 @@
+{
+ "matches": [
+  {
+   "p1": "Diavolo",
+   "p2": "Ninja",
+   "variant": "probe_new",
+   "probe": "diavolo_airgrab",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Cowboy",
+   "variant": "probe_new",
+   "probe": "diavolo_airgrab",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Robot",
+   "variant": "probe_new",
+   "probe": "diavolo_airgrab",
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Ninja",
+   "variant": "probe_old",
+   "probe": "diavolo_airgrab",
+   "no_turn_ui": true,
+   "probe_old": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Cowboy",
+   "variant": "probe_old",
+   "probe": "diavolo_airgrab",
+   "no_turn_ui": true,
+   "probe_old": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Robot",
+   "variant": "probe_old",
+   "probe": "diavolo_airgrab",
+   "no_turn_ui": true,
+   "probe_old": true
+  }
+ ]
+}

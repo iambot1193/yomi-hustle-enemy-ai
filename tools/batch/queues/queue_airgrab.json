@@ -1,0 +1,72 @@
+{
+ "matches": [
+  {
+   "p1": "Diavolo",
+   "p2": "Ninja",
+   "variant": "airgrab",
+   "seed": 31000,
+   "vclock": true,
+   "log_p1": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Cowboy",
+   "variant": "airgrab",
+   "seed": 31001,
+   "vclock": true,
+   "log_p1": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Robot",
+   "variant": "airgrab",
+   "seed": 31002,
+   "vclock": true,
+   "log_p1": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Diavolo",
+   "variant": "airgrab",
+   "seed": 31003,
+   "vclock": true,
+   "log_p1": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  }
+ ]
+}

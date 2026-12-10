@@ -446,7 +446,7 @@ def run_matchup(run_dir, m, n, bl):
 def main():
     global PROCDUMP_POLICY
     ap = argparse.ArgumentParser()
-    ap.add_argument("queue", nargs="?", default=os.path.join(ROOT, "tools", "batch", "queue.json"))
+    ap.add_argument("queue", nargs="?", default=os.path.join(ROOT, "tools", "batch", "queues", "queue.json"))
     ap.add_argument("--jobs", type=int, default=4, help="partidas ao mesmo tempo (6 sem perda de CPU, mas o lote de 6 morreu por falta de RAM, §49.9)")
     ap.add_argument("--procdump", choices=["retry", "always", "never"], default="retry",
                     help="retry = so na 2a tentativa (padrao, §49.6)")

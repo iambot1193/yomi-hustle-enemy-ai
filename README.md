@@ -63,7 +63,7 @@ A IA original não tem prazo: passa de 3 s em ~20% das decisões e chega a 13 s.
 
 ## Personagens de mod (2026-12-09/10)
 
-A meta é a IA enxergar e escolher o kit inteiro de qualquer personagem, sem nada escrito por personagem. Com 20 personagens de mod ligados, o relatório por golpe (`tools/batch/analysis/move_usage.py`) separa cada botão em usado, visto (simulado, perdeu para outro), cego (simulado sem efeito visível), cortado e nunca disponível. Lista completa: [docs/golpes_mods_novos_2026-12-09.md](docs/golpes_mods_novos_2026-12-09.md).
+A meta é a IA enxergar e escolher o kit inteiro de qualquer personagem, sem nada escrito por personagem. Com 20 personagens de mod ligados, o relatório por golpe (`tools/analysis/move_usage.py`) separa cada botão em usado, visto (simulado, perdeu para outro), cego (simulado sem efeito visível), cortado e nunca disponível. Lista completa: [docs/golpes_mods_novos_2026-12-09.md](docs/golpes_mods_novos_2026-12-09.md).
 
 Quase tudo o que aparecia como "cego" era a simulação diferente do jogo real, não falta de inteligência:
 
@@ -110,11 +110,13 @@ mods/EnemyAI/          o mod (GDScript)
   ModOptions.gd        menu: quem a IA controla e a dificuldade
   Observer.gd          registro por turno (só nos testes em lote)
 mods/EnemyLocalCoop/   variante 2v1 / 2v2 (experimental, precisa do mod MultiHustle)
-tools/batch/           testes em lote sem interface: run_batch.py, filas, relatórios
-tools/dump/            leitura de dump do Windows: pilha GDScript, método chamado em null
-tools/build/           deploy.ps1 (confere a sintaxe, tira o BOM e empacota o zip do mod)
-tools/tests/           testes Python da lógica
-tools/media/           record.py (grava o fim de uma partida em GIF/MP4) e charts.py (gráficos e diagrama SVG)
+tools/                ferramentas de desenvolvimento, fora do mod publicado (mapa em tools/README.md)
+  build/               deploy.ps1 (confere a sintaxe, tira o BOM e empacota o zip do mod)
+  batch/               testes em lote sem interface: run_batch.py, sweep.py (golpe por golpe), queues/
+  analysis/            relatórios em cima dos resultados dos lotes e do observador
+  dump/                leitura de dump do Windows e do .pck do jogo: pilha GDScript, script vanilla
+  tests/               testes Python da lógica
+  media/               record.py (grava o fim de uma partida em GIF/MP4) e charts.py (gráficos e diagrama SVG)
 docs/index.html        página que toca o vídeo (GitHub Pages)
 docs/ESTADO_ATUAL.md   diário técnico completo (em português, §86 é o mais recente)
 ```
@@ -133,9 +135,9 @@ docs/ESTADO_ATUAL.md   diário técnico completo (em português, §86 é o mais 
 - **Pares espelhados:** o mesmo confronto roda duas vezes, com a mudança testada em cada lado, para o desequilíbrio entre personagens não contaminar o resultado.
 - **SPRT:** o lote para sozinho quando a diferença já está decidida.
 
-Para gravar: `python tools/media/record.py tools/batch/queue_video1_boss.json saida.mp4 --tail 12 --caption "texto"` roda a fila, copia a janela do jogo com `PrintWindow` (funciona com ela coberta) e, quando a partida acaba, salva os últimos segundos sem os quadros parados. MP4 usa o ffmpeg do pacote `imageio-ffmpeg`.
+Para gravar: `python tools/media/record.py tools/batch/queues/queue_video1_boss.json saida.mp4 --tail 12 --caption "texto"` roda a fila, copia a janela do jogo com `PrintWindow` (funciona com ela coberta) e, quando a partida acaba, salva os últimos segundos sem os quadros parados. MP4 usa o ffmpeg do pacote `imageio-ffmpeg`.
 
-Os relatórios ficam em `tools/batch/analysis/`. Uma lição medida aqui: braços de 20 partidas deram ganhos falsos duas vezes, por isso as comparações usam 40 ou mais por braço.
+Os relatórios ficam em `tools/analysis/`. Uma lição medida aqui: braços de 20 partidas deram ganhos falsos duas vezes, por isso as comparações usam 40 ou mais por braço.
 
 ## Lições de depuração
 

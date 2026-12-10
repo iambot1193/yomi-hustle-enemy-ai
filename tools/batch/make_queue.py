@@ -1,6 +1,6 @@
 """Gera fila do modo teste reproduzivel (§77, docs/PLANO_FORCA_2026-12-05.md Fase 1).
 
-  python tools/batch/make_queue.py collect --seeds 16 --out tools/batch/queue_collect.json
+  python tools/batch/make_queue.py collect --seeds 16 --out tools/batch/queues/queue_collect.json
   python tools/batch/make_queue.py ab --opt "{\"w\": {\"PROJ_TAIL_TICKS\": 40}}" --seeds 30 --out q.json
   python tools/batch/make_queue.py ab --seeds 10 --out q.json      (sem --opt = A/A)
   python tools/batch/make_queue.py ab --mirror --opt ... --out q.json   (so A x A: mais sensivel)

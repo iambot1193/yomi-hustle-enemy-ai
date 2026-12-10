@@ -2452,7 +2452,7 @@ tokens). Estão no ar: rodador, eventos ao vivo, diário de crash com lista negr
 
 ### 48.2. Rodador — `tools/batch/run_batch.py [fila.json]`
 
-- **Fila:** `tools/batch/queue.json`, `{"matches":[{"p1","p2"}],"repeat":N}`.
+- **Fila:** `tools/batch/queues/queue.json`, `{"matches":[{"p1","p2"}],"repeat":N}`.
 - **Abertura:** cada confronto abre o exe pelo procdump (`-ma -e -x crashdumps`), com o `batch_<id>.json`
   próprio.
 - **Watchdog** (mata o jogo quando dispara):
@@ -2772,7 +2772,7 @@ Pedido do usuário: "3", ou seja teste 4 e depois a cópia parcial de objetos.
 
 ## 53. Build 62: curva prazo x qualidade (parcial) + custo do init (2026-11-27)
 
-- **Lote:** `tools/batch/queue_curva.json` (40 partidas): v4 com prazo 500 e 1000 ms contra v4 com 1500 ms,
+- **Lote:** `tools/batch/queues/queue_curva.json` (40 partidas): v4 com prazo 500 e 1000 ms contra v4 com 1500 ms,
   Hard, 10 pares x 2 lados, `obj_fast` ligado. **Morto pelo harness por falta de RAM** depois de 22
   resultados (`tools/batch/out/20261127-204148`); não reiniciado. As 5 "falhas" do relatório são as
   partidas que estavam rodando na hora.
@@ -2821,18 +2821,18 @@ Cópia parcial de objeto e `copy_check` só ligam no modo lote (`obj_fast` / `co
 - **Saída:** `tools/batch/out/<data>/<partida>/` (`batch.json`, `events.jsonl`, `result.jsonl`).
 - **Deploy:** `powershell -NoProfile -File tools/build/deploy.ps1 EnemyAI`. Mudar `_BUILD_TAG` e o print
   no `_ready` de game.gd.
-- **Scripts de análise:** estavam no scratchpad, copiados pra `tools/batch/analysis/`:
+- **Scripts de análise:** estavam no scratchpad, copiados pra `tools/analysis/`:
   - `engine_report.py`: motor x motor;
   - `obj_report.py`: copy_check / cópia;
   - `curve_report.py`: prazo;
   - `prof_report.py`: fases.
 
-  Uso: `python tools/batch/analysis/<script> tools/batch/out/<data>`.
+  Uso: `python tools/analysis/<script> tools/batch/out/<data>`.
 
 ## 55. Curva 1000 x 1500 ms fechada (2026-12-02)
 
 - **Lotes:** `tools/batch/out/20261202-145827` (`--jobs 4`) e `20261202-150200` (`--jobs 2 --concurrent`, rodando
-  junto, 6 jogos ao todo), ambos com a fila `tools/batch/queue_curva_1000.json` (10 pares x 2 lados). 40/40 ok.
+  junto, 6 jogos ao todo), ambos com a fila `tools/batch/queues/queue_curva_1000.json` (10 pares x 2 lados). 40/40 ok.
 - **1000 ms contra 1500 ms:** 7/20 + 8/20 = **15/40 vitórias (37,5%)**. HP (1000 menos 1500): média -95 e -254,
   mediana -302 e -289, o mesmo sinal nos dois lotes. Teste binomial unilateral p ≈ 0,08.
 - **Decisão:** mediana 837/820 ms contra 1152/1074 ms; máx 1,6-1,7 s contra 1,8 s.
@@ -2906,7 +2906,7 @@ ligam no lote:
   - `_batch_opt(key)`;
   - o desconecte de `no_turn_ui` em `_start_decision_thread`.
 
-**Filas novas:** `tools/batch/queue_curva_1000.json` e `tools/batch/queue_continuo.json` (Easy × Easy,
+**Filas novas:** `tools/batch/queues/queue_curva_1000.json` e `tools/batch/queues/queue_continuo.json` (Easy × Easy,
 `easy_cont` contra `easy_noui`).
 
 **Abertos, em ordem sugerida:**
@@ -3120,7 +3120,7 @@ Usuário: "ataques aleatórios, não mirados; o mago jogou Geyser pra baixo".
 
 ### §62c modo combo no motor show (build 70-show-combo, 2026-12-03)
 - `_show_move`: quando `me.combo_count > 0` (eu combando), peso x2 em Atk/Spc/Sup, x0.4 Mov, x0.1 Def; testa ate 8 candidatos (SHOW_COMBO_K) em vez de 5; se algum conecta (`damage_dealt > 0` no sim), so os que conectam entram no top-3 sorteado.
-- Liga/desliga por assento no lote: `show_combo` (padrao true). Evento `decision` ganhou `combo` (combo_count do decisor). Medidor: `tools/batch/analysis/combo_report.py <out>`.
+- Liga/desliga por assento no lote: `show_combo` (padrao true). Evento `decision` ganhou `combo` (combo_count do decisor). Medidor: `tools/analysis/combo_report.py <out>`.
 - A/B `out/20261203-144038` (queue_show3, 10+10, jobs 6, 20/20 ok): combo medio 1.69 -> 2.19 hits (+30%), p90 3 -> 4, max 13 x 12; decisoes combando 16% -> 18%; decisao med 215 -> 265 ms; luta 20.0 -> 21.1 s; kit 46% x 44%. Ganho modesto: o combo quebra mais pelo lado de quem apanha (burst/DI) e pelo horizonte do sim do que pela escolha.
 
 ## 63. Modo de lancamento Full (build 71-pre-full, 2026-12-03)
@@ -3145,14 +3145,14 @@ Usuário: "ataques aleatórios, não mirados; o mago jogou Geyser pra baixo".
 - Mods (cada um vs Ninja e Cowboy vs ele) `out/20261203-160112`: nomes dos botoes Diavolo, YOMI CATCH, Undyne, Yharim, Goon, Beast (Remastered), Sans, Chara; Delta (_FuriousEmyDelta) nao gera botao. 14/14 ok fora Goon, HP ok em todos. Pausas: Sans 6 (48 s), Chara 5 (15 s), Undyne 3 (6 s).
 - Causa: taxa do filho cai na luta (Sans 35 -> 6 ticks/s; objetos acumulam), a estimativa do inicio promete demais. Fix: `_ahead_ok` com taxa dos ultimos ~2 s vale pro inicio E pra soltar a pausa (so solta quando a conta garante nao alcancar de novo). `out/20261203-161256`: Sans 1 pausa cada (34 s, 59 s), Chara 0, Undyne 0, HP ok.
 - Goon crasha antes do match_start **tambem sem stream** (goon_plain): pre-existente, fora do escopo (e um "boneco de treino" do autor do mod AIController).
-- Lote: ModMain aceita nome interno (`getCharName(button.name)`) e grava `char_missing` com a lista de botoes no events. Analise: `tools/batch/analysis/stream_report.py <out>`.
+- Lote: ModMain aceita nome interno (`getCharName(button.name)`) e grava `char_missing` com a lista de botoes no events. Analise: `tools/analysis/stream_report.py <out>`.
 - Todos os mods de personagem de volta pra .zip.off (so SoupModOptions ligado, conferido).
 - Aberto: personagem lento tipo Sans ainda pausa 30-60 s no meio do show -- alternativa seria detectar e cair pro modo Full, ou mostrar a barra durante a pausa.
 
 ## §63d stream: protecao filho morto/travado (build 73-stream-guard, 2026-12-03)
 - PreStream: filho morto (OS.is_process_running, existe no 3.5) ou tick parado 10 s (45 s antes do 1o arquivo) -> `_give_up`: mata filho, para de segurar, replay acaba no ultimo tick recebido e o vanilla (game.gd:781) devolve a luta pro vivo; AIControllers do Game do replay terminam a luta. Sem arquivo nenhum: ReplayManager.init + luta ao vivo do tick 0.
 - `_exit_tree` (Esc->menu = Global.reload, ou fechar jogo) mata filho + apaga temporarios.
-- Opts de teste em lote: `test_kill_child_ms`, `test_quit_ms` + `test_quit_how` (menu|program). Fila: tools/batch/queue_guard.json / queue_guard2.json.
+- Opts de teste em lote: `test_kill_child_ms`, `test_quit_ms` + `test_quit_how` (menu|program). Fila: tools/batch/queues/queue_guard.json / queue_guard2.json.
 - Lote: kill 5 s (antes do 1o arquivo) -> detecta em 3 ms, luta ao vivo ate o fim; kill 25 s (no meio do show, tick 1011) -> detecta ~1 s, luta termina ao vivo; menu/fechar no meio -> filho morre junto (ultimo tick do filho = tick do quit), 0 processo e 0 temporario sobrando. quit_* aparecem como "crash" no runner (sem result, esperado); retry com procdump fica ~10x mais lento -- usar `--procdump never` nesses testes.
 - Taxa do `_ahead_ok` = min(recente ~2 s, media da luta): so recente deu 7/25 vanilla com pausa (4-5 s); com min 3/25 (pausa total 19 s), espera med 26 s (antes 17). 25/25 HP igual, 0 stream_dead falso.
 
@@ -3161,14 +3161,14 @@ Usuário: "ataques aleatórios, não mirados; o mago jogou Geyser pra baixo".
 - `_eval_move_v3_body`: SETUP_BONUS_WEIGHT 0.3 x dano do melhor golpe que o lutador alcanca no tick em que fica livre (cancel do estado atual, regra do ActionButtons.update_buttons) e que NAO esta nas categorias Grounded/Aerial. GRAB_HOLD_WEIGHT 0.8 x `_grab_damage` se o oponente termina em "Grabbed" (na pratica so Lasso; Grab comum arremessa direto e o dano ja entra no sim). Golpe sem hitbox (tiro) = SETUP_PROJ_DAMAGE 60. Fora: super, combo_only, candidato de movimento (tipo 0). Fase 1: golpe que abre categoria nova (`_opens_setup`) nao e cortado pelo filtro de alcance. Opts de lote por assento `setup_bonus`, `grab_hold`; evento decision ganhou `setup` {acao: [ganho, grab, golpe liberado]}; opt `dump_cats` grava categorias do lutador.
 - Falsos positivos da 1a versao (is_usable oscila por projetil/combo/pulos) -> base = so pertencer a Grounded/Aerial.
 - **Lista negra do lote tinha `SwordGuy|Brandish`** desde o build 69 (crash na 1a sim de qualquer golpe, §62b, culpa errada). Todo lote depois disso nunca simulava Brandish. Removido de tools/batch/out/blacklist.json.
-- A/B v4 Medium 40 partidas lados trocados (`tools/batch/queue_setup.json`, relatorio `analysis/setup_report.py`):
+- A/B v4 Medium 40 partidas lados trocados (`tools/batch/queues/queue_setup.json`, relatorio `analysis/setup_report.py`):
   - 74b (`out/20261203-194124`): regra 21x19, HP +78. Brandish 82/369 vs 21/511, Shoot2+ShootDodge2 24/81 vs 3/21, Lasso 17 vs 8. Robot 8/8, Wizard 6/8, Ninja 3/8, Cowboy 3/8, Mutant 1/8 (-569; dash virou 133 escolhas via ForwardDashFollowup).
   - 74c sem bonus pra movimento (`out/20261203-201318`): regra 18x21, HP -74. Brandish 92 vs 28, Shoot2 20 vs 4. Robot 6/8 +496, Wizard 5/7 +347, Cowboy 4/8 +118, Ninja 3/8 -366, Mutant 0/8 -912. Mutant ruim sem causa achada (mesmo padrao do §61 cauda de projetil).
 - Grab comum segue raro (9/1607): nao e horizonte, e alcance/risco. Aberto.
 - Estado: 74c instalado, regra LIGADA por padrao. Decisao pendente do usuario.
 
 ## §64b regra de armar: lote grande (build 74c, 2026-12-04)
-- Lote `out/20261203-214345` (200 ok, 3 crash sem culpado e refeitos) + `out/20261203-201318`. Analise: `tools/batch/analysis/setup_big.py`.
+- Lote `out/20261203-214345` (200 ok, 3 crash sem culpado e refeitos) + `out/20261203-201318`. Analise: `tools/analysis/setup_big.py`.
 - Mesma config e mesmo confronto dao vencedores diferentes (0/39 pares iguais): 40 partidas nao separam efeito de ruido.
 - A/B (n=159): com regra vence 47% [39-55], HP -77 +-121. **Sem efeito mensuravel na forca.**
 - Mutant 0/32 com regra e 1/31 sem: a Mutant e fraca nessa IA, nao e efeito da regra (leitura do §64 estava errada).
@@ -3209,11 +3209,11 @@ Usuário: "ataques aleatórios, não mirados; o mago jogou Geyser pra baixo".
   - Projetil/invocacao/armadilha (Sans BoneStream -114, Undyne SetSpears/YellowSpearThrow/DoubleSpearSpawn, Diavolo *Command, Chara Save/Genocide/OnesTrueShadow, Yharim YCharge/YInstall): balde "movement" (estado sem dano proprio) com nota <= 0 -- dano chega depois do horizonte / vem de outro objeto. Correcao generica candidata = cauda de projetil (§61, PROJ_TAIL_TICKS, desligada).
   - Ataques com nota negativa (Undyne UpwardsStabAir -37, Chara Gouge/Ravenous/Sunderance): a sim diz que apanham -- escolha coerente.
   - Ataques com nota 0 (Diavolo KCAirComet, Yharim YUGroundAirKick): nao acertam na sim.
-- §67d (2026-12-04) lote cauda+dificuldade (`out/20261204-143610`, build 78d) **morto pelo Claude Code por pouca memoria** com 11/32 (so cauda). Parcial cauda 55% [25-84] n=11, HP -157 +-407 (inconclusivo). Notas dos golpes de projetil/invocacao sobem com cauda (YInstall -202 -> -2, BoneStream -113 -> -93, SetSpears -16 -> -8, PunchCommand -16 -> -9) mas seguem <= 0. Dificuldade Hard K5 x Medium K3: nao rodou. Mods de personagem de volta pra .zip.off. Fila pronta: tools/batch/queue_tail_dif.json.
+- §67d (2026-12-04) lote cauda+dificuldade (`out/20261204-143610`, build 78d) **morto pelo Claude Code por pouca memoria** com 11/32 (so cauda). Parcial cauda 55% [25-84] n=11, HP -157 +-407 (inconclusivo). Notas dos golpes de projetil/invocacao sobem com cauda (YInstall -202 -> -2, BoneStream -113 -> -93, SetSpears -16 -> -8, PunchCommand -16 -> -9) mas seguem <= 0. Dificuldade Hard K5 x Medium K3: nao rodou. Mods de personagem de volta pra .zip.off. Fila pronta: tools/batch/queues/queue_tail_dif.json.
 
 - §67e (2026-12-04) **Cauda de projetil fechada: fica OFF.** Relancado com jobs 6 (`out/20261204-161548`, parado em 14 quando decidiu). Somado a §67d: com cauda 48% [28-68] n=25, HP -249 +-269. Uso de golpes de projetil/invocacao (BoneZone, KCRock, Brandish, GunThrow, Fireball...) 217 com cauda x 240 sem: nao aumenta. Golpe de setup nao e escolhido porque a eval de 1 turno nao ve o retorno, e somar cauda de dano nao muda isso.
   **Dificuldade Hard K5 x Medium K3** (`out/20261204-163627`, 10/10 ok): Hard 5/10. Na maioria dos pares o mesmo personagem venceu dos dois lados; quem decide e o personagem. Escada continua plana acima de Medium (bate com §58). Mais menu (K) nao ajuda.
-  Mods de personagem de volta pra .zip.off. Fila so de dificuldade: tools/batch/queue_dif.json.
+  Mods de personagem de volta pra .zip.off. Fila so de dificuldade: tools/batch/queues/queue_dif.json.
 
 - §68 (2026-12-04) **Custo de recurso generico (build 79-res-cost, opcao RES_COST, padrao 0).** Desconta do eval meter/burst gasto (liquido), lido de supers_available/super_meter/bursts_available/burst_meter do fighter simulado; ligado tambem tira a supressao fixa por nome dos bursts (state_specific_modifiers: positivo x0, negativo -999999 -- causa do OffensiveBurst 0 escolhas com 100-177 disponiveis em todo personagem). A/B RES_COST 1 (METER_BAR_COST 20, BURST_COST 40), `out/20261204-185858` 16/16 ok: **19% [0-38], HP -250 +-342 -- pior.** Usou menos super/burst (158 x 221), OffensiveBurst seguiu 0. IA ja gasta pouco; cobrar recurso piora. RES_COST fica 0. Proximo: RES_COST 0.01 = so tirar a supressao dos bursts.
 - §68b (2026-12-04) RES_COST 0.01 (= so tira a supressao fixa dos bursts, custo ~0), `out/20261204-192153` 16/16 ok: **56% [32-81], HP +11 +-315 -- neutro.** Burst escolhido 16 x 8, mas OffensiveBurst seguiu 0 mesmo solto: o eval real dele ja e baixo (nao era so a supressao). Padrao fica RES_COST 0. Mods de volta pra .zip.off.
@@ -3225,7 +3225,7 @@ Usuário: "ataques aleatórios, não mirados; o mago jogou Geyser pra baixo".
 - §70c (2026-12-04) **Origem do erro previsto x real** (build 82-cell-log: `v4.cell` = previsto por golpe do oponente; `analysis/menu_miss.py`). Lote `out/20261204-214155` (10 vanilla): oponente fora do cardapio previsto em 34% das decisoes (real/prev 0,31, tomado 1,5x). Dentro do cardapio, celula exata: real/prev 0,59 -- a sim erra mesmo acertando o palpite. Maior parte em oponente=Continue (32,9 x 17,4) e WhiffInstantCancel (31,2 x 0,0, n=58).
   Rastreio WIC (82b, `out/20261204-215550`): o fantasma entra no WIC normal e fica livre no tick 2; o problema e geral: **quando o oponente fica livre antes do meu acerto, a sim o deixa parado em Wait** ate meu golpe acabar. No jogo real ele ganha turno (game.gd 1452-1482) e bloqueia/foge.
   82c (`out/20261204-220020`, 10 ok, `cell[2]` = dano com 1o acerto depois de opponent_ready_tick): celulas com >50% de dano tardio: previsto 93,8, real 1,0 (n=71). Acerto cedo: real/prev 0,78. Tirando o tardio, razao total 0,53 -> 0,80 (~35% do dano previsto era fantasma).
-- §70d build 83-late-hit-w: opcao `LATE_HIT_WEIGHT` (padrao 1 = antes) multiplica damage_dealt do eval quando first_hit > opponent_ready_tick; _sim_record segue cru. A/B LATE_HIT_WEIGHT 0, 2 etapas x 16 vanilla (`tools/batch/queue_late.json`, `out/20261204-221231` 10/16 + `out/20261204-222824` 7/16, 32/32 ok): **53% [36-70], HP +77 +-266 -- neutro.** Corrigir a previsao (35% do dano previsto era fantasma) nao muda a forca. Padrao fica LATE_HIT_WEIGHT 1. Por personagem com a opcao: Ninja 5/6, Wizard 5/6, Robot 6/8, Cowboy 1/6, Mutant 0/6 (= forca do personagem).
+- §70d build 83-late-hit-w: opcao `LATE_HIT_WEIGHT` (padrao 1 = antes) multiplica damage_dealt do eval quando first_hit > opponent_ready_tick; _sim_record segue cru. A/B LATE_HIT_WEIGHT 0, 2 etapas x 16 vanilla (`tools/batch/queues/queue_late.json`, `out/20261204-221231` 10/16 + `out/20261204-222824` 7/16, 32/32 ok): **53% [36-70], HP +77 +-266 -- neutro.** Corrigir a previsao (35% do dano previsto era fantasma) nao muda a forca. Padrao fica LATE_HIT_WEIGHT 1. Por personagem com a opcao: Ninja 5/6, Wizard 5/6, Robot 6/8, Cowboy 1/6, Mutant 0/6 (= forca do personagem).
 - §70e (2026-12-05) sondagem dos 3 caminhos (dados existentes): (1) cardapio previsto cobre 67% do golpe real; +historico 3 mais usados = 69%; o proprio oponente v4 joga fora do PROPRIO cardapio 41% -> pouco a ganhar. (2) defesa nos turnos livres: Cowboy 1%, Mutant 3% x Ninja 16%, Robot 20%, Wizard 14%; Cowboy/Mutant 4/20 e 1/20 vitorias. (3) vanilla: decisao p50 1,2 s, max 1,9 s, nada >3 s -- fluidez ok (pausas so nos mods em stream).
 - §71 (2026-12-05) **Por que Cowboy/Mutant nao defendem** (log_p1, `out/20261205-033117`): ParryHigh nem esta visivel em 85% dos turnos livres do Cowboy (22/145; Ninja 212/255). Eles decidem no meio da cadeia dos proprios golpes (depois de Dash1k, AirDash1k, Brandish, GasBomb, Continue): a janela de cancel so oferece ataques. Quando a defesa esta visivel, entra no cardapio e e escolhida normal.
   Hipotese: a sim conta "livre" no tick de cancel mesmo sem defesa usavel -> vantagem de frames otimista pra golpe que prende em cadeia. Build 84-def-lock: opcao `DEF_LOCK_WEIGHT` (padrao 0) desconta da vantagem de frames os ticks restantes do estado quando ele nao cancela pra nenhuma defesa usavel (`_def_lock_ticks`, generico pelas listas de cancel). A/B peso 1 (`out/20261205-034003`, 16 ok): 44% [19-68], HP +122 +-365, e defesa do Cowboy nao mudou (2%). Diagnostico de quanto a trava dispara (84b, campo `v4.dl`) rodando.
@@ -3290,7 +3290,7 @@ Usuario escolheu a opcao A do plano (`docs/PLANO_FORCA_2026-12-05.md`): Fase 1 (
 
 ## §78 Coleta 86 parada pela RAM + Fase 3.3 (2026-12-06)
 - Coleta `queue_collect86.json` (400, 4 jobs) morta pelo Claude Code por pouca memoria em **114/400** (`tools/batch/out/20261206-001456`; 0 falhas; sementes 2000-2003 completas, 2004 com 14/25). RAM livre depois, sem jogo aberto: 3,9 de 23,9 GB (squalr 4,1 GB + Snapshot! 3,4 GB abertos). Nao reiniciada: precisa pedido do usuario. Restam 286.
-- Fase 3.3 (`tools/batch/analysis/value_fit.py`, 114 partidas, 23.408 decisoes; GroupKFold por partida; controle = personagem de cada lado em one-hot; LOCO = personagem fora do treino nos 2 lados). Valores na ordem base (saldo HP + tick) / base + identidade / completo / completo + identidade:
+- Fase 3.3 (`tools/analysis/value_fit.py`, 114 partidas, 23.408 decisoes; GroupKFold por partida; controle = personagem de cada lado em one-hot; LOCO = personagem fora do treino nos 2 lados). Valores na ordem base (saldo HP + tick) / base + identidade / completo / completo + identidade:
   - alvo vitoria, log-loss (menor melhor): linear 0.550 / 0.495 / 0.535 / 0.502; GBM 0.562 / 0.524 / 0.529 / 0.516. LOCO misto (Ninja e Robot pioram).
   - alvo saldo de HP daqui a 3 decisoes, R2 (maior melhor): linear 0.005 / 0.020 / 0.103 / 0.108; GBM 0.014 / 0.046 / 0.137 / 0.150. LOCO: nos 5 personagens base ~0 -> completo 0.086-0.107 (linear) e 0.089-0.132 (GBM).
   - horizonte (completo, linear/GBM): k=1 0.104/0.163, k=3 0.103/0.136, k=6 0.089/0.121; base ~0 em todos.
@@ -3382,7 +3382,7 @@ O usuário escolheu a opção A depois do §80: ligar por padrão e afinar.
 - Os outros 22 são de outro tipo: 15 morrem depois de os dois registrarem, 7 com o assento 2 pensando e sem `WhiffInstantCancel` antes.
 - **Não depende da extensão:** 3 dos 6 são anteriores a ela (`20261202-162739` 7-1, `20261203-063159` 2-1, `20261204-065438` 56-1), e no par 6026 o assento que morreu pensando estava com `EXT_W` 0.
 - Hipótese, não verificada: simular ou copiar o estado logo depois do `WhiffInstantCancel` chama método em NIL (§2).
-- **Reproduzir:** `tools/batch/queue_crash3.json` tem as 3 partidas (Ninja 6026, Wizard 8000, Ninja 8003; 7-13 min cada). O 6026 rodou no 88b, então a fila fixa `EXT_W` nos dois assentos. Fila montada, ainda não rodada.
+- **Reproduzir:** `tools/batch/queues/queue_crash3.json` tem as 3 partidas (Ninja 6026, Wizard 8000, Ninja 8003; 7-13 min cada). O 6026 rodou no 88b, então a fila fixa `EXT_W` nos dois assentos. Fila montada, ainda não rodada.
 - **Primeiro passo:** o `inflight_2.txt` sai vazio porque `_probe_begin` (`AIController.gd` ~2170) só grava a primeira simulação de cada (personagem, golpe).
   - Criar uma opção de lote (ex. `probe_all`) que pule o `_probed.has(key)`, e gravar também em `_ext_value` (~3680), que não passa por `_probe_begin`.
   - Rodar a fila: o que sobrar no `inflight_2.txt` é a simulação que mata. Se continuar vazio, o crash é fora das simulações (cardápio, DI, cópia do ghost).
@@ -3513,7 +3513,7 @@ Foco do usuário: IA **inimiga** (1v1 contra humano), não o modo show. Backup d
 - **Escopo (usuario, 2026-12-09):** papel do mod = IA ver e escolher todos os golpes. Crash/bug no codigo de mod alheio nao se arruma: anota e tira o personagem do lote. So e nosso quando o GHOST diverge do jogo real.
 - **Lote travado (boot_hang 20/20):** jogo novo (08/12) tem portao de crash no ModLoader: abertura que nao termina o boot deixa `lastLaunchOk:false` em `%APPDATA%/YourOnlyMoveIsHUSTLE/modded.json`; a seguinte abre sem mods e grava `modsEnabled:false`. Matar lote no meio (ou jogos paralelos ainda carregando) dispara. `run_batch.launch_gate` agora grava `{"modsEnabled":true,"lastLaunchOk":true}` antes de cada abertura.
 - **Mods ligados:** 6 de personagem que estavam `.zip.off` religados (_tri_char_codex, _FuriousEmyDelta, _Goon, PROJECTCATCH, Yharim, _NewOldBeast) + 14 baixados hoje. Fora: MultiHustle, AIController (IA original), StageWaterMod. Roster 25 (20 de mod). `_Goku` = "Hope", `_Sooz` = "Unchained Drake".
-- **Relatorio por botao:** `tools/batch/analysis/move_usage.py <out> [md]` (precisa `log_p1`): usado / visto / cego (simulado >=3x, nota nunca >5) / cortado / nunca_visivel. Novos x novos (`out/20261209-104420`, v5): `docs/golpes_mods_novos_2026-12-09.md`. Kit visto em 64-76% (Gyre, DiegoAW, Guy, Lash, Drake). Cegos proprios = buff/modo (DiegoAW Timestop, Lash Unstoppable, Vessel Awakening). Vessel JJS: 26 golpes nunca disponiveis = kit do Sukuna, liberado por `host.awakened` (Sukunastate.is_usable) que o Awakening liga.
+- **Relatorio por botao:** `tools/analysis/move_usage.py <out> [md]` (precisa `log_p1`): usado / visto / cego (simulado >=3x, nota nunca >5) / cortado / nunca_visivel. Novos x novos (`out/20261209-104420`, v5): `docs/golpes_mods_novos_2026-12-09.md`. Kit visto em 64-76% (Gyre, DiegoAW, Guy, Lash, Drake). Cegos proprios = buff/modo (DiegoAW Timestop, Lash Unstoppable, Vessel Awakening). Vessel JJS: 26 golpes nunca disponiveis = kit do Sukuna, liberado por `host.awakened` (Sukunastate.is_usable) que o Awakening liga.
 - **Build 109-ghostaudio:** `ObjectState.setup_audio` e `call_deferred`; ghost nasce e simula no mesmo frame -> `sfx_player` null. CalamityMod `DashForward._enter` chama `sfx_player.play()` sem guarda -> crash (2 dumps, pilha confirmada). `game.gd _ai_ready_audio` prepara audio dos states dos lutadores do ghost a cada copia e de todo objeto que nasce no ghost (`on_object_spawned`). Calamity x Guy: antes 4/4 crash, depois ok (mas 38 min, 3,1 s/decisao -> fora do A/B grande).
 - **Simon:** crasha/trava nos proprios golpes (KickUp, MechaPunch, DiggingExpertise) tambem na v4 pura. Fora do escopo, tirado das filas.
 - **Build 110-unlock:** `UNLOCK_MIN` (opcao `unlock_min`, padrao 0): golpes de dano usaveis (is_usable) na categoria do lugar (chao/ar) no inicio x quando o evaluee fica livre; >= UNLOCK_MIN novos = bonus de setup (SETUP_BONUS_WEIGHT x dano). O bonus §64 so via categoria de cancel nova, nunca flag de modo.

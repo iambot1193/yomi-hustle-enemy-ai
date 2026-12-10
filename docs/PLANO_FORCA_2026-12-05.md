@@ -9,7 +9,7 @@ quais soluções foram feitas para problemas semelhantes". Referências `§N` = 
   - SPRT por pares: aceitou H0 no A/A com 10 pares, como esperado.
   - Checagens automáticas no rodador; log `sv` gravando.
 - Coleta da Fase 3.2: parada pela RAM em 114/400 (§78); restam 286.
-- Fase 3.3 (§78, `tools/batch/analysis/value_fit.py`, 114 partidas):
+- Fase 3.3 (§78, `tools/analysis/value_fit.py`, 114 partidas):
   - alvo vitória (Texel) reprova: o ganho some com o controle de identidade do personagem;
   - alvo saldo de HP daqui a k decisões (TD) passa: R² 0,10-0,16 contra ~0,01 da base, em todo
     personagem fora do treino. Nos estados neutros o ganho é pequeno (0,03-0,06).
@@ -42,7 +42,7 @@ quais soluções foram feitas para problemas semelhantes". Referências `§N` = 
 2. **Com v4 dos dois lados, quem decide é o personagem.** Cowboy 24% (10/41), Mutant ~5%. **Não é "v4
    ruim de Cowboy"**: Cowboy com v4 vence a v3 4/5 (§66b), e o 5/6 da v3×v3 (§73) era sorte: com mais
    partidas deu 9/18 (§75). A v4 **aumenta o desnível** entre personagens. Isso corrige o item 1 do §74.
-3. **Achado de hoje** (`tools/batch/analysis/delayed_value.py`, 1320 partidas v4×v4 já gravadas, sem
+3. **Achado de hoje** (`tools/analysis/delayed_value.py`, 1320 partidas v4×v4 já gravadas, sem
    rodar nada): Cowboy e Ninja ganham o mesmo saldo de HP no turno da escolha (+6,7 e +6,6). Nos 3 turnos
    seguintes, porém, o Ninja ganha 4,1 por turno e o Cowboy 2,5. Mutant e Diavolo **perdem** ~5 por turno.
    O que separa personagem forte de fraco acontece **depois do turno que a simulação enxerga**.

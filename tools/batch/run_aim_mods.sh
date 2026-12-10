@@ -8,4 +8,4 @@ sleep 8
 cd "/d/dev/yomi hustle" && powershell -NoProfile -File tools/build/deploy.ps1 EnemyAI 2>&1 | tail -n 3
 trap restore EXIT
 mv -n "$B.off" "$B"; mv -n "$Y.off" "$Y"
-cd tools/batch && python run_batch.py queue_aim_mods.json --jobs 4 --procdump never
+cd tools/batch && python run_batch.py queues/queue_aim_mods.json --jobs 4 --procdump never

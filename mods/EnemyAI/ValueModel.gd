@@ -1,4 +1,4 @@
-# Gerado por tools/batch/analysis/value_fit.py --export-gd (ESTADO §79). Nao editar a mao.
+# Gerado por tools/analysis/value_fit.py --export-gd (ESTADO §79). Nao editar a mao.
 # V(s) = saldo de HP (meu - dele, fracao do HP maximo) esperado daqui a K decisoes minhas.
 # GBR em heap: no i vai pra 2i+1 se x[FEAT] <= THR, senao 2i+2; folhas 7..14 -> LEAF.
 # Treino: 23408 decisoes de 114 partidas v4 x v4 vanilla.
