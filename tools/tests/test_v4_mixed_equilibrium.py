@@ -237,7 +237,7 @@ def structural():
     # my_moves in the first place -- same deterministic call, reusing it is free.
     assert re.search(r"if j == 0:\s*\n\s*row\.append\(my_moves\[i\]\.eval\)", matrix), \
         "column 0 must reuse the eval already computed against opp_moves[0], not re-simulate"
-    assert re.search(r"if OS\.get_ticks_msec\(\) > deadline_ms:\s*\n\s*row\.append\(my_moves\[i\]\.eval\)", matrix), \
+    assert re.search(r"if _clock_ms\(\) > deadline_ms:\s*\n\s*row\.append\(my_moves\[i\]\.eval\)", matrix), \
         "on budget overrun the cell must fall back to the column-0 value; a hole reads as 0 and distorts the equilibrium"
 
     # dead code check: the old top-K design must be fully gone

@@ -38,7 +38,9 @@ def body_of(src, name):
 def main():
     src = AI.read_text(encoding="utf-8")
     mm = body_of(src, "make_move")
-    i = mm.index("if optimized:\n\t\t_refresh_buttons(id)\n\t\t_refresh_buttons(target_player.opponent.id)")
+    m = re.search(r"if optimized:\n(\t\t_tr\(.*\)\n)?\t\t_refresh_buttons\(id\)\n(\t\t_tr\(.*\)\n)?\t\t_refresh_buttons\(target_player\.opponent\.id\)", mm)
+    assert m, "refresh dos 2 paineis sumiu"
+    i = m.start()
     assert i < mm.index("if use_v4:"), "refresh antes da v4"
     assert i < mm.index("_get_best_move("), "refresh antes da v1/v3"
 

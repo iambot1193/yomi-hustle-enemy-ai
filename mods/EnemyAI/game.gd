@@ -5,7 +5,7 @@ extends "res://game.gd"
 # ser um literal inline no print() la embaixo (_ready), nao so a const abaixo
 # -- ja tentou usar so a const e so comentario acima e os dois quebraram o
 # grep (pegou o texto errado). Atualize a string nos dois lugares junto.
-const _BUILD_TAG = "120-dolls"
+const _BUILD_TAG = "128-extra"
 
 # ponytail: estatisticas de uso de golpe por partida (autoplay). Usa os sinais
 # reais que o vanilla ja dispara (on_parry/on_block/on_player_acted, conectados
@@ -42,7 +42,7 @@ var _observer = null
 # (call_multilevel): o do res://game.gd ja roda antes deste. Chamar ._ready() ou
 # ._process() aqui rodava o do jogo 2x (apontado por dev de mod, 2026-12-10).
 func _ready():
-	print("EnemyAI: build 120-dolls")
+	print("EnemyAI: build 128-extra")
 	# partida online: o mod nao mexe em nada (sem IA, sem Observer, sem log)
 	if _ai_online():
 		return
@@ -985,7 +985,21 @@ func _ai_sweep(cfg):
 	for b in ab.buttons:
 		if not b.action_name in moves and (only.empty() or b.action_name in only):
 			moves.append(b.action_name)
-	_ai_batch_ev({"ev": "sweep_list", "n": moves.size(), "moves": moves, "copy_mode": copy_mode})
+	# inventario do kit: tipo (CharState.ActionType), chao/ar (AirType), barras de
+	# super, categorias de cancelamento -- o relatorio do sweep.py agrupa por isso
+	var kit = {}
+	for mv in moves:
+		var ks = p1.state_machine.get_node_or_null(mv)
+		var cats = []
+		for c in p1.action_cancels:
+			for x in p1.action_cancels[c]:
+				if x.state_name == mv and not c in cats:
+					cats.append(c)
+		kit[mv] = {"type": ks.get("type") if ks else null, "air": ks.get("air_type") if ks else null,
+			"super": ks.get("super_level_") if ks else null, "title": ks.get("title") if ks else null,
+			"air_move": ks.get("uses_air_movement") if ks else null, "cats": cats}
+	_ai_batch_ev({"ev": "sweep_list", "n": moves.size(), "moves": moves, "copy_mode": copy_mode, "kit": kit})
+	_ai_batch_ev(_ai_kit_dump(p1, ab))
 	# Stand do Diavolo: comandos do Stand so existem com ele em campo
 	if p1.has_method("spawn_kc") and p1.get_kc() == null:
 		_ai_batch_ev({"ev": "sweep", "i": -1, "move": "spawn_kc", "pos": "setup"})
@@ -1002,24 +1016,47 @@ func _ai_sweep(cfg):
 	ghost.ghost_speed = 100
 	ghost.ghost_freeze = false
 	var extra = {"DI": {"x": 0, "y": 0}, "feint": false, "prediction": -1, "reverse": false}
+	# painel extra (opts.sweep_xkey): padroes do painel do personagem + a opcao
+	# xkey trocada ("" = so os padroes, base de comparacao). Ver _ai_sweep_flip.
+	if opts.has("sweep_xkey") and ab.has_method("get_extra"):
+		var ex = ab.get_extra()
+		for k in ex:
+			if not extra.has(k):
+				extra[k] = ex[k]
+		var xk = str(opts.sweep_xkey)
+		if xk != "" and ex.has(xk):
+			extra[xk] = _ai_sweep_flip(ex[xk])
+		_ai_batch_ev({"ev": "sweep_xvar", "key": xk, "val": str(extra.get(xk)), "keys": ex.keys()})
 	var n_hit = 0
 	var positions = _ai_sweep_positions(opts.get("sweep_pos", []))
-	for i in range(start, moves.size()):
+	if opts.get("sweep_chain"):
+		n_hit = _ai_sweep_chain(opts.sweep_chain, start, ab, ghost, copy_mode, extra, positions, ticks, opts.get("sweep_force", false))
+		moves = opts.sweep_chain
+	if opts.get("sweep_ctx"):
+		n_hit = _ai_sweep_ctx(opts.sweep_ctx, start, ghost, copy_mode, extra, ticks)
+		moves = opts.sweep_ctx
+	for i in range(start, moves.size() if not (opts.get("sweep_chain") or opts.get("sweep_ctx")) else 0):
 		var mv = moves[i]
 		var st = p1.state_machine.get_node_or_null(mv)
 		# montar o painel tambem pode matar o processo: pos "data" no culpado
 		_ai_batch_ev({"ev": "sweep", "i": i, "move": mv, "pos": "data"})
 		var data = _ai_sweep_data(st)
 		_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": "data", "skip": true, "hit": false, "data": str(data).left(80)})
+		var hit_alt = {}
 		for pos in positions:
+			if hit_alt.has(pos[2]):
+				continue
 			# set_pos com int: float nao pega (posicao fica a da largada, -125/+125)
 			p1.set_pos(int(pos[1]), int(pos[2]))
 			p2.set_pos(0, int(pos[2]))
 			# menu lido no estado "Start" da largada escondia quase todo ataque de
 			# personagem de mod (Alonso: 224 escondidos, 0 acertos). Em partida a IA
 			# decide a partir do Wait.
-			_ai_sweep_wait(p1)
-			_ai_sweep_wait(p2)
+			_ai_sweep_wait(p1, pos[2] < 0)
+			_ai_sweep_wait(p2, pos[2] < 0)
+			var unl = opts.get("sweep_unlock", {}).get(mv)
+			if unl != null:
+				_ai_sweep_unlock(p1, mv, unl)
 			if not test_hidden and not _ai_sweep_visible(ab, mv):
 				_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": pos[0], "skip": true, "hidden": true, "hit": false, "why": _ai_sweep_why(p1, mv)})
 				continue
@@ -1035,6 +1072,8 @@ func _ai_sweep(cfg):
 			# set(): campo ausente nao vira erro de script (que abortaria a varredura)
 			e.set("supers_available", 9)
 			e.set("super_meter", 999)
+			if unl != null:
+				_ai_sweep_unlock(e, mv, unl)
 			var gst = e.state_machine.get_node_or_null(mv)
 			if gst == null or (gst.has_method("is_usable") and not gst.is_usable()):
 				_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": pos[0], "copy": copy, "skip": true, "hit": false})
@@ -1053,11 +1092,18 @@ func _ai_sweep(cfg):
 			# igual a IA (AIController liga isso na sim): sem ele ThrowState._release
 			# chama release_sfx_player.play() com o player ainda nulo (nasce deferred)
 			ReplayManager.resimulating = true
+			# encadeamento: menu lido dentro do golpe (cancelavel, hit-cancel, busy)
+			# menos o menu parado = o que so existe depois dele; "self" = repete
+			var base = _ai_sweep_menu(e)
+			var reach = {}
 			for t in range(ticks):
 				ghost.simulate_one_tick()
 				sim_t = t + 1
 				if t == 1:
 					diag["st"] = e.current_state().name
+				if not e.current_state().name in ["Wait", "Fall", "Landing"] and (e.state_interruptable or e.state_hit_cancellable or e.busy_interrupt):
+					for n in _ai_sweep_menu(e):
+						reach[n] = true
 				if hit_t < 0 and o.hp < hp0:
 					hit_t = t
 				if hit_t >= 0 and t - hit_t >= 10:
@@ -1067,16 +1113,321 @@ func _ai_sweep(cfg):
 			var hit = o.hp < hp0
 			ReplayManager.resimulating = false
 			_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": pos[0], "copy": copy, "hit": hit,
-				"dmg": hp0 - o.hp, "ticks": sim_t, "hit_t": hit_t, "diag": diag})
+				"dmg": hp0 - o.hp, "ticks": sim_t, "hit_t": hit_t, "diag": diag,
+				"next": _ai_sweep_new(reach, base), "self": reach.has(mv)})
+			# para no 1o acerto de cada altura: chao e ar sao testados os dois
 			if hit:
 				n_hit += 1
-				break
+				hit_alt[pos[2]] = true
 	_ai_probe_end(cfg, {"match_id": cfg.get("match_id"), "build": _BUILD_TAG, "p1": cfg.p1, "p2": cfg.p2,
 		"probe": "sweep", "winner": -1, "hp": {}, "seats": {}, "n": moves.size(), "start": start, "hits": n_hit})
 
-func _ai_sweep_wait(f):
-	if f.current_state().name != "Wait" and f.state_machine.get_node_or_null("Wait") != null:
-		f.change_state("Wait")
+# Auditoria do kit (tools/analysis/kit_audit.py): o personagem inteiro, nao so o
+# que tem botao. Todo estado da state_machine com tipo/ar/barras/menu e as
+# categorias de cancelamento (de onde entra, pra onde cancela); o mapa
+# action_cancels (categoria -> estados); variaveis proprias do personagem
+# (recursos: municao, postura, carga...) e o painel extra (get_extra). So leitura.
+func _ai_kit_dump(f, ab):
+	var states = {}
+	for st in f.state_machine.get_children():
+		if st.get("interrupt_into") == null:
+			continue
+		states[st.name] = {"type": st.get("type"), "air": st.get("air_type"), "super": st.get("super_level_"),
+			"title": st.get("title"), "menu": st.get("show_in_menu"), "from": st.get("interrupt_from"),
+			"into": st.get("interrupt_into"), "hit_into": st.get("hit_cancel_into"),
+			"busy_into": st.get("busy_interrupt_into"), "busy_type": st.get("busy_interrupt_type"),
+			"usable": st.is_usable() if st.has_method("is_usable") else null,
+			"stance": st.allowed_in_stance() if st.has_method("allowed_in_stance") else null,
+			"script": st.get_script().resource_path.get_file() if st.get_script() else ""}
+	var cancels = {}
+	for c in f.action_cancels:
+		cancels[c] = []
+		for x in f.action_cancels[c]:
+			cancels[c].append(x.state_name)
+	var own = {}
+	var base = {}
+	var bc = load("res://characters/BaseChar.gd")
+	if bc != null:
+		for p in bc.get_script_property_list():
+			base[p.name] = true
+	for p in f.get_script().get_script_property_list():
+		if not base.has(p.name):
+			var v = f.get(p.name)
+			own[p.name] = str(v).left(60) if typeof(v) != TYPE_OBJECT else ("obj " + (v.get_class() if v else "null"))
+	var buttons = []
+	for b in ab.buttons:
+		buttons.append(b.action_name)
+	var extra = {}
+	if ab.has_method("get_extra"):
+		var ex = ab.get_extra()
+		for k in ex:
+			extra[k] = str(ex[k]).left(60)
+	return {"ev": "kit_dump", "states": states, "cancels": cancels, "own_vars": own, "buttons": buttons,
+		"extra": extra, "state_vars": f.state_variables if f.get("state_variables") != null else []}
+
+# Encadeamento A > B (opts.sweep_chain = [[A, B], ...], gerado pelo
+# kit_report.py --chain-out a partir do mapa "Libera"): B so existe dentro de A,
+# entao a varredura comum nunca testou B. Executa A no ghost; no 1o tick em que
+# B aparece no menu (_ai_sweep_menu), enfileira B como o _ext_value da IA faz.
+# Para no 1o acerto de B em cada altura. Evento: move "A>B", i = indice do par.
+# force: A e estado sem botao (Hold, Knockdown, ThreadThrow...) -- entra por
+# change_state no ghost, sem checar menu. Crash aqui pode ser falso (estado fora
+# de contexto: Hold sem ninguem agarrado).
+func _ai_sweep_chain(pairs, start, ab, ghost, copy_mode, extra, positions, ticks, force = false):
+	var n_hit = 0
+	for i in range(start, pairs.size()):
+		var a_mv = pairs[i][0]
+		var b_mv = pairs[i][1]
+		var label = a_mv + ">" + b_mv
+		_ai_batch_ev({"ev": "sweep", "i": i, "move": label, "pos": "data"})
+		var data_a = _ai_sweep_data(p1.state_machine.get_node_or_null(a_mv))
+		var data_b = _ai_sweep_data(p1.state_machine.get_node_or_null(b_mv))
+		_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": "data", "skip": true, "hit": false})
+		var hit_alt = {}
+		for pos in positions:
+			if hit_alt.has(pos[2]):
+				continue
+			p1.set_pos(int(pos[1]), int(pos[2]))
+			p2.set_pos(0, int(pos[2]))
+			_ai_sweep_wait(p1, pos[2] < 0)
+			_ai_sweep_wait(p2, pos[2] < 0)
+			if not force and not _ai_sweep_visible(ab, a_mv):
+				_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": pos[0], "skip": true, "hidden": true, "hit": false})
+				continue
+			_ai_batch_ev({"ev": "sweep", "i": i, "move": label, "pos": pos[0]})
+			var copy = _ai_sweep_copy(ghost, copy_mode)
+			var e = ghost.p1
+			var o = ghost.p2
+			e.set("supers_available", 9)
+			e.set("super_meter", 999)
+			if force:
+				if e.state_machine.get_node_or_null(a_mv) == null:
+					_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": pos[0], "skip": true, "hit": false})
+					continue
+				e.change_state(a_mv)
+			else:
+				e.queued_action = a_mv
+				e.queued_data = data_a
+				e.queued_extra = extra
+			o.queued_action = "Continue"
+			o.queued_data = null
+			var hp0 = o.hp
+			var hp_b = -1      # HP do oponente quando B entrou
+			var inj_t = -1
+			var st_inj = ""
+			var entered = false
+			var hit_t = -1
+			var sim_t = 0
+			ReplayManager.resimulating = true
+			var trace = []
+			for t in range(-1 if force else 0, ticks * 2):
+				# force: t = -1 le o menu logo apos change_state, antes do 1o tick
+				if t >= 0:
+					ghost.simulate_one_tick()
+				sim_t = t + 1
+				var free = e.state_interruptable or e.state_hit_cancellable or e.busy_interrupt
+				if trace.size() < 6:
+					trace.append([e.current_state().name, e.state_interruptable, e.state_hit_cancellable, e.busy_interrupt, b_mv in _ai_sweep_menu(e)])
+				if inj_t < 0:
+					if (t >= 1 or force) and free and not e.current_state().name in ["Wait", "Fall", "Landing"] and b_mv in _ai_sweep_menu(e):
+						e.queued_action = b_mv
+						e.queued_data = data_b
+						e.queued_extra = extra
+						inj_t = t
+						hp_b = o.hp
+						st_inj = e.current_state().name
+					elif t >= 3 and free and e.current_state().name in ["Wait", "Fall", "Landing"]:
+						break  # A acabou e B nunca apareceu
+					continue
+				# B pode ter sub-estado com outro nome (QuickSlash > ...): saiu de A = entrou
+				if not entered and (e.current_state().name == b_mv or e.current_state().name != st_inj):
+					entered = true
+				if entered and hit_t < 0 and o.hp < hp_b:
+					hit_t = t
+				if hit_t >= 0 and t - hit_t >= 10:
+					break
+				if t - inj_t > 3 and not entered:
+					break
+				if hit_t < 0 and entered and t - inj_t >= 3 and (e.state_interruptable or e.dummy_interruptable):
+					break
+			ReplayManager.resimulating = false
+			var hit = hit_t >= 0
+			_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": pos[0], "copy": copy, "hit": hit,
+				"chain": {"freed": inj_t >= 0, "entered": entered, "dmg_a": (hp0 - hp_b) if hp_b >= 0 else hp0 - o.hp,
+					"dmg_b": (hp_b - o.hp) if hp_b >= 0 else 0, "inj_t": inj_t, "trace": trace if force else null},
+				"ticks": sim_t, "hit_t": hit_t})
+			if hit:
+				n_hit += 1
+				hit_alt[pos[2]] = true
+	return n_hit
+
+# Contexto de batalha (opts.sweep_ctx = [B, ...]): golpe que so existe numa
+# situacao, lida do interrupt_from de B. "BusyHurt" = apanhando (P2 ataca de
+# perto, Burst); "WhiffCancel" = depois de errar (P1 ataca de longe,
+# WhiffInstantCancel). Tenta cada ataque de chao da categoria ate B aparecer
+# no menu (_ai_sweep_menu) e injeta. Evento: move "ctx>B", "via" = ataque usado.
+func _ai_sweep_ctx(moves, start, ghost, copy_mode, extra, ticks):
+	var n_hit = 0
+	for i in range(start, moves.size()):
+		var b_mv = moves[i]
+		var bst = p1.state_machine.get_node_or_null(b_mv)
+		var frm = bst.get("interrupt_from") if bst else []
+		var hurt = "BusyHurt" in frm
+		var label = ("hurt>" if hurt else "whiff>") + b_mv
+		var who = p2 if hurt else p1
+		var vias = who.action_cancels.get("GroundedAttack", []) if who.action_cancels.has("GroundedAttack") else []
+		var data_b = _ai_sweep_data(bst)
+		var res = {"entered": false, "via": "", "tries": 0}
+		var hp_b = -1
+		var hit = false
+		_ai_batch_ev({"ev": "sweep", "i": i, "move": label, "pos": "chao"})
+		for cs in vias:
+			var via = cs.state_name
+			if res.tries >= 6 or res.entered or via in ["Grab", b_mv]:
+				continue
+			res.tries += 1
+			p1.set_pos(-15 if hurt else -250, 0)
+			p2.set_pos(0, 0)
+			_ai_sweep_wait(p1)
+			_ai_sweep_wait(p2)
+			_ai_sweep_copy(ghost, copy_mode)
+			var e = ghost.p1
+			var o = ghost.p2
+			e.set("bursts_available", 9)
+			e.set("burst_meter", 9999)
+			# Brace (CounterAttack*) e regra da partida, desligada por padrao
+			e.set("brace_enabled", true)
+			var atk = o if hurt else e
+			atk.queued_action = via
+			atk.queued_data = null
+			atk.queued_extra = extra
+			var idle = e if hurt else o
+			idle.queued_action = "Continue"
+			idle.queued_data = null
+			var inj_t = -1
+			ReplayManager.resimulating = true
+			for t in range(ticks * 2):
+				ghost.simulate_one_tick()
+				# vez do P2 com o P1 no meio do golpe: o _process vanilla (game.gd
+				# "elif p2.state_interruptable and !p2_turn") liga busy_interrupt --
+				# simulate_one_tick nao. Sem isso o menu "ocupado" (BusyNormal >
+				# WhiffInstantCancel) nunca aparece na sim.
+				if inj_t < 0 and o.state_interruptable and not e.state_interruptable:
+					e.busy_interrupt = not (e.current_state().get("interruptible_on_opponent_turn") or e.feinting)
+					e.state_interruptable = true
+				var free = e.state_interruptable or e.state_hit_cancellable or e.busy_interrupt
+				if inj_t < 0:
+					if free and b_mv in _ai_sweep_menu(e):
+						e.queued_action = b_mv
+						e.queued_data = data_b
+						e.queued_extra = extra
+						inj_t = t
+						hp_b = o.hp
+					elif t >= 3 and free and e.current_state().name in ["Wait", "Fall", "Landing"]:
+						break
+					continue
+				if t > inj_t + 1 and not res.entered:
+					res.entered = e.current_state().name != "Wait"
+					res.via = via
+					res.st = e.current_state().name
+				if o.hp < hp_b:
+					hit = true
+				if t - inj_t > 30:
+					break
+			ReplayManager.resimulating = false
+		_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": "chao", "hit": hit,
+			"chain": {"freed": hp_b >= 0, "entered": res.entered, "via": res.via, "tries": res.tries, "st": res.get("st", "")}})
+		if hit:
+			n_hit += 1
+	return n_hit
+
+# Menu que o jogador veria agora, sem UI: mesmo filtro do ActionButtons.update_buttons
+# vanilla (sem turbo/finta/forcar ar-chao). Serve pro ghost, que nao tem painel.
+func _ai_sweep_menu(f):
+	var st = f.state_machine.state
+	var into = st.busy_interrupt_into if f.busy_interrupt else (st.hit_cancel_into if f.state_hit_cancellable else st.interrupt_into)
+	var out = []
+	for c in into:
+		if not f.action_cancels.has(c):
+			continue
+		for cs in f.action_cancels[c]:
+			var n = cs.state_name
+			if n in out or not cs.is_usable_with_grounded_check(false, false) or not cs.allowed_in_stance():
+				continue
+			if n == st.state_name:
+				if f.state_hit_cancellable and not st.self_hit_cancellable:
+					continue
+				if not f.state_hit_cancellable and not st.self_interruptable:
+					continue
+			if f.state_hit_cancellable and n in st.hit_cancel_exceptions:
+				continue
+			if f.state_interruptable and n in st.interrupt_exceptions:
+				continue
+			var exc = false
+			if f.state_hit_cancellable:
+				for x in st.hit_cancel_exceptions:
+					if x in cs.interrupt_from:
+						exc = true
+			if f.state_interruptable:
+				for x in st.interrupt_exceptions:
+					if x in cs.interrupt_from:
+						exc = true
+			if not exc:
+				out.append(n)
+	return out
+
+func _ai_sweep_new(reach, base):
+	var out = []
+	for n in reach:
+		if not n in base and n != "Continue":
+			out.append(n)
+	return out
+
+# parado: Wait no chao, Fall no ar. Sem update_grounded o is_grounded fica o da
+# largada (chao) depois do set_pos, e todo golpe AirType.Aerial some do menu
+# (ate o build 120 as posicoes "ar" testavam o menu de chao).
+# Barra cheia e movimento aereo cheio no lutador REAL: o filtro do menu le dele
+# (sem isso todo super ficava escondido por supers_available < super_level_).
+func _ai_sweep_wait(f, air = false):
+	f.set("supers_available", 9)
+	f.set("super_meter", 999)
+	if f.get("air_movements_left") != null:
+		f.set("air_movements_left", 9)
+	f.chara.update_grounded()
+	f.update_data()
+	var want = "Fall" if air else "Wait"
+	if f.state_machine.get_node_or_null(want) == null:
+		want = "Wait"
+	if f.current_state().name != want and f.state_machine.get_node_or_null(want) != null:
+		f.change_state(want)
+
+# Recurso/postura (opts.sweep_unlock = {golpe: {var: valor}}, de
+# tools/analysis/unlock_map.py lendo o is_usable): poe no lutador o que libera o
+# golpe. So muda var bool/int/float do mesmo tipo (boulder_projectile e objeto:
+# por true ali crasharia). Postura: stance = 1a de allowed_stances. So teste.
+func _ai_sweep_unlock(f, mv, unl):
+	for k in unl:
+		var cur = f.get(k)
+		var v = unl[k]
+		if typeof(cur) == TYPE_BOOL and typeof(v) == TYPE_BOOL:
+			f.set(k, v)
+		elif typeof(cur) in [TYPE_INT, TYPE_REAL] and typeof(v) in [TYPE_INT, TYPE_REAL]:
+			f.set(k, int(v) if typeof(cur) == TYPE_INT else float(v))
+	var st = f.state_machine.get_node_or_null(mv)
+	if st and st.has_method("allowed_in_stance") and not st.allowed_in_stance() and st.allowed_stances.size() > 0:
+		f.set("stance", st.allowed_stances[0])
+
+# valor trocado de uma opcao do painel: bool inverte, numero 0 <-> 1, direcao
+# {x, y} (ou Null) vira diagonal frente-cima. ponytail: um valor por opcao, nao varre a faixa.
+func _ai_sweep_flip(v):
+	match typeof(v):
+		TYPE_BOOL:
+			return not v
+		TYPE_INT, TYPE_REAL:
+			return 1 if v == 0 else 0
+		TYPE_VECTOR2:
+			return Vector2(50, -50)
+	return {"x": 50, "y": -50}
 
 func _ai_sweep_copy(ghost, mode):
 	if mode == "fast":

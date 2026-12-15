@@ -95,7 +95,7 @@ def structural():
     fin = body_of(ai, "_finish_move")
     assert "last_decision.t = game.current_tick" in fin
     assert "if optimized:" in fin.split("last_decision.sim")[0], "sim previsto so em v3/v4"
-    ev3 = body_of(ai, "eval_move_v3")
+    ev3 = body_of(ai, "_eval_move_v3_body")
     assert "_sim_record[" in ev3 and '"frame_advantage":frame_advantage' in ev3
     # v1 crua intocada (§27)
     assert "_sim_record" not in body_of(ai, "eval_move")

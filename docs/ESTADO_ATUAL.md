@@ -3593,3 +3593,46 @@ Antes de publicar na Workshop: `python tools/tests/test_clientside.py` + suite t
 **Ainda aberto do mesmo tipo:** `obj_reuse` (reaproveitar objetos do ghost) e 99,7% fiel, nao 100%: algum campo de objeto fica velho. Por isso continua **desligado**.
 
 **Teste que pega essa classe:** `tools/batch/sweep.py` (todo golpe de todo personagem, 8 posicoes, ghost reaproveitado igual a IA) + `--real` pra separar nosso de alheio. Rodar antes de publicar, sempre que mexer na copia do ghost.
+
+## 90. Kit completo por personagem: varredura em 5 camadas (2026-12-14/15, builds 122-126)
+
+Pergunta: todo golpe de todo personagem executa? Medido por `tools/analysis/kit_audit.py`
+(dump de todos os estados + grafo estatico de cancelamento) cruzado com as varreduras.
+Relatorio: `docs/auditoria_kit_2026-12-15.md`. 22 personagens, 1434 botoes, 0 crash em todas.
+
+| Camada | Como | Pendentes depois |
+|---|---|---|
+| Golpe sozinho, chao e ar (build 122) | `sweep.py` | 625 escondidos |
+| Cadeia A>B (build 123) | `sweep.py --chain` (B so aparece dentro de A) | 387 |
+| Estado forcado (build 125) | `--chain X --force`: A entra por change_state (Hold, Knockdown, sub-estado de mod) | 251 |
+| Contexto de batalha (build 126) | `--ctx`: apanhando (Burst) / errou (WhiffInstantCancel) / Brace | 146 |
+
+Armadilhas achadas:
+- Hold/AirHold so aceitam comando no tick 0/1: varredura forcada le o menu antes do 1o tick.
+- `busy_interrupt` (menu "ocupado": BusyNormal > WhiffInstantCancel) e ligado pelo `_process`
+  vanilla quando chega a vez do oponente, NAO pelo `simulate_one_tick`. Sim que nao emula isso
+  nunca ve WhiffInstantCancel. Vale para a IA tambem: conferir se o ghost da IA ve esse menu.
+- CounterAttackHi/Low/Grab (Brace) exigem `brace_enabled` = regra da partida, desligada por padrao.
+
+Sobram 146: recurso proprio 92, postura 52, 2 so codigo (Cowboy Holster, HardCounterHit).
+Os 26 "supers de mod escondidos" eram recurso: is_usable lido no fonte (Delta Install/Magic/
+Fists, Yharim charge/install, Vessel chants/WCS, Undyne determination, Cowboy has_gun, Wizard
+pedra em campo). A auditoria agora classifica pelo why.usable da varredura (parado, barra
+cheia), nao pelo usable do dump (tirado antes de encher a barra). Fora disso: 68 opcoes do painel extra e 278 estados de
+ataque sem botao nunca exercitados.
+
+Camada 5 (build 127-unlock, `sweep.py --unlock`, mapa de `tools/analysis/unlock_map.py` lendo o
+is_usable do fonte: zip da Workshop ou .pck): poe no lutador a var que libera (so bool/int/float
+do mesmo tipo) e stance = allowed_stances[0]. 0 crash. Pendentes 146 -> 56 (recurso 33, postura 21,
+so codigo 2). Sobram: Vessel 19 (todos herdam Vesselstate.is_usable `awakened == false` e mesmo
+assim escondidos -- condicao fora do is_usable lido), Chara niveis 2/3 (current_level exato),
+Wizard Launch (precisa da pedra em campo = objeto), Alonso Pull/Ripline (corda presa).
+
+Camada 6, painel extra (build 128-extra, `sweep.py --extra tools/batch/queues/extra_2026-12-15.json
+--pos chao10 --pos ar10`, relatorio `tools/analysis/extra_effect.py` -> `docs/painel_extra_2026-12-15.md`):
+68 opcoes de 15 personagens, 1 processo por opcao trocada + 1 com padroes, todos os golpes
+visiveis. 0 crash. 20 opcoes mudam acerto/dano/duracao de algum golpe (Chara tele_domain 16 golpes,
+Mutant juke_dir 11, Ninja release 9, Chara preload 9, Wizard fast_fall 8, Robot drive_cancel 3,
+The Knight Sway* 2-3...). 48 sem efeito visivel na varredura de 1 golpe: dependem de objeto em
+campo (bomba, orbe, minion, Stand), de turno seguinte ou sao cosmeticas (song, play_music, honk).
+A IA nao mexe em nenhuma delas (memoria ai_ignores_character_extra_panel).

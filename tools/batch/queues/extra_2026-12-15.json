@@ -1,0 +1,100 @@
+{
+ "Alonso": [
+  "commanding_minion",
+  "pull",
+  "minion_attack"
+ ],
+ "Chara": [
+  "tele_domain",
+  "tele_data",
+  "preload",
+  "soulload",
+  "switch",
+  "Perception",
+  "Autoload",
+  "shadowdata",
+  "clone_move",
+  "attack_1",
+  "attack_2",
+  "attack_3",
+  "song"
+ ],
+ "Cowboy": [
+  "gun_cancel",
+  "detonate",
+  "shift",
+  "drift",
+  "hindsight",
+  "input_aerial",
+  "input_grounded"
+ ],
+ "Delta": [
+  "loic_dir",
+  "spawn",
+  "Summon"
+ ],
+ "Diavolo": [
+  "desiredOffset",
+  "flipKC",
+  "ReturnKC",
+  "Spooky"
+ ],
+ "Gyre": [
+  "Catch",
+  "Untether"
+ ],
+ "Lash": [
+  "pull",
+  "detach",
+  "strength",
+  "throw",
+  "throwdir",
+  "pulldir"
+ ],
+ "Mutant": [
+  "spike_enabled",
+  "bloom",
+  "juke_dir",
+  "back_juke"
+ ],
+ "Ninja": [
+  "explode",
+  "pull",
+  "detach",
+  "release",
+  "release_dir"
+ ],
+ "Robot": [
+  "fly_dir",
+  "fly_enabled",
+  "armor_enabled",
+  "nade_activated",
+  "pull_enabled",
+  "drive_cancel",
+  "bounce",
+  "honk"
+ ],
+ "The Knight": [
+  "SwaySelf",
+  "SwayProj",
+  "SwayOpp",
+  "Fire"
+ ],
+ "Undyne": [
+  "play_music"
+ ],
+ "Vessel  JJS": [
+  "feint_pressed",
+  "diverge"
+ ],
+ "Wizard": [
+  "hover",
+  "fast_fall",
+  "detonate",
+  "orb_push",
+  "lock_orb"
+ ],
+ "Yharim": [
+  "Reduce"
+ ]
+}

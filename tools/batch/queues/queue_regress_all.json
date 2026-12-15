@@ -1,0 +1,312 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 3
+   }
+  },
+  {
+   "p1": "Wizard",
+   "p2": "DiegoAW",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Robot",
+   "p2": "Unchained Drake",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   }
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Robot",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v1",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Diavolo",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 3
+   }
+  },
+  {
+   "p1": "Alonso",
+   "p2": "The Knight",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Beast (Remastered)",
+   "p2": "Wizard",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   }
+  },
+  {
+   "p1": "Chara",
+   "p2": "Delta",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v1",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "Delta",
+   "p2": "Lash",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 3
+   }
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Cowboy",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "DiegoAW",
+   "p2": "Chara",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   }
+  },
+  {
+   "p1": "Goon",
+   "p2": "Hope",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v1",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "Guy",
+   "p2": "Yharim",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 3
+   }
+  },
+  {
+   "p1": "Gyre",
+   "p2": "Beast (Remastered)",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Hope",
+   "p2": "Gyre",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   }
+  },
+  {
+   "p1": "Lash",
+   "p2": "YOMI CATCH",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v1",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "The Knight",
+   "p2": "Alonso",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 3
+   }
+  },
+  {
+   "p1": "Unchained Drake",
+   "p2": "Guy",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Undyne",
+   "p2": "Vessel  JJS",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v3",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   }
+  },
+  {
+   "p1": "Vessel  JJS",
+   "p2": "Ninja",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v1",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "YOMI CATCH",
+   "p2": "Goon",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 3
+   }
+  },
+  {
+   "p1": "Yharim",
+   "p2": "Undyne",
+   "variant": "modcopy",
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  }
+ ]
+}

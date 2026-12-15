@@ -49,7 +49,7 @@ def strip_comments(text):
 
 def main():
     ai_src = AI.read_text(encoding="utf-8")
-    ev = strip_comments(body_of(ai_src, "eval_move_v3"))
+    ev = strip_comments(body_of(ai_src, "_eval_move_v3_body"))
 
     # 1. the term exists and is normalized by MAX_HEALTH like the rest of the score
     assert re.search(r"approach_pct\s*=.*MAX_HEALTH", ev), \

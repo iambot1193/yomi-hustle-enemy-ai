@@ -1,0 +1,397 @@
+{
+ "Alonso": {
+  "Start": {},
+  "Pull": {},
+  "Ripline": {
+   "tethered": true
+  }
+ },
+ "Chara": {
+  "QWait": {},
+  "Invade": {
+   "air_movements_left": 1,
+   "current_level": 14
+  },
+  "Invade2": {
+   "air_movements_left": 1,
+   "current_level": 14
+  },
+  "AirInvade": {
+   "air_movements_left": 1,
+   "current_level": 14
+  },
+  "AirInvade2": {
+   "air_movements_left": 1,
+   "current_level": 14
+  },
+  "Pounce": {
+   "current_level": 12
+  },
+  "NoEscape": {},
+  "Challenge": {},
+  "ComediansShortcut": {},
+  "Float": {},
+  "QIntimidate": {},
+  "SoulRend": {},
+  "SoulThrust": {},
+  "SoulTear": {},
+  "Goodbye": {},
+  "SoulRush": {},
+  "Impale": {},
+  "QA1": {},
+  "QA2": {},
+  "QA3": {},
+  "QA4": {},
+  "KnivesOfDetermination": {},
+  "FastFall": {
+   "current_level": 11
+  },
+  "Exploit": {
+   "current_level": 13
+  },
+  "Perception2": {},
+  "Perception3": {},
+  "LethalityLVL1": {},
+  "LethalityLVL2": {},
+  "LethalityLVL3": {},
+  "GougeLVL2": {},
+  "GougeLVL3": {},
+  "RavenousLVL2": {},
+  "RavenousLVL3": {},
+  "SeverenceLVL2": {},
+  "SeverenceLVL3": {},
+  "InterceptionLVL3": {},
+  "GenoSlashes": {},
+  "OnesSupremeShadow": {},
+  "ARealAttackStart": {}
+ },
+ "Cowboy": {
+  "ForesightTeleportFromStance": {},
+  "Foresight": {},
+  "StanceTeleport": {},
+  "LightningSliceCancel": {
+   "combo_count": 1
+  },
+  "PistolWhipGroundCombo": {
+   "has_gun": true
+  }
+ },
+ "Delta": {
+  "GrabDown": {},
+  "GrabDown2": {},
+  "Axe": {
+   "Fists": false,
+   "Install": false
+  },
+  "Kick": {
+   "Fists": false,
+   "Install": false
+  },
+  "CourageousKick": {
+   "Fists": false,
+   "Install": false
+  },
+  "Valiance": {
+   "Fists": false,
+   "Install": false
+  },
+  "Transform": {
+   "Install": false,
+   "Magic": 100,
+   "prime": false,
+   "Fists": true,
+   "Brave": true
+  },
+  "Transform2": {
+   "Install": false,
+   "Magic": 100,
+   "prime": false,
+   "Fists": true,
+   "Pat": true
+  },
+  "Transform3": {
+   "Install": false,
+   "Magic": 100,
+   "prime": false,
+   "Fists": true,
+   "Int": true
+  },
+  "Transform4": {
+   "Install": false,
+   "Magic": 100,
+   "prime": false,
+   "Fists": true,
+   "Kind": true
+  },
+  "Transform5": {
+   "Install": false,
+   "Magic": 100,
+   "prime": false,
+   "Fists": true,
+   "Pers": true
+  },
+  "Transform6": {
+   "Install": false,
+   "Magic": 100,
+   "prime": false,
+   "Fists": true,
+   "Just": true
+  },
+  "Transform7": {
+   "Install": false,
+   "Magic": 100,
+   "prime": false,
+   "Fists": true,
+   "Det": true
+  },
+  "Transform8": {
+   "Install": false,
+   "Magic": 100,
+   "prime": false,
+   "Fists": true,
+   "Hate": true
+  },
+  "Transform9": {
+   "Install": false,
+   "Magic": 100,
+   "prime": false,
+   "Fists": true,
+   "Fear": true
+  },
+  "Transform10": {
+   "Install": false,
+   "Magic": 100,
+   "Fists": true,
+   "prime": true
+  },
+  "InstallDash": {
+   "Install": true,
+   "Magic": 20
+  },
+  "Uppercut2": {
+   "Install": true
+  },
+  "BravePalmM2": {
+   "Install": true
+  },
+  "SideHook2": {
+   "Install": true
+  },
+  "Axe2": {
+   "Install": true
+  },
+  "Slam2": {
+   "Install": true
+  },
+  "Hook2": {
+   "Install": true
+  },
+  "DunkedOn2": {
+   "Install": true
+  },
+  "RoundHouse2": {
+   "Install": true
+  },
+  "UpandOver2": {
+   "Install": true
+  },
+  "Valiance2": {
+   "Install": true
+  },
+  "Knee2": {
+   "Install": true
+  },
+  "Overhead2": {
+   "Install": true
+  },
+  "Fearless": {
+   "Install": true
+  },
+  "Courage": {
+   "Install": true
+  },
+  "GutPunch2": {
+   "Install": true
+  },
+  "DropKick2": {
+   "Install": true
+  },
+  "RockG": {},
+  "PaperG": {},
+  "ScissorsG": {},
+  "Rock": {},
+  "Paper": {},
+  "Scissors": {},
+  "FlameFistNEW": {
+   "flame": false,
+   "Magic": 20,
+   "Install": true
+  },
+  "Dominance2": {
+   "Install": true
+  },
+  "ChildSummon": {
+   "Magic": 50,
+   "Install": false,
+   "child": true
+  },
+  "KickUp": {
+   "Fists": false,
+   "Install": false
+  },
+  "DiveKick": {
+   "Fists": false,
+   "Install": false
+  },
+  "BlastBackhand": {},
+  "BlastCrusher": {},
+  "BlastCrush": {},
+  "BlastRoundhouse": {},
+  "BlastStomp2": {},
+  "BlastDust": {},
+  "BlastUpKick": {},
+  "BlastGrabLeg": {}
+ },
+ "Diavolo": {
+  "TimeEraseEnd": {
+   "erasedFramesLeft": 1
+  }
+ },
+ "DiegoAW": {
+  "TimeResume": {
+   "timestop": true
+  },
+  "MR_DOWN": {
+   "MorningRaceCooldown": 25
+  }
+ },
+ "Guy": {
+  "STOMPSlam": {}
+ },
+ "Gyre": {
+  "Blowdown": {
+   "wheelcharges": 1,
+   "wheel": true
+  },
+  "Brandish": {
+   "wheelcharges": 1,
+   "wheel": false
+  }
+ },
+ "Hope": {
+  "Ki Control": {
+   "infinite_resources": false,
+   "KiControl": true
+  }
+ },
+ "Ninja": {
+  "WhipWaveParriable": {}
+ },
+ "Robot": {
+  "LOIC": {
+   "orbital_strike_out": false,
+   "can_loic": true
+  },
+  "DisableLoic": {
+   "orbital_strike_projectile": true
+  }
+ },
+ "The Knight": {
+  "SuperDart": {
+   "infinite_resources": true
+  },
+  "Lot of Knife": {
+   "infinite_resources": true
+  },
+  "Swift Slice": {
+   "infinite_resources": true
+  },
+  "In The Dark": {
+   "fountainready": true,
+   "SOMANYCHECKS": true
+  }
+ },
+ "Undyne": {
+  "GreenSpecialAttack": {
+   "Green_attack": false,
+   "determination": 100
+  }
+ },
+ "Vessel  JJS": {
+  "Taunt2": {},
+  "Cleave": {
+   "Rbar": 100
+  },
+  "Slash": {},
+  "XSlash": {},
+  "HiSlash": {},
+  "LoSlash": {},
+  "AirSlice": {},
+  "AirKicks": {},
+  "Hammer": {},
+  "Chase2": {},
+  "SkySlicer": {},
+  "Dismantle": {},
+  "DismantleAir2": {},
+  "DismantleAir": {},
+  "CleaveRush": {},
+  "Open": {},
+  "Chant": {
+   "chants": 2
+  },
+  "Domain": {
+   "domained": false
+  },
+  "WCS": {
+   "chants": 3,
+   "WCS": false
+  }
+ },
+ "Wizard": {
+  "Launch": {
+   "boulder_projectile": true
+  },
+  "SuperLaunch": {
+   "boulder_projectile": true
+  },
+  "LiftoffSpark": {
+   "spark_speed_frames": 0
+  },
+  "OrbUntether": {
+   "tether_ticks": 1
+  }
+ },
+ "YOMI CATCH": {
+  "DEBUG": {}
+ },
+ "Yharim": {
+  "YShootInstall": {
+   "charge": 1,
+   "shoot": 1,
+   "install": true
+  },
+  "YInstall": {
+   "charge": 3,
+   "install": false
+  },
+  "YOverCharge": {
+   "charge": 5,
+   "OCT": false,
+   "Overcharge": true
+  },
+  "YGodSlayingPunch": {
+   "timer": false,
+   "charge": 4,
+   "install": true
+  },
+  "YShootAirInstall": {
+   "charge": 1,
+   "shoot": 1,
+   "install": true
+  },
+  "YBeam": {
+   "charge": 5,
+   "Crystal": false
+  }
+ }
+}

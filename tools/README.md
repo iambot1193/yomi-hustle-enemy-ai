@@ -140,6 +140,20 @@ For each character it opens one game in `probe: sweep` mode (code in `mods/Enemy
    - queues the move, simulates up to `--ticks` ticks (stops early 10 ticks after a hit, or when the move ends);
 4. writes `sweep` before and `sweep_ok` after each simulation.
 
+**Full-kit modes** (builds 122-128, ESTADO §90): moves that never show in the idle menu.
+
+| Mode | What it tests | Input file made by |
+|---|---|---|
+| `--chain X.json` | B from inside A (A queued, B injected when it shows in the menu) | `analysis/kit_report.py --chain-out` |
+| `--chain X.json --force` | B from a state without a button (Hold, Knockdown): A entered by `change_state` | `analysis/kit_audit.py --from-out` |
+| `--ctx X.json` | Burst / Brace (while getting hit), WhiffInstantCancel (after a whiff) | `analysis/kit_audit.py --ctx-out` |
+| `--unlock X.json` | moves gated by a character resource or stance: sets the variables `is_usable` reads | `analysis/unlock_map.py` |
+| `--extra X.json` | each extra-panel option flipped vs defaults, all visible moves | key list from the kit dump |
+
+Reports: `analysis/kit_audit.py` (what was never executed, and why, from the static cancel graph),
+`analysis/extra_effect.py` (which moves each panel option changes). The tools only test: the AI never
+uses these per-character maps.
+
 If the process dies, the culprit is the last `sweep` with no matching `sweep_ok`. `sweep.py` records it with
 the GDScript stack and **relaunches from the next move**, so one run lists every crashing move instead of
 stopping at the first one. Output: `relatorio.json` / `relatorio.md` in `tools/batch/out/sweep-<date>/`.
@@ -244,9 +258,8 @@ They lock in fixes that are easy to undo by accident. Examples:
 - `test_ghost_copy.py`, `test_ghost_objs_map_nulls.py`: ghost copy fidelity.
 - `test_run_batch.py`: runner bookkeeping.
 
-Five older tests currently fail because the code they check was later redesigned (`test_approach_risk`,
-`test_observer`, `test_punish_risk`, `test_refresh_buttons`, `test_v4_mixed_equilibrium`); they are stale, not
-regressions.
+All tests pass. Most are structural (they grep the GDScript source), so a rename or refactor can break one
+without any behavior change: when that happens, point the test at the new name instead of deleting it.
 
 ---
 

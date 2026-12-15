@@ -88,7 +88,7 @@ def main():
         "_punish_table_for must skip states with no damaging hitbox"
 
     # 3 + 4. penalty is %HP-normalized and skipped mid-combo
-    ev = strip_comments(body_of(src, "eval_move_v3"))
+    ev = strip_comments(body_of(src, "_eval_move_v3_body"))
     fire = re.search(r"if frame_advantage < 0 and not opponent_is_hit:", ev)
     assert fire, (
         "punish penalty must be gated on `frame_advantage < 0 and not "
