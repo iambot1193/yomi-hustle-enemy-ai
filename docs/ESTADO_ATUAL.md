@@ -3635,4 +3635,15 @@ visiveis. 0 crash. 20 opcoes mudam acerto/dano/duracao de algum golpe (Chara tel
 Mutant juke_dir 11, Ninja release 9, Chara preload 9, Wizard fast_fall 8, Robot drive_cancel 3,
 The Knight Sway* 2-3...). 48 sem efeito visivel na varredura de 1 golpe: dependem de objeto em
 campo (bomba, orbe, minion, Stand), de turno seguinte ou sao cosmeticas (song, play_music, honk).
-A IA nao mexe em nenhuma delas (memoria ai_ignores_character_extra_panel).
+A IA ja le o painel desde o build 78 (`_panel_variants`, §67b A/B neutro); uso real medido em
+`out/20261210-101050` + `out/20261211-085949`: 17 em ~5 mil decisoes (Chara preload, Mutant juke, Wizard hover).
+
+### 2026-12-16: testes de fechamento (build 128-extra)
+- Repro do crash do §82 (`queue_crash3.json`, `out/20261216-102656`): 3/3 ok. Junto com ~500 partidas
+  vanilla sem crash depois do build 92 (§83), o crash do `WhiffInstantCancel` conta como fechado pelo
+  piso `NO_SCORE`/`_lacks_data`. Crashes depois disso sao so com personagem de mod (fora do escopo).
+- 38/38 testes estaticos `tools/tests` ok.
+- §85 ja respondeu a "build 89 x crua": v4 perde 4/20 com 1,5 s, empata 10/20 com 6 s.
+- Aberto, nao feito: `_ext_value` (`AIController.gd` ~3972) trata o lado preso (`b_stuck` = formula do
+  `busy_interrupt` vanilla) como sem saida, mas no jogo real ele pode usar `WhiffInstantCancel` se tiver
+  burst. Vies otimista no punish da extensao. Mudanca de motor: exige A/B em espelho.
