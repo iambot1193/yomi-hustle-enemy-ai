@@ -5,7 +5,7 @@ extends "res://game.gd"
 # ser um literal inline no print() la embaixo (_ready), nao so a const abaixo
 # -- ja tentou usar so a const e so comentario acima e os dois quebraram o
 # grep (pegou o texto errado). Atualize a string nos dois lugares junto.
-const _BUILD_TAG = "129-extesc"
+const _BUILD_TAG = "130-spsa"
 
 # ponytail: estatisticas de uso de golpe por partida (autoplay). Usa os sinais
 # reais que o vanilla ja dispara (on_parry/on_block/on_player_acted, conectados
@@ -42,7 +42,7 @@ var _observer = null
 # (call_multilevel): o do res://game.gd ja roda antes deste. Chamar ._ready() ou
 # ._process() aqui rodava o do jogo 2x (apontado por dev de mod, 2026-12-10).
 func _ready():
-	print("EnemyAI: build 129-extesc")
+	print("EnemyAI: build 130-spsa")
 	# partida online: o mod nao mexe em nada (sem IA, sem Observer, sem log)
 	if _ai_online():
 		return

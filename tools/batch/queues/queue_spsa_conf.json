@@ -1,0 +1,3104 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31000,
+   "pair": "Cowboy-Cowboy-31000",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31000,
+   "pair": "Cowboy-Cowboy-31000",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31000,
+   "pair": "Ninja-Ninja-31000",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31000,
+   "pair": "Ninja-Ninja-31000",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31000,
+   "pair": "Robot-Robot-31000",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31000,
+   "pair": "Robot-Robot-31000",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31000,
+   "pair": "Wizard-Wizard-31000",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31000,
+   "pair": "Wizard-Wizard-31000",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31000,
+   "pair": "Mutant-Mutant-31000",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31000,
+   "pair": "Mutant-Mutant-31000",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31001,
+   "pair": "Cowboy-Cowboy-31001",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31001,
+   "pair": "Cowboy-Cowboy-31001",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31001,
+   "pair": "Ninja-Ninja-31001",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31001,
+   "pair": "Ninja-Ninja-31001",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31001,
+   "pair": "Robot-Robot-31001",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31001,
+   "pair": "Robot-Robot-31001",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31001,
+   "pair": "Wizard-Wizard-31001",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31001,
+   "pair": "Wizard-Wizard-31001",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31001,
+   "pair": "Mutant-Mutant-31001",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31001,
+   "pair": "Mutant-Mutant-31001",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31002,
+   "pair": "Cowboy-Cowboy-31002",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31002,
+   "pair": "Cowboy-Cowboy-31002",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31002,
+   "pair": "Ninja-Ninja-31002",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31002,
+   "pair": "Ninja-Ninja-31002",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31002,
+   "pair": "Robot-Robot-31002",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31002,
+   "pair": "Robot-Robot-31002",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31002,
+   "pair": "Wizard-Wizard-31002",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31002,
+   "pair": "Wizard-Wizard-31002",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31002,
+   "pair": "Mutant-Mutant-31002",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31002,
+   "pair": "Mutant-Mutant-31002",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31003,
+   "pair": "Cowboy-Cowboy-31003",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31003,
+   "pair": "Cowboy-Cowboy-31003",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31003,
+   "pair": "Ninja-Ninja-31003",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31003,
+   "pair": "Ninja-Ninja-31003",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31003,
+   "pair": "Robot-Robot-31003",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31003,
+   "pair": "Robot-Robot-31003",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31003,
+   "pair": "Wizard-Wizard-31003",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31003,
+   "pair": "Wizard-Wizard-31003",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31003,
+   "pair": "Mutant-Mutant-31003",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31003,
+   "pair": "Mutant-Mutant-31003",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31004,
+   "pair": "Cowboy-Cowboy-31004",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31004,
+   "pair": "Cowboy-Cowboy-31004",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31004,
+   "pair": "Ninja-Ninja-31004",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31004,
+   "pair": "Ninja-Ninja-31004",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31004,
+   "pair": "Robot-Robot-31004",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31004,
+   "pair": "Robot-Robot-31004",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31004,
+   "pair": "Wizard-Wizard-31004",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31004,
+   "pair": "Wizard-Wizard-31004",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31004,
+   "pair": "Mutant-Mutant-31004",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31004,
+   "pair": "Mutant-Mutant-31004",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31005,
+   "pair": "Cowboy-Cowboy-31005",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31005,
+   "pair": "Cowboy-Cowboy-31005",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31005,
+   "pair": "Ninja-Ninja-31005",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31005,
+   "pair": "Ninja-Ninja-31005",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31005,
+   "pair": "Robot-Robot-31005",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31005,
+   "pair": "Robot-Robot-31005",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31005,
+   "pair": "Wizard-Wizard-31005",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31005,
+   "pair": "Wizard-Wizard-31005",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31005,
+   "pair": "Mutant-Mutant-31005",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31005,
+   "pair": "Mutant-Mutant-31005",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31006,
+   "pair": "Cowboy-Cowboy-31006",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31006,
+   "pair": "Cowboy-Cowboy-31006",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31006,
+   "pair": "Ninja-Ninja-31006",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31006,
+   "pair": "Ninja-Ninja-31006",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31006,
+   "pair": "Robot-Robot-31006",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31006,
+   "pair": "Robot-Robot-31006",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31006,
+   "pair": "Wizard-Wizard-31006",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31006,
+   "pair": "Wizard-Wizard-31006",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31006,
+   "pair": "Mutant-Mutant-31006",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31006,
+   "pair": "Mutant-Mutant-31006",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31007,
+   "pair": "Cowboy-Cowboy-31007",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31007,
+   "pair": "Cowboy-Cowboy-31007",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31007,
+   "pair": "Ninja-Ninja-31007",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31007,
+   "pair": "Ninja-Ninja-31007",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31007,
+   "pair": "Robot-Robot-31007",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31007,
+   "pair": "Robot-Robot-31007",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31007,
+   "pair": "Wizard-Wizard-31007",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31007,
+   "pair": "Wizard-Wizard-31007",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31007,
+   "pair": "Mutant-Mutant-31007",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31007,
+   "pair": "Mutant-Mutant-31007",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31008,
+   "pair": "Cowboy-Cowboy-31008",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31008,
+   "pair": "Cowboy-Cowboy-31008",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31008,
+   "pair": "Ninja-Ninja-31008",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31008,
+   "pair": "Ninja-Ninja-31008",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31008,
+   "pair": "Robot-Robot-31008",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31008,
+   "pair": "Robot-Robot-31008",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31008,
+   "pair": "Wizard-Wizard-31008",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31008,
+   "pair": "Wizard-Wizard-31008",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31008,
+   "pair": "Mutant-Mutant-31008",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31008,
+   "pair": "Mutant-Mutant-31008",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31009,
+   "pair": "Cowboy-Cowboy-31009",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Cowboy",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31009,
+   "pair": "Cowboy-Cowboy-31009",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31009,
+   "pair": "Ninja-Ninja-31009",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31009,
+   "pair": "Ninja-Ninja-31009",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31009,
+   "pair": "Robot-Robot-31009",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31009,
+   "pair": "Robot-Robot-31009",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31009,
+   "pair": "Wizard-Wizard-31009",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31009,
+   "pair": "Wizard-Wizard-31009",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seed": 31009,
+   "pair": "Mutant-Mutant-31009",
+   "holder": 1,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "variant": "holder_p2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "DAMAGE_WEIGHT_TAKEN": 2.0,
+     "APPROACH_NUDGE": 3.0,
+     "PUNISH_BONUS": 14.0,
+     "COMBO_PROXIMITY_WEIGHT": 9.0,
+     "ESCAPE_WEIGHT": 15.0,
+     "BURST_RANGE_RISK_WEIGHT": 10.0,
+     "METER_BAR_COST": 20.0,
+     "BURST_COST": 40.0,
+     "V4_OPP_MENU_SHARE": 0.4,
+     "EXT_W": 1.0
+    }
+   },
+   "seed": 31009,
+   "pair": "Mutant-Mutant-31009",
+   "holder": 2,
+   "vclock": true,
+   "log_sv": true,
+   "no_turn_ui": true
+  }
+ ]
+}

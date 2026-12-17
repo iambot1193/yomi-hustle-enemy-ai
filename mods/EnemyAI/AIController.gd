@@ -69,8 +69,8 @@ export var FRAMES_TO_SIMULATE_MAX = 70
 # pra qualquer personagem. RES_COST 0 = desligado; ligado tambem tira a
 # supressao fixa por nome dos bursts (state_specific_modifiers).
 export var RES_COST = 0.0
-export var METER_BAR_COST = 20.0   # por barra (MAX_SUPER_METER) gasta
-export var BURST_COST = 40.0       # por burst cheio (MAX_BURST_METER) gasto
+export var METER_BAR_COST = 16.42   # §91 SPSA (era 20 / 40); por barra (MAX_SUPER_METER) gasta
+export var BURST_COST = 78.85       # §91 SPSA (era 20 / 40); por burst cheio (MAX_BURST_METER) gasto
 export var PROJ_TAIL_TICKS = 0  # §61: 40 no A/B; desligado ate decidir (Mutant/Ninja pioram)
 export var PROJ_TAIL_WEIGHT = 0.5
 # v5: cauda de objeto JA em campo (Stand, invocacao, pet) que o golpe mandou
@@ -146,7 +146,7 @@ export var FRAME_ADVANTAGE_MODIFIER = 20
 # 5% dado por 20% tomado ainda pontuava positivo). 4:2 mantem a agressividade
 # (ainda prefere atacar em troca igual) mas rejeita troca visivelmente ruim.
 export var DAMAGE_WEIGHT_DEALT = 4.0
-export var DAMAGE_WEIGHT_TAKEN = 2.0
+export var DAMAGE_WEIGHT_TAKEN = 1.80  # §91 SPSA (era 2.0)
 # ponytail: FRAME_ADVANTAGE_MODIFIER (linha 51) e compartilhado com a IA crua
 # e nao pode mudar aqui. frame_advantage e medido em frames (ate ~60), entao
 # *20 (ou *2 fora de alcance) sozinho ja superava qualquer dano_pct*2 -- o
@@ -155,7 +155,7 @@ export var FRAME_ADVANTAGE_MODIFIER_V3 = 4
 # Desempate fraco pra nao ficar parado quando ninguem alcanca nada ainda
 # (empate em dano). Nunca deve superar DAMAGE_WEIGHT_DEALT*100 (dano minimo
 # real), senao volta a decidir contra um golpe que acerta.
-export var APPROACH_NUDGE = 3.0
+export var APPROACH_NUDGE = 2.49  # §91 SPSA (era 3.0)
 # Bonus de punish: oponente com frame_advantage acima deste limiar = ainda em
 # recuperacao (proxy barato, sem classificar bloqueio/esquiva/erro).
 export var PUNISH_FA_THRESHOLD = 5
@@ -167,7 +167,7 @@ export var PUNISH_FA_THRESHOLD = 5
 # que causou a v3 evitando combate em 2026-07-22 (ver ai_score_tuning_verify_
 # holistic). Chute inicial, calibrar com log de partida real antes de subir
 # mais.
-export var PUNISH_BONUS = 14.0
+export var PUNISH_BONUS = 14.05  # §91 SPSA (era 14.0)
 # Bonus de ficar perto o suficiente pra continuar comboando depois de garantir
 # vantagem (mesma condicao do PUNISH_BONUS acima). Pedido do usuario: depois
 # da vantagem de frame, ~60% do peso continua em dano/frame (PUNISH_BONUS) e
@@ -175,7 +175,7 @@ export var PUNISH_BONUS = 14.0
 # 60.9%/39.1%. E so um empate a favor de nao se afastar, nunca compete com um
 # golpe que erraria por causa disso (eval_move_v3 ja descarta golpe fora de
 # alcance antes de chegar aqui).
-export var COMBO_PROXIMITY_WEIGHT = 9.0
+export var COMBO_PROXIMITY_WEIGHT = 18.91  # §91 SPSA (era 9.0)
 # ponytail (2026-07-27): deixou de ser o teto inteiro (era "< 150px" fixo pra
 # qualquer personagem) -- agora e so a FOLGA somada ao alcance real do golpe
 # que acabou de conectar (`_state_frame_data(...).reach`), pra zona de "ainda
@@ -292,7 +292,7 @@ export var MOVE_VARIETY_PENALTY = 25.0
 export var EVAL_JITTER = 0.0
 # Bonus para escapar (Burst/DefensiveBurst/Block/Parry/Roll/Dodge) quando o
 # evaluee ja esta sendo combado (opponent.combo_count > 0) -- ver eval_move_v3.
-export var ESCAPE_WEIGHT = 15.0
+export var ESCAPE_WEIGHT = 16.03  # §91 SPSA (era 15.0)
 # ponytail (2026-07-31): ESCAPE_DI_TIE_EPSILON removido -- _best_escape_di
 # escolhe so por distancia agora, o eval nao entra mais no desempate, entao o
 # tunavel virou letra morta (e letra morta no config dump de enemyai_stats
@@ -302,7 +302,7 @@ export var ESCAPE_WEIGHT = 15.0
 # com ESCAPE_WEIGHT/PUNISH_BONUS: um desestimulo, nao grande o bastante pra
 # vetar um combo realmente vantajoso sozinho. Chute inicial, calibrar com log
 # real.
-export var BURST_RANGE_RISK_WEIGHT = 10.0
+export var BURST_RANGE_RISK_WEIGHT = 14.03  # §91 SPSA (era 10.0)
 # ponytail (2026-07-31, erro #1 "Swipe cego pro punish"): risco de tomar
 # punish, em %HP do golpe que o oponente consegue encaixar na janela de
 # desvantagem (ver _best_available_punish_damage e o bloco em eval_move_v3).
@@ -408,7 +408,7 @@ export var V4_MENU_K = 3
 # pra decisao inteira, repartido: cardapio dele ate 40%, o nosso ate 80%, matriz
 # ate 100%. Teto conhecido: o fallback de reach_filtered/_best_escape_di nao
 # olha prazo (ja era assim na v3).
-export var V4_OPP_MENU_SHARE = 0.4
+export var V4_OPP_MENU_SHARE = 0.187  # §91 SPSA (era 0.4)
 # §69: modelagem do oponente. 0 = equilibrio puro (padrao). >0 mistura a mista
 # do equilibrio com a melhor resposta a frequencia REAL com que ele escolheu
 # cada coluna do cardapio previsto (historico de game.gd). Generico: nao olha
@@ -436,7 +436,7 @@ export var OPP_PUNISH = 0
 # mesma escala do dano) somado na linha de cada candidato da v4. 0 = desligado; padrao 1 desde
 # o build 89 (SPRT espelho do §80: HP +242 +- 69 por par). EXT_TICKS =
 # teto da sim estendida (turno do candidato + uma acao a mais de cada lado).
-export var EXT_W = 1.0
+export var EXT_W = 0.446  # §91 SPSA (era 1.0)
 export var EXT_TICKS = 120
 # Orcamento proprio da extensao, POR CIMA do MAX_DECISION_MS: a fase 1 e a matriz ficam
 # identicas as do motor sem extensao (no 88 ela pulava por prazo em ~47% das decisoes).

@@ -3657,3 +3657,22 @@ A IA ja le o painel desde o build 78 (`_panel_variants`, §67b A/B neutro); uso 
   como preso. A/B espelho `queue_extesc.json` (`out/20261216-140704`, 61 ok, 0 crash): SPRT **H0** em
   30 pares, par 0,492 +-0,042, HP/par -14 +-97. Muda decisoes (pares fora de 0,5: Wizard 0,25,
   Robot 0,67), mas sem ganho. Fica 0; o vies otimista do punish nao custa forca mensuravel.
+
+## §91 SPSA dos pesos de avaliacao (2026-12-17, build `130-spsa`)
+Pedido do usuario: frente A4 do plano (pesos a mao). Metodo: SPSA estilo fishtest (`tools/batch/spsa.py`),
+11 pesos em escala log (`DAMAGE_WEIGHT_DEALT` fixo = ancora de escala), cada par = theta+cDelta x theta-cDelta
+no mesmo personagem e semente, lados trocados; y = saldo de HP do par / 1000. c 0,25, a 0,15, 22 rodadas x 6 pares
+(132 pares, 4,2 h, 0 falha). Estado/rodadas: `tools/batch/out/spsa_state.json`, log `out/spsa_run.log`.
+- Andaram de forma consistente: `COMBO_PROXIMITY_WEIGHT` 9 -> 18,9; `BURST_COST` 40 -> 78,8;
+  `V4_OPP_MENU_SHARE` 0,4 -> 0,19; `EXT_W` 1 -> 0,45; `BURST_RANGE_RISK_WEIGHT` 10 -> 14; `METER_BAR_COST` 20 -> 16,4;
+  `APPROACH_NUDGE` 3 -> 2,5; `DAMAGE_WEIGHT_TAKEN` 2 -> 1,8. Os outros ficaram perto do padrao.
+- Validacao em espelho, ajustado x padrao (`queue_spsa_val.json`, `out/20261217-160015`): SPRT **H1** em 20 pares,
+  par 0,775 +-0,077, HP/par +826 +-252.
+- Confirmacao sem parada (build 130 com os pesos ajustados de padrao, holder = pesos antigos,
+  `queue_spsa_conf.json`, `out/20261217-163538`, 100/100 ok): antigos 0,230 +-0,046 (z -5,9), HP/par -931 +-147.
+  Todo personagem a favor do ajustado (Wizard 0,95, Mutant 0,90, Robot 0,75, Ninja 0,65, Cowboy 0,60).
+- **Contra a crua** (`queue_spsa_crua.json`, `out/20261217-175302`, 40 ok, holder = crua): crua 0,762 +-0,067,
+  HP/par +817. A v4 ajustada faz 0,24 contra a crua, igual ao 0,20 do §85. **O ganho contra a v4 antiga nao
+  aparece contra a crua**: o SPSA em espelho aprendeu a bater a v4 antiga, nao forca geral medida.
+- Pesos ajustados ficam padrao no build 130 (ganham da v4 antiga, empatam com ela contra a crua). Nao publicado na
+  Workshop. Proximo: SPSA contra a crua (theta+ e theta- jogam contra a crua, mesma semente), partindo destes pesos.
