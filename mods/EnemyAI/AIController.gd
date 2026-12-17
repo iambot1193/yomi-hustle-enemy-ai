@@ -441,6 +441,10 @@ export var EXT_TICKS = 120
 # Orcamento proprio da extensao, POR CIMA do MAX_DECISION_MS: a fase 1 e a matriz ficam
 # identicas as do motor sem extensao (no 88 ela pulava por prazo em ~47% das decisoes).
 export var EXT_BUDGET_MS = 400
+# 1 = lado preso com fuga usavel no menu "ocupado" (busy_interrupt_into: WhiffInstantCancel etc.)
+# nao conta como preso: no jogo real ele foge, a sim (simulate_one_tick nao liga busy_interrupt)
+# nao ve isso e dava o punish como certo.
+export var EXT_ESCAPE = 0
 # Golpe que cria objeto (projetil, invocacao, armadilha): o dano mora no objeto e chega
 # depois da sim, entao a nota da fase 1 fica perto de 0 e ele cai no corte dos V4_MENU_K
 # antes da extensao poder avalia-lo. Detectado pela propria sim (objeto do lutador que nao
@@ -496,7 +500,7 @@ const SCORE_CONFIG_VARS = [
 	"WALL_PIN_MARGIN", "WALL_PIN_RISK_WEIGHT", "ANTI_AIR_BONUS_WEIGHT",
 	"TENDENCY_GRAB_BONUS_WEIGHT", "TENDENCY_DEFEND_THRESHOLD",
 	"WHIFF_PUNISH_BONUS_WEIGHT", "OUTSPED_MOVEMENT_BONUS_WEIGHT", "V4_MENU_K", "V4_OPP_MENU_SHARE", "V4_EXPLOIT", "V4_EXPLOIT_MIN_SAMPLES", "CALIB", "CALIB_PRIOR_DMG", "CALIB_PRIOR_USES", "CALIB_DECAY", "LATE_HIT_WEIGHT", "DEF_LOCK_WEIGHT", "OPP_PUNISH",
-	"VALUE_W", "EXT_W", "EXT_TICKS", "EXT_BUDGET_MS", "SPAWN_SLOT", "ERR_PCT", "SPAWN_REPEAT_FREE", "MOVE_EVAL_V3", "AIM_FIRST",
+	"VALUE_W", "EXT_W", "EXT_TICKS", "EXT_BUDGET_MS", "EXT_ESCAPE", "SPAWN_SLOT", "ERR_PCT", "SPAWN_REPEAT_FREE", "MOVE_EVAL_V3", "AIM_FIRST",
 ]
 
 func get_score_config():
@@ -1697,6 +1701,18 @@ func _ghost_can_use(f, name):
 		for cs in f.action_cancels[c]:
 			if cs.state_name == name:
 				return cs.is_usable() and cs.allowed_in_stance()
+	return false
+
+# lado ocupado tem algo usavel no menu "ocupado" (o mesmo que o ActionButtons mostra com busy_interrupt)
+func _busy_escape(f):
+	var st = f.state_machine.state
+	if st == null:
+		return false
+	for c in st.busy_interrupt_into:
+		if f.action_cancels.has(c):
+			for cs in f.action_cancels[c]:
+				if cs.is_usable() and cs.allowed_in_stance():
+					return true
 	return false
 
 # §72 melhor punish do fighter da sim: [acao, data] ou null
@@ -3969,7 +3985,8 @@ func _ext_value(action, data, extra, id, opp_action, opp_data, opp_extra, base_d
 				var b = f[1 - k]
 				var bs = b.current_state()
 				var b_free = b.state_interruptable or b.dummy_interruptable or b.state_hit_cancellable
-				var b_stuck = bs != null and not b_free and not bs.interruptible_on_opponent_turn and not b.feinting and not ghost_game.negative_on_hit(b)
+				var b_stuck = bs != null and not b_free and not bs.interruptible_on_opponent_turn and not b.feinting and not ghost_game.negative_on_hit(b) \
+					and not (EXT_ESCAPE and _busy_escape(b))
 				if b_stuck:
 					var window = 0 if bs.get("endless") else max(0, bs.anim_length - bs.current_tick)
 					var pick = _sim_punish_pick(a, real[k], abs(b.get_pos().x - a.get_pos().x), window)

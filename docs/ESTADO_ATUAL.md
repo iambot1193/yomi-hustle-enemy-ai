@@ -3647,3 +3647,13 @@ A IA ja le o painel desde o build 78 (`_panel_variants`, §67b A/B neutro); uso 
 - Aberto, nao feito: `_ext_value` (`AIController.gd` ~3972) trata o lado preso (`b_stuck` = formula do
   `busy_interrupt` vanilla) como sem saida, mas no jogo real ele pode usar `WhiffInstantCancel` se tiver
   burst. Vies otimista no punish da extensao. Mudanca de motor: exige A/B em espelho.
+- Prova adiada do `SPAWN_SLOT` (§83; `queue_slot100.json` intercalada por seed, `out/20261216-104338`,
+  100/100 ok, 0 crash): com opcao 49/100, par 0,490 +-0,048 (z -0,21), HP/par -21 +-122. SPRT parou
+  sem decidir (LLR -2,6 em 50 pares). **Neutro.** Por personagem nenhum sai do ruido (Mutant 0,60,
+  Ninja 0,40, Wizard HP/par -266). Fica ligado: forca igual e a meta do mod e usar o kit inteiro
+  (objeto vivo sobe, §83).
+- `EXT_ESCAPE` (build `129-extesc`, padrao 0): na extensao (`_ext_value`), lado preso com fuga usavel
+  no menu "ocupado" (`_busy_escape`: `busy_interrupt_into`, ex. WhiffInstantCancel) deixa de contar
+  como preso. A/B espelho `queue_extesc.json` (`out/20261216-140704`, 61 ok, 0 crash): SPRT **H0** em
+  30 pares, par 0,492 +-0,042, HP/par -14 +-97. Muda decisoes (pares fora de 0,5: Wizard 0,25,
+  Robot 0,67), mas sem ganho. Fica 0; o vies otimista do punish nao custa forca mensuravel.
