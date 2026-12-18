@@ -5,7 +5,7 @@ extends "res://game.gd"
 # ser um literal inline no print() la embaixo (_ready), nao so a const abaixo
 # -- ja tentou usar so a const e so comentario acima e os dois quebraram o
 # grep (pegou o texto errado). Atualize a string nos dois lugares junto.
-const _BUILD_TAG = "131-spsac"
+const _BUILD_TAG = "133-fakehuman"
 
 # ponytail: estatisticas de uso de golpe por partida (autoplay). Usa os sinais
 # reais que o vanilla ja dispara (on_parry/on_block/on_player_acted, conectados
@@ -42,7 +42,7 @@ var _observer = null
 # (call_multilevel): o do res://game.gd ja roda antes deste. Chamar ._ready() ou
 # ._process() aqui rodava o do jogo 2x (apontado por dev de mod, 2026-12-10).
 func _ready():
-	print("EnemyAI: build 131-spsac")
+	print("EnemyAI: build 133-fakehuman")
 	# partida online: o mod nao mexe em nada (sem IA, sem Observer, sem log)
 	if _ai_online():
 		return
@@ -72,6 +72,14 @@ func _ready():
 		call_deferred("_ai_probe_airgrab", Global.get_meta("ai_batch"))
 	elif not is_ghost and Global.has_meta("ai_batch") and Global.get_meta("ai_batch").get("opts", {}).get("probe") == "sweep":
 		call_deferred("_ai_sweep", Global.get_meta("ai_batch"))
+	elif not is_ghost and Global.has_meta("ai_batch") and Global.get_meta("ai_batch").get("opts", {}).get("fake_human", 0) > 0:
+		# §93: caminho contra humano no lote -- IA pelo caminho normal (sem ai_id, le o
+		# assento das opcoes do mod) e FakeHuman jogando o outro assento pela interface.
+		add_child(preload("res://EnemyAI/AIController.tscn").instance())
+		var fh = preload("res://EnemyAI/FakeHuman.gd").new()
+		fh.game = self
+		fh.seat = int(Global.get_meta("ai_batch").opts.fake_human)
+		add_child(fh)
 	elif not is_ghost and (Global.has_meta("ai_batch") or _ai_option("autoplay", false)):
 		for pid in [1, 2]:
 			var c = preload("res://EnemyAI/AIController.tscn").instance()

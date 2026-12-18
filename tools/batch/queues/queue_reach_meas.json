@@ -1,0 +1,196 @@
+{
+ "matches": [
+  {
+   "p1": "Chara",
+   "p2": "Chara",
+   "seed": 35000,
+   "variant": "reachmeas",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Undyne",
+   "p2": "Undyne",
+   "seed": 35000,
+   "variant": "reachmeas",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Diavolo",
+   "seed": 35000,
+   "variant": "reachmeas",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Yharim",
+   "p2": "Yharim",
+   "seed": 35000,
+   "variant": "reachmeas",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Sans",
+   "p2": "Sans",
+   "seed": 35000,
+   "variant": "reachmeas",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "seed": 35000,
+   "variant": "reachmeas",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "seed": 35000,
+   "variant": "reachmeas",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true,
+   "log_p1": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Mutant",
+   "seed": 35000,
+   "variant": "reachmeas",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2,
+    "w": {
+     "REACH_PROBE": 3
+    }
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true,
+   "log_p1": true
+  }
+ ]
+}

@@ -436,6 +436,7 @@ export var OPP_PUNISH = 0
 # mesma escala do dano) somado na linha de cada candidato da v4. 0 = desligado; padrao 1 desde
 # o build 89 (SPRT espelho do §80: HP +242 +- 69 por par). EXT_TICKS =
 # teto da sim estendida (turno do candidato + uma acao a mais de cada lado).
+export var REACH_PROBE = 0  # §92 sondas por golpe cortado por alcance (0 = desligado)
 export var EXT_W = 0.313  # §91 SPSA crua (era 1.0)
 export var EXT_TICKS = 120
 # Orcamento proprio da extensao, POR CIMA do MAX_DECISION_MS: a fase 1 e a matriz ficam
@@ -500,7 +501,7 @@ const SCORE_CONFIG_VARS = [
 	"WALL_PIN_MARGIN", "WALL_PIN_RISK_WEIGHT", "ANTI_AIR_BONUS_WEIGHT",
 	"TENDENCY_GRAB_BONUS_WEIGHT", "TENDENCY_DEFEND_THRESHOLD",
 	"WHIFF_PUNISH_BONUS_WEIGHT", "OUTSPED_MOVEMENT_BONUS_WEIGHT", "V4_MENU_K", "V4_OPP_MENU_SHARE", "V4_EXPLOIT", "V4_EXPLOIT_MIN_SAMPLES", "CALIB", "CALIB_PRIOR_DMG", "CALIB_PRIOR_USES", "CALIB_DECAY", "LATE_HIT_WEIGHT", "DEF_LOCK_WEIGHT", "OPP_PUNISH",
-	"VALUE_W", "EXT_W", "EXT_TICKS", "EXT_BUDGET_MS", "EXT_ESCAPE", "SPAWN_SLOT", "ERR_PCT", "SPAWN_REPEAT_FREE", "MOVE_EVAL_V3", "AIM_FIRST",
+	"VALUE_W", "EXT_W", "EXT_TICKS", "EXT_BUDGET_MS", "EXT_ESCAPE", "SPAWN_SLOT", "REACH_PROBE", "ERR_PCT", "SPAWN_REPEAT_FREE", "MOVE_EVAL_V3", "AIM_FIRST",
 ]
 
 func get_score_config():
@@ -745,6 +746,9 @@ func _ready():
 			# game.get_player(ai_id) (log da decisao, menu, painel) -> NIL.get() mata o
 			# processo no release (§2). O assento real da IA aqui e `id`.
 			ai_id = id
+			# §93 lote com FakeHuman: forca a dificuldade (o resto do caminho segue o normal)
+			if Global.has_meta("ai_batch") and Global.get_meta("ai_batch").get("opts", {}).has("human_difficulty"):
+				difficulty = int(Global.get_meta("ai_batch").opts.human_difficulty)
 
 		# Easy roda no motor de frame data (barato, sem ghost); Medium pra cima
 		# usa a simulacao de sempre, com os knobs que ja existiam por
@@ -1436,6 +1440,8 @@ var _juke_diag = []  # §65h
 var _op_diag = [0, 0]  # §72 sims, sims com punish injetado
 var _dl_diag = [0, 0, 0]  # §71 sims, sims com trava, soma ticks (log_v4)
 var _wic_diag = []  # §70c sims com oponente em WhiffInstantCancel (log_v4)
+var _reach_probes = {}  # §92 "id|golpe" -> sondas feitas (corte de alcance)
+var _reach_live = {}    # §92 "id|golpe" -> sonda acertou: nao corta mais por alcance
 var _p1_diag = {}  # §67b motivo por botao na fase 1 (opt log_p1)
 var _setup_hits = {}  # §64 diagnostico: candidatos com bonus nesta decisao (evento decision)
 func _setup_usable(f, after = false):
@@ -3499,6 +3505,7 @@ func _phase1_sweep(extra, id, ctx, limit_by_difficulty, opponent_action, opponen
 		if button.action_name == "Continue":
 			continue
 		var _p1d = _batch_opt("log_p1") and button.is_visible() and id == ai_id
+		var reach_probe_key = ""
 		if _p1d:
 			_p1_diag[button.action_name] = "corte"
 		if (button.is_visible() and ((button.state == null or (button.state.type != 0 and button.state.type <= difficulty)) or !limit_by_difficulty)) and !(button.action_name in states_to_ignore or "StrikeAPose" in button.action_name or "StrikeA_Pose" in button.action_name) and !(dist > 200 and button.state and button.state.type == 1):
@@ -3529,13 +3536,34 @@ func _phase1_sweep(extra, id, ctx, limit_by_difficulty, opponent_action, opponen
 				if not opponent.is_grounded():
 					effective_miss_margin = max(0, ATTACK_MISS_MARGIN - AIRBORNE_ATTACK_MARGIN_PENALTY)
 				if reach_with_juke + effective_miss_margin < gap_at_hit and not _opens_setup(button.state, evaluee):
-					if _p1d:
-						_p1_diag[button.action_name] = "alcance"
-					reach_filtered.append(button)
-					continue
+					# §92 sonda de alcance: o alcance estatico vem do .tscn, mas golpe que move a
+					# hitbox por codigo (h.x = oponente - eu) ou teleporta no _enter acerta longe
+					# do que o .tscn diz. Simula ate REACH_PROBE vezes por golpe; se acertar, o
+					# golpe nunca mais e cortado por alcance nesta partida. Generico.
+					var rk = str(id) + "|" + button.action_name
+					if REACH_PROBE > 0 and _reach_live.has(rk):
+						if _p1d:
+							_p1_diag[button.action_name] = "alcance_livre"
+					elif REACH_PROBE > 0 and _reach_probes.get(rk, 0) < REACH_PROBE:
+						_reach_probes[rk] = _reach_probes.get(rk, 0) + 1
+						reach_probe_key = rk
+					else:
+						if _p1d:
+							_p1_diag[button.action_name] = "alcance"
+						reach_filtered.append(button)
+						continue
 				if info.startup < min_attack_startup:
 					min_attack_startup = info.startup
 			var approx_result = _approx_eval_button(button, extra, id, opponent_action, opponent_data, opponent_extra)
+			if reach_probe_key != "":
+				var rk_hit = approx_result.get("damage_dealt", 0) > 0
+				if rk_hit:
+					_reach_live[reach_probe_key] = true
+				if _p1d:
+					_p1_diag[button.action_name] = "sonda_acertou" if rk_hit else "sonda_errou"
+				if not rk_hit:
+					reach_filtered.append(button)
+					continue
 			if _lacks_data(button, approx_result.get("data")):
 				continue
 			var e = approx_result.eval

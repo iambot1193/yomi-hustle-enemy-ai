@@ -3694,3 +3694,28 @@ no mesmo personagem e semente, lados trocados; y = saldo de HP do par / 1000. c 
   em `AIController.gd` (comentario `§91 SPSA crua`). Deploy ok, 38/38 testes, smoke 2/2 (`out/20261218-075050`,
   cfg com os novos valores). Nao publicado na Workshop. `spsa.py` continua com os padroes antigos em `PARAMS`
   (x = log em relacao a eles); para um SPSA novo partindo do 131, usar `--init-from out/spsa_crua_state.json`.
+
+## §92 Sonda de alcance `REACH_PROBE` (2026-12-18, build `132-reach`, padrao 0)
+Achado ao ler guias de modding (`docs/NOTAS_COMUNIDADE_MODDING.md`): golpe de mod que move a hitbox por codigo
+(`h.x = oponente - eu`) ou teleporta no `_enter` tem alcance estatico (`.tscn`) mentiroso, e o pre-filtro da fase 1
+(`_phase1_sweep`, corte "alcance") descarta o golpe sem simular. Logs antigos: Chara `Severence` cortado 76/101.
+- Mudanca: com `REACH_PROBE` = N > 0, golpe cortado por alcance e simulado ate N vezes por partida (chave
+  "id|golpe"); se a sim der dano, vai pra `_reach_live` e nao e mais cortado. Diag `log_p1`: `sonda_acertou`,
+  `sonda_errou`, `alcance_livre`.
+- Vanilla (`out/20261218-081241`, Wizard/Ninja/Mutant espelho, N 3): 247 sondas, **0 acertos** -- corte vanilla
+  correto, sonda inofensiva. Mods: as 10 partidas falharam com `char_missing` porque o **Steam estava fechado**
+  (`mod_load.log`: `workshop subscriptions: 0`; personagem de mod so carrega com o Steam aberto). Falta rodar
+  com Steam aberto (`queues/queue_reach_meas.json`) e A/B.
+
+## §93 Teste do caminho contra humano no lote: `fake_human` (2026-12-18, build `133-fakehuman`)
+Pedido do usuario: "teste humano" robotico. Opcao de lote `fake_human` = assento do humano falso:
+`game.gd` cria **um** AIController sem `ai_id` (o caminho normal contra pessoa, assento lido das opcoes do mod) e
+`FakeHuman.gd` joga o outro assento pela interface: espera 50-2500 ms, escolhe botao visivel e habilitado do
+painel, emite `was_pressed` (igual ao clique) e chama `_on_submit_pressed` (igual ao Select). Painel de turno
+ligado (`no_turn_ui` false). `human_difficulty` forca a dificuldade (o resto do caminho igual). Evento `human`.
+- `queue_fakehuman.json` (Easy = dificuldade salva nas opcoes do usuario, motor frame) `out/20261218-083928`:
+  5/5 ok. `queue_fakehuman2.json` (Medium/Hard/Boss, motor sim-v4) `out/20261218-084919`: 15/15 ok.
+  **20/20 sem crash nem trava**, IA no assento 2, IA vence 20/20 do humano aleatorio (HP +1145 a +1392).
+- Cobre o que o lote nao cobria (§86, memoria batch_misses_human_path): ai_id vindo das opcoes, painel de turno
+  real, envio humano em momento aleatorio contra a thread da IA. Nao cobre: mouse/teclado de verdade, undo,
+  painel de dados com escolha nao padrao, partida online.
