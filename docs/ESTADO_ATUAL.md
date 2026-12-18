@@ -3683,8 +3683,9 @@ no mesmo personagem e semente, lados trocados; y = saldo de HP do par / 1000. c 
   `EXT_W` 0,31 (resto perto do 130).
 - Validacao, mesmas sementes 32000-32015, holder = crua: theta_c x crua `out/20261217-233139` + `out/20261218-030926`
   (80 pares, crua 0,675); 130 x crua `out/20261217-175302` + `out/20261218-005714` + `out/20261218-043632`
-  (71 pares, crua 0,764; ultimo lote interrompido a pedido do usuario em 63/80). Pareado em 71 pares:
-  **theta_c melhor contra a crua: par +0,116 +-0,057 (z 2,0), HP/par +475 +-163 (z 2,9).**
+  (80 pares; ultimo lote interrompido a pedido do usuario em 63/80 e completado em `out/20261218-055603`).
+  Pareado nos 80 pares: crua 0,675 x theta_c, 0,778 x 130. **theta_c melhor contra a crua: par +0,103 +-0,051
+  (z 2,0), HP/par +439 +-151 (z 2,9).** Por personagem (HP/par): Ninja +1298, Robot +399, Mutant +356, Wizard +138, Cowboy +3.
 - Mas theta_c x 130 em espelho (`out/20261218-013143`, 60 pares, sem decisao do SPRT): par 0,492, HP/par -268 +-137
   (z -2,0; Mutant -1467, Ninja +665). Nao transitivo: theta_c joga melhor contra a crua e um pouco pior contra o 130.
 - Estado: build 130 instalado com os pesos do SPSA em espelho; theta_c **nao** e padrao. Decisao pendente
