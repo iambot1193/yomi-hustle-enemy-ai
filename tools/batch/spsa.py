@@ -11,7 +11,7 @@ Estado em tools/batch/out/spsa_state.json (retoma de onde parou se existir).
 import argparse, json, math, os, random, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STATE = os.path.join(HERE, "out", "spsa_state.json")
+STATE = os.path.join(HERE, "out", "spsa_state.json")  # --state troca
 CHARS = ["Cowboy", "Ninja", "Robot", "Wizard", "Mutant"]
 # nome: (padrao, minimo, maximo, inteiro)
 PARAMS = {
@@ -63,9 +63,14 @@ def main():
     ap.add_argument("--a", type=float, default=0.15)
     ap.add_argument("--c", type=float, default=0.25)
     ap.add_argument("--base-seed", type=int, default=20000)
+    ap.add_argument("--opp", default="", help="crua = theta+ e theta- jogam cada um contra a crua (4 partidas por Delta)")
+    ap.add_argument("--state", default=STATE)
+    ap.add_argument("--init-from", default="", help="estado de outro SPSA: comeca do x final dele")
     a = ap.parse_args()
-    st = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else \
-        {"x": {k: 0.0 for k in PARAMS}, "round": 0, "log": []}
+    STATE_P = a.state
+    x0 = json.load(open(a.init_from, encoding="utf-8"))["x"] if a.init_from else {k: 0.0 for k in PARAMS}
+    st = json.load(open(STATE_P, encoding="utf-8")) if os.path.exists(STATE_P) else \
+        {"x": dict(x0), "round": 0, "log": [], "opp": a.opp}
     rng = random.Random(12345 + st["round"])
     while st["round"] < a.rounds:
         k = st["round"]
@@ -77,11 +82,19 @@ def main():
             ch = CHARS[(k * a.pairs + j) % len(CHARS)]
             pid = "r%d-%d" % (k, j); deltas[pid] = d
             wp, wm = values(st["x"], d, a.c), values(st["x"], d, -a.c)
+            if a.opp:  # holder = lado theta; sinal: "+" ou "-" no pair
+                for sg, w in (("+", wp), ("-", wm)):
+                    for h in (1, 2):
+                        o = {"engine": a.opp, "difficulty": 2}
+                        matches.append({"p1": ch, "p2": ch, "seed": sd, "pair": pid + sg, "holder": h,
+                                        "variant": "holder_p%d" % h, "seat1": seat(w) if h == 1 else o,
+                                        "seat2": o if h == 1 else seat(w)})
+                continue
             for h in (1, 2):
                 matches.append({"p1": ch, "p2": ch, "seed": sd, "pair": pid, "holder": h, "variant": "holder_p%d" % h,
                                 "seat1": seat(wp if h == 1 else wm), "seat2": seat(wm if h == 1 else wp)})
         t0 = time.time()
-        summ, rd = run_queue(matches, a.jobs, "r%d" % k)
+        summ, rd = run_queue(matches, a.jobs, "%sr%d" % (a.opp, k))
         hp = {}
         for r in summ["runs"]:
             if r["outcome"] != "ok":
@@ -89,8 +102,11 @@ def main():
             h = r["holder"]; res = r["result"]
             hp.setdefault(r["pair"], []).append(res["hp"]["p%d" % h] - res["hp"]["p%d" % (3 - h)])
         g = {p: 0.0 for p in PARAMS}; ys = []
+        if a.opp:  # y = (HP theta+ x crua) - (HP theta- x crua), 2 partidas cada
+            hp = {pid: hp.get(pid + "+", []) + [-z for z in hp.get(pid + "-", [])]
+                  for pid in deltas if len(hp.get(pid + "+", [])) == 2 and len(hp.get(pid + "-", [])) == 2}
         for pid, v in hp.items():
-            if len(v) != 2:
+            if len(v) != (4 if a.opp else 2):
                 continue
             y = max(-2.0, min(2.0, sum(v) / HP_SCALE)); ys.append(y)
             for p in PARAMS:
@@ -103,7 +119,7 @@ def main():
                           "x": {p: round(v, 4) for p, v in st["x"].items()}, "w": values(st["x"]),
                           "min": round((time.time() - t0) / 60, 1)})
         st["round"] = k + 1
-        json.dump(st, open(STATE, "w", encoding="utf-8"), indent=1)
+        json.dump(st, open(STATE_P, "w", encoding="utf-8"), indent=1)
         print("ROUND", k, "pairs", n, "y", [round(y, 2) for y in ys], "w", json.dumps(values(st["x"])), flush=True)
     print("SPSA DONE", json.dumps(values(st["x"])))
 

@@ -3676,3 +3676,16 @@ no mesmo personagem e semente, lados trocados; y = saldo de HP do par / 1000. c 
   aparece contra a crua**: o SPSA em espelho aprendeu a bater a v4 antiga, nao forca geral medida.
 - Pesos ajustados ficam padrao no build 130 (ganham da v4 antiga, empatam com ela contra a crua). Nao publicado na
   Workshop. Proximo: SPSA contra a crua (theta+ e theta- jogam contra a crua, mesma semente), partindo destes pesos.
+- **SPSA contra a crua** (2026-12-17/18, `spsa.py --opp crua --init-from out/spsa_state.json`, 12 rodadas x 6 Delta x
+  4 partidas, 72 Delta, 5 h, 0 falha; estado `out/spsa_crua_state.json`). Pesos finais theta_c em
+  `tools/batch/queues/theta_crua_weights.json`: `DAMAGE_WEIGHT_TAKEN` 4,3, `COMBO_PROXIMITY_WEIGHT` 30,4,
+  `PUNISH_BONUS` 21, `FRAME_ADVANTAGE_MODIFIER_V3` 6, `BURST_COST` 45,9, `METER_BAR_COST` 24, `V4_OPP_MENU_SHARE` 0,40,
+  `EXT_W` 0,31 (resto perto do 130).
+- Validacao, mesmas sementes 32000-32015, holder = crua: theta_c x crua `out/20261217-233139` + `out/20261218-030926`
+  (80 pares, crua 0,675); 130 x crua `out/20261217-175302` + `out/20261218-005714` + `out/20261218-043632`
+  (71 pares, crua 0,764; ultimo lote interrompido a pedido do usuario em 63/80). Pareado em 71 pares:
+  **theta_c melhor contra a crua: par +0,116 +-0,057 (z 2,0), HP/par +475 +-163 (z 2,9).**
+- Mas theta_c x 130 em espelho (`out/20261218-013143`, 60 pares, sem decisao do SPRT): par 0,492, HP/par -268 +-137
+  (z -2,0; Mutant -1467, Ninja +665). Nao transitivo: theta_c joga melhor contra a crua e um pouco pior contra o 130.
+- Estado: build 130 instalado com os pesos do SPSA em espelho; theta_c **nao** e padrao. Decisao pendente
+  (usuario): trocar o padrao para theta_c (a crua e referencia externa, mais perto de humano que o espelho) ou manter.
