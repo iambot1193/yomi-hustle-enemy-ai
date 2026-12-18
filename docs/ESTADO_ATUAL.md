@@ -3690,3 +3690,7 @@ no mesmo personagem e semente, lados trocados; y = saldo de HP do par / 1000. c 
   (z -2,0; Mutant -1467, Ninja +665). Nao transitivo: theta_c joga melhor contra a crua e um pouco pior contra o 130.
 - Estado: build 130 instalado com os pesos do SPSA em espelho; theta_c **nao** e padrao. Decisao pendente
   (usuario): trocar o padrao para theta_c (a crua e referencia externa, mais perto de humano que o espelho) ou manter.
+- **Decisao do usuario (2026-12-18): theta_c vira padrao, build `131-spsac`.** Os 11 pesos do SPSA contra a crua estao
+  em `AIController.gd` (comentario `§91 SPSA crua`). Deploy ok, 38/38 testes, smoke 2/2 (`out/20261218-075050`,
+  cfg com os novos valores). Nao publicado na Workshop. `spsa.py` continua com os padroes antigos em `PARAMS`
+  (x = log em relacao a eles); para um SPSA novo partindo do 131, usar `--init-from out/spsa_crua_state.json`.

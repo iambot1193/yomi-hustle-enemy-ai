@@ -1,0 +1,38 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "seed": 34000,
+   "variant": "smoke",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "seed": 34000,
+   "variant": "smoke",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true
+  }
+ ]
+}
