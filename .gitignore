@@ -12,3 +12,7 @@ __pycache__/
 docs/a fazer.txt
 docs/README.md
 docs/AIController - Copy.txt
+
+# filas geradas pelo spsa.py a cada rodada
+tools/batch/queues/spsa_r*.json
+tools/batch/queues/spsa_cruar*.json

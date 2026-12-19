@@ -3719,3 +3719,25 @@ ligado (`no_turn_ui` false). `human_difficulty` forca a dificuldade (o resto do 
 - Cobre o que o lote nao cobria (§86, memoria batch_misses_human_path): ai_id vindo das opcoes, painel de turno
   real, envio humano em momento aleatorio contra a thread da IA. Nao cobre: mouse/teclado de verdade, undo,
   painel de dados com escolha nao padrao, partida online.
+
+## §94 Resumo da sessao 2026-12-17/18 (builds 130-133)
+Ordem do que foi feito (detalhe nas secoes citadas):
+1. **SPSA dos 11 pesos de avaliacao** (`tools/batch/spsa.py`, §91). Espelho (132 pares): ganha do padrao antigo em
+   espelho (0,775 / 0,230 na confirmacao) mas **nao transfere** contra a crua. SPSA contra a crua (72 deltas, 5 h)
+   = theta_c: contra a crua, par +0,103 +- 0,051 e HP +439 +- 151 sobre o 130 (80 pares). Build 130-spsa (espelho),
+   depois **131-spsac = theta_c padrao** (decisao do usuario).
+2. **Guias de modding do Discord** filtrados para a IA: `docs/NOTAS_COMUNIDADE_MODDING.md`.
+3. **Sonda de alcance `REACH_PROBE`** (build 132, padrao 0, §92): vanilla 247 sondas, 0 acertos (corte correto).
+4. **Humano falso no lote `fake_human`** (build 133, `FakeHuman.gd`, §93): 20/20 sem crash, todas as dificuldades.
+
+Commits (locais, **sem push**): 37b0d81, 1b7fe6a, 747f9af, bb10872, 36cfc43, dd4ebca (+ este). Build no jogo:
+133-fakehuman. Workshop continua no 1.1.0 (§88): nada disto foi publicado.
+Filas `queues/spsa_r*.json` e `spsa_cruar*.json` sao geradas pelo `spsa.py` a cada rodada: ignoradas no git.
+
+### Aberto
+- `REACH_PROBE` com personagens de mod: precisa do **Steam aberto** (`queue_reach_meas.json`), depois A/B e decidir padrao.
+- Dano de follow-up do hit-grab (Hitbox `followup_state`, 37 hitboxes de mod) fora dos dados estaticos.
+- Estado `Grabbed` ausente na checagem de combo.
+- Distancia v4 x crua (§85) segue; agarroes (A8); bug null-data do EnemyLocalCoop.
+- Teste humano real: mouse/teclado, undo, painel de dados nao padrao, online.
+- Push dos commits e publicacao na Workshop: decisao do usuario.
