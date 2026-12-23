@@ -1274,7 +1274,10 @@ func evaluate_button(button, extra, id, opponent_action, opponent_data):
 			max_variants = int(max(2, max_variants / 2))
 		if temp_data.size() > max_variants:
 			temp_data = temp_data.slice(0, max_variants - 1)
-	var best_score = -999999
+	# below the "died in the sim" score (-999999): with the same floor, a move whose every
+	# variant dies kept data = null and a state that reads data kills the process
+	# (same bug fixed in EnemyAI, NO_SCORE, ESTADO_ATUAL §83)
+	var best_score = -1000000000000.0
 	var best_data = null
 	var feint = false
 

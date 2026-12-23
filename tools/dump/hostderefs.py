@@ -1,6 +1,7 @@
-import re, io
+"""Derefs de `host` sem guarda de nulo, por funcao. uso: python hostderefs.py <Hitbox.gd extraido (pck_extract.py)>"""
+import re, io, sys
 
-PATH = r"C:\Users\Pichau\AppData\Local\Temp\claude\D--dev-yomi-enemy\cb3ae415-829e-4a29-a0c3-9828321d5b5f\scratchpad\yomi_src\mechanics\Hitbox.gd"
+PATH = sys.argv[1]
 lines = io.open(PATH, encoding="utf-8").read().split("\n")
 
 def enclosing(idx):

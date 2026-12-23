@@ -1,0 +1,444 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "seed": 57000,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 600
+   },
+   "fid": 1
+  },
+  {
+   "p1": "Robot",
+   "p2": "Wizard",
+   "seed": 57001,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 600
+   },
+   "fid": 1
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "seed": 57002,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 600
+   },
+   "fid": 1
+  },
+  {
+   "p1": "Archangel",
+   "p2": "Alonso",
+   "seed": 57003,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 600
+   },
+   "fid": 1
+  },
+  {
+   "p1": "Delta",
+   "p2": "Undyne",
+   "seed": 57004,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 600
+   },
+   "fid": 1
+  },
+  {
+   "p1": "Seigen_UNLSH",
+   "p2": "Unbridled",
+   "seed": 57005,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 600
+   },
+   "fid": 1
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Chara",
+   "seed": 57006,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 600
+   },
+   "fid": 1
+  },
+  {
+   "p1": "Goon",
+   "p2": "Sky Hunter",
+   "seed": 57007,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 600
+   },
+   "fid": 1
+  },
+  {
+   "p1": "Gyre",
+   "p2": "Vessel  JJS",
+   "seed": 57008,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 600
+   },
+   "fid": 1
+  },
+  {
+   "p1": "Ascender",
+   "p2": "Bloodhound",
+   "seed": 57009,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 600
+   },
+   "fid": 1
+  },
+  {
+   "p1": "Temptress",
+   "p2": "Seigen_UNLSH",
+   "seed": 57010,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 600
+   },
+   "fid": 1
+  },
+  {
+   "p1": "Asta",
+   "p2": "Miko",
+   "seed": 57011,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 600
+   },
+   "fid": 1
+  },
+  {
+   "p1": "Simon",
+   "p2": "Ninja",
+   "seed": 60001,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "fid": 1,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Sans",
+   "p2": "Sura",
+   "seed": 61001,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "fid": 1,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Yharim",
+   "p2": "Hope",
+   "seed": 61002,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "fid": 1,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Unchained Drake",
+   "p2": "Lash",
+   "seed": 61003,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "fid": 1,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "DiegoAW",
+   "p2": "Guy",
+   "seed": 61004,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "fid": 1,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "The Knight",
+   "p2": "Beast (Remastered)",
+   "seed": 61005,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "fid": 1,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Robot",
+   "p2": "Cowboy",
+   "seed": 61006,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "fid": 1,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "seed": 61007,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "fid": 1,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Simon",
+   "p2": "Sura",
+   "seed": 61008,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "fid": 1,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Hope",
+   "p2": "Sans",
+   "seed": 61009,
+   "variant": "fid",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "fid": 1,
+   "match_data": {
+    "game_length": 600
+   }
+  }
+ ]
+}

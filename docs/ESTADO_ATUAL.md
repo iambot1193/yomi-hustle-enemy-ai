@@ -1,6 +1,6 @@
 # Estado atual — mod EnemyLocalCoop (YOMI Hustle)
 
-Atualizado em 2026-12-10. **Retomar pelo fim do §88** (`EnemyAI` 1.1.0 publicado na Steam Workshop, item 3853844733; build `114-reveal` com a revelacao desligada; v5 = opcoes `char_vars`/`obj_tail`/`unlock_min`, desligadas por padrao). Visão geral pública: `README.md` na raiz.
+Atualizado em 2026-12-23. **Retomar pelo §97, "Ponto de parada"** (testador de ataques refeito, 14 mods novos, build `152-copia`: copia do ghost ~3x mais rapida com personagem de mod, 12 defeitos de ghost reaproveitado consertados; 2.045 turnos comparados com o jogo em 34 personagens, 1 divergencia aberta). Antes: §96 (avaliacao geral, build `136-easy`: a atualizacao do jogo de 12-21 tinha quebrado o parry de novo; Easy ficava parado em parry), §95 (auditoria geral, build `134-audit`; a 1.1.0 publicada tem os bugs dele), §94 (builds 130-133), §88 (`EnemyAI` 1.1.0 publicado na Steam Workshop, item 3853844733). Visão geral pública: `README.md` na raiz.
 Build do `EnemyLocalCoop`: **`simtick-autopause`** (registrado em 2026-08-03, não reconferido depois).
 
 > **Seções 14 e 24-27 são de um mod diferente** — `EnemyAI` vanilla (autoplay do
@@ -3427,6 +3427,7 @@ Foco do usuário: IA **inimiga** (1v1 contra humano), não o modo show. Backup d
 - **Mudança:** `ERR_PCT` = chance por decisão de jogar um golpe da metade de cima da fase 1, nunca o 1º (`_pick_mistake`). -1 = tabela `ERR_BY_DIFFICULTY` (Medium 40, Hard 20, Boss 0; valores iniciais, a calibrar). No lote, -1 vale 0: A/B de motor em Hard não erra; para testar nível, passar `ERR_PCT` no `w` do assento. Evento decision ganhou `err`.
 - **Meta proposta:** cada nível vence o de baixo em pelo menos 65%.
 - **1ª medição** (`out/20261208-143615`, 30 partidas em espelho, 0 crash; `analysis/levels_report.py`): Medium x Easy 7/10 (HP +575), Hard x Medium 8/10 (+366), Boss x Hard 6/10 (+199). Escada na direção certa nos 3 degraus; 10 por degrau não fecha os 65%. Erro real: 31% no Medium e 16% no Hard (menor que a tabela: sem erro quando não há alternativa). Robot 0/2 em Medium x Easy e em Hard x Medium: olhar se repetir.
+- **§95 (2026-12-20):** isto é autoplay. Contra humano, até o build 133, o Easy rodava a v4 inteira sem erro proposital (mais forte que o Medium); o motor `frame` só valia em autoplay. Corrigido no `134-audit`.
 
 ## §85 v4 do build 93 PERDE da crua em espelho (2026-12-08)
 
@@ -3582,15 +3583,19 @@ Antes de publicar na Workshop: `python tools/tests/test_clientside.py` + suite t
 | # | Build | Caso | O que ficava diferente no ghost | Efeito | Conserto |
 |---|---|---|---|---|---|
 | 1 | 53 | golpe em andamento | `fast_copy_to` nao copiava `game.current_tick` nem as variaveis do state atual | golpe do oponente "voltava ao inicio" na sim; IA atacava oponente ocupado e tomava 33-203 de dano | copia `current_tick` + `current_state.copy_to` |
-| 2 | (herdado) | `objs_map` com NIL | `fast_copy_to` do Workshop planta `null` pra objeto descartado | metodo em NIL = crash | `_ai_fix_objs_map_nulls` poe um lutador vivo no lugar (so no ghost; online desligado) |
+| 2 | (herdado) | `objs_map` com NIL | `fast_copy_to` do Workshop planta `null` pra objeto descartado | metodo em NIL = crash | `_ai_fix_objs_map_nulls` poe um lutador vivo no lugar (ghost e partida real offline, `simulate_one_tick`; online desligado). O `null` deixou de ser plantado no build 134 (§95) |
 | 3 | 108 | Diavolo: Stand inerte | `fighter_fast_copy` nao chama `copy_to` do personagem: `kingCrimsonID` null | comando do Stand virava nada na sim; IA nunca usava o Stand | `_ai_copy_char_vars` (variaveis abaixo de BaseChar.gd, so valor) |
 | 4 | 109 | som nulo | `ObjectState.setup_audio` e `call_deferred`; ghost nasce e simula no mesmo frame: `sfx_player` null | CalamityMod `DashForward._enter` -> `sfx_player.play()` = crash | `_ai_ready_audio` prepara o audio na hora |
 | 5 | 111 | Delta: formato do `data` | painel com `get_data` proprio manda `{"Aim":{x,y}}`, a IA mandava `{x,y}` | `DeltaBlasterSpawn._frame_2` le `data.Aim.x` = crash | `_match_data_shape` respeita o formato do painel |
 | 6 | 115 | **Diavolo AirGrab (crash do usuario)** | copia rapida: `kingCrimsonID` null no ghost | `Diavolo.OnAirGrab` -> `kc.set_pos` em NIL = ACCESS VIOLATION | personagem de mod usa o `copy_to` completo (`ai_copy_to_ghost`) |
 | 7 | **120** | **Alonso PinSummon** | `copy_to` vanilla nao leva variavel propria: `dolls` ficava com bonecos de sims anteriores ja liberados | `Alonso.tick` -> `get_pos()` em boneco liberado = crash (2/2; partida real 0) | copia completa tambem passa as variaveis proprias, trocando cada objeto pelo do ghost via `obj_name` (`_ai_ghost_obj`) |
 | 8 | 113 | Hope "No Escape (FORFEIT)" | nao e copia: o `hp = 0` cai no frame 170, alem do horizonte da sim | a sim so via a parte boa; Hope desistia sozinho | `_apply_batch_blacklist` ignora estado com "forfeit"/"surrender" no titulo ou nome |
+| 9 | 134 | campos so do ghost | `ghost_blocked_melee_attack` e os outros `ghost_*` nao entram em copia nenhuma | depois do 1o bloqueio simulado, `get_block_data` devolvia o timing do golpe anterior sem simular | zerado no inicio de `ai_copy_to_ghost`, por codigo nosso desde o 135. O 134 chamava `reset_ghost()` do jogo, que existiu so de 2026-12-20 a 12-21 (§96) |
+| 10 | 134 | `_enter` no ghost | `change_state` roda `_enter`, que mexe nos dois lutadores (invulnerabilidade, combo, momentum) | sim das acoes reais batia com o jogo em 95,4% dos turnos | re-sync de variaveis de estado e velocidade depois das duas copias: 100% (§95) |
+| 11 | 134 | ghost andando sozinho | `_process`/`_physics_process` ligados no ghost | 2.439 a 6.582 ticks por partida entre decisoes | desligados em `setup_ghost_game` (§95) |
+| 12 | 134 | Prediction desligado | ghost herdava `prediction_enabled` false do menu vanilla | IA cega com a opcao desligada | ghost liga sempre (§95) |
 
-**Ainda aberto do mesmo tipo:** `obj_reuse` (reaproveitar objetos do ghost) e 99,7% fiel, nao 100%: algum campo de objeto fica velho. Por isso continua **desligado**.
+**Casos 13 a 24 (builds 141-152): §97.6.** O reaproveitamento de objetos, que aqui era 99,7% fiel e ficava desligado, foi refeito no 145 e esta ligado (§97.5).
 
 **Teste que pega essa classe:** `tools/batch/sweep.py` (todo golpe de todo personagem, 8 posicoes, ghost reaproveitado igual a IA) + `--real` pra separar nosso de alheio. Rodar antes de publicar, sempre que mexer na copia do ghost.
 
@@ -3650,8 +3655,8 @@ A IA ja le o painel desde o build 78 (`_panel_variants`, §67b A/B neutro); uso 
 - Prova adiada do `SPAWN_SLOT` (§83; `queue_slot100.json` intercalada por seed, `out/20261216-104338`,
   100/100 ok, 0 crash): com opcao 49/100, par 0,490 +-0,048 (z -0,21), HP/par -21 +-122. SPRT parou
   sem decidir (LLR -2,6 em 50 pares). **Neutro.** Por personagem nenhum sai do ruido (Mutant 0,60,
-  Ninja 0,40, Wizard HP/par -266). Fica ligado: forca igual e a meta do mod e usar o kit inteiro
-  (objeto vivo sobe, §83).
+  Ninja 0,40, Wizard HP/par -266). Fica como esta: padrao **0** desde o build `98-slot0` (§86). [corrigido 2026-12-20: aqui dizia
+  "fica ligado", mas o codigo tem `SPAWN_SLOT = 0`.]
 - `EXT_ESCAPE` (build `129-extesc`, padrao 0): na extensao (`_ext_value`), lado preso com fuga usavel
   no menu "ocupado" (`_busy_escape`: `busy_interrupt_into`, ex. WhiffInstantCancel) deixa de contar
   como preso. A/B espelho `queue_extesc.json` (`out/20261216-140704`, 61 ok, 0 crash): SPRT **H0** em
@@ -3713,7 +3718,8 @@ Pedido do usuario: "teste humano" robotico. Opcao de lote `fake_human` = assento
 `FakeHuman.gd` joga o outro assento pela interface: espera 50-2500 ms, escolhe botao visivel e habilitado do
 painel, emite `was_pressed` (igual ao clique) e chama `_on_submit_pressed` (igual ao Select). Painel de turno
 ligado (`no_turn_ui` false). `human_difficulty` forca a dificuldade (o resto do caminho igual). Evento `human`.
-- `queue_fakehuman.json` (Easy = dificuldade salva nas opcoes do usuario, motor frame) `out/20261218-083928`:
+- `queue_fakehuman.json` (Easy = dificuldade salva nas opcoes do usuario; motor frame so no nome: ate o 133 o
+  Easy contra humano rodava a v4, ver §95) `out/20261218-083928`:
   5/5 ok. `queue_fakehuman2.json` (Medium/Hard/Boss, motor sim-v4) `out/20261218-084919`: 15/15 ok.
   **20/20 sem crash nem trava**, IA no assento 2, IA vence 20/20 do humano aleatorio (HP +1145 a +1392).
 - Cobre o que o lote nao cobria (§86, memoria batch_misses_human_path): ai_id vindo das opcoes, painel de turno
@@ -3735,9 +3741,323 @@ Commits (locais, **sem push**): 37b0d81, 1b7fe6a, 747f9af, bb10872, 36cfc43, dd4
 Filas `queues/spsa_r*.json` e `spsa_cruar*.json` sao geradas pelo `spsa.py` a cada rodada: ignoradas no git.
 
 ### Aberto
-- `REACH_PROBE` com personagens de mod: precisa do **Steam aberto** (`queue_reach_meas.json`), depois A/B e decidir padrao.
+- ~~`REACH_PROBE` com personagens de mod~~: medido no §97 (273 sondas, 0 acertos), fica desligado.
 - Dano de follow-up do hit-grab (Hitbox `followup_state`, 37 hitboxes de mod) fora dos dados estaticos.
 - Estado `Grabbed` ausente na checagem de combo.
 - Distancia v4 x crua (§85) segue; agarroes (A8); bug null-data do EnemyLocalCoop.
 - Teste humano real: mouse/teclado, undo, painel de dados nao padrao, online.
 - Push dos commits e publicacao na Workshop: decisao do usuario.
+
+## §95 Auditoria geral (2026-12-20, build `134-audit`)
+Pedido do usuario: verificar todos os arquivos e o planejamento por erros, com os testes que forem precisos. Lido:
+todo o EnemyAI, todo o EnemyLocalCoop, todas as ferramentas; assinaturas dos overrides conferidas com o vanilla atual
+(o jogo atualizou em 2026-12-20, buildid 27542235; o 133 no jogo novo: 7/7 ok).
+
+### Bugs achados e corrigidos
+1. **Parry sem timing desde o build 111 (inclui a 1.1.0 publicada).** `_match_data_shape` trocava o marcador
+   `quick_data_lookup["ParryHigh"] = ["Parry"]` pelo padrao do painel, entao `get_block_data` nunca rodava: todo
+   parry saia com timing 1 e altura padrao. 134a: 74/74 parries com timing 1. Corrigido: 63 parries, timing de 1 a
+   18 (5 com 1), altura Low em 4.
+2. **Grab nunca com Dash desde o 111.** `_match_data_shape` e `verify_data_structure` comparavam chaves com ordem
+   (`keys() ==`): toda variante do Grab caia. Agora sem ordem. Nao provado em partida (A/B: 4 Grab em 53 partidas,
+   todos Dash false; a v4 quase nao escolhe Grab); coberto por `tools/tests/test_audit_2026_12_20.py`.
+3. **"homing" do SuperJump virava direcao fixa** (~0,3% dos usos) quando o 1o uso do painel era em combo e o formato
+   ficava no cache. Variante de `quick_data_lookup` em painel vanilla nao passa mais por `_match_data_shape`.
+4. **`ghost_blocked_melee_attack` velho no ghost reaproveitado:** depois do 1o bloqueio simulado, `get_block_data`
+   devolvia o timing do golpe anterior sem simular. `ai_copy_to_ghost` comeca com `ghost.reset_ghost()` (e
+   `ghost_hidden = true`, que o reset religa). **Desfeito pela atualizacao do jogo no dia seguinte, ver §96.**
+5. **Easy contra humano nunca foi Easy.** `_decide` so usava o motor `frame` em autoplay; contra pessoa rodava a v4
+   inteira com 0% de erro proposital (mais forte que o Medium, que erra 40%). Menu e README dizem "sem simulacao"; os
+   testes de nivel (§84) eram so IA x IA. Agora o motor `frame` vale nos dois caminhos; `_frame_data_move` atualiza os
+   dois paineis antes (`_refresh_buttons`) e cai pra Continue se o botao nao tem dado.
+6. **Ghost andava sozinho entre decisoes:** 2.439 a 6.582 ticks por partida (`_process`/`_physics_process` ligados).
+   `setup_ghost_game` desliga os dois.
+7. **Prediction desligado no menu vanilla cegava a IA:** o ghost herdava `prediction_enabled` false (176 ms por
+   decisao, 75 ticks por sim). `setup_ghost_game` liga sempre: 29,6 sims por decisao, 23,6 ticks por sim.
+8. **Copia rapida sem re-sync:** `change_state` roda `_enter` no ghost, e `_enter` mexe nos dois lutadores
+   (invulnerabilidade, `reset_combo`, momentum do oponente). `fast_copy_to` re-sincroniza variaveis de estado e
+   velocidade depois das duas copias, como o `BaseObj.copy_to` vanilla.
+9. `fast_copy_to` (herdado do Workshop) plantava `null` no `objs_map` para objeto descartado: removido.
+   `_ai_fix_objs_map_nulls` fica para mod que grave nulo.
+10. `_ai_copy_char_vars` deixava no ghost objeto da sim anterior ja liberado: agora zera.
+11. v4: celula letal (-999999) envenenava a mistura do regret matching (~0,26% das decisoes): piso
+    `V4_LETHAL = -1000`. O retorno de morte do `_eval_move_v3_body` nao tinha `damage_taken` (DI comparava com null).
+12. `start_game` engolia o `false` do vanilla (personagem nao carregou; `main` testa `is bool`): agora devolve.
+    `fast_start_game` morto removido. Mesmo conserto no EnemyLocalCoop, mais `best_score` inicial abaixo do placar de
+    morte (o bug do §83).
+13. Ferramentas: `gdcheck.py` saia 0 com problema (o `deploy.ps1` nao parava); `sweep.py` passava o `procdump`
+    errado; `spsa.py` tirou `METER_BAR_COST`/`BURST_COST` (so valem com `RES_COST` > 0, que e 0: no §91 eram ruido);
+    `hostderefs.py` tinha caminho de scratchpad fixo; docstrings com caminho velho.
+14. Opcao de lote nova `match_data` (opcoes da partida do menu vanilla, ex. `{"prediction_enabled": false}`) e evento
+    `copy_audit` (o que saiu diferente do real logo depois de copiar).
+
+### Medicoes
+- Auditoria da copia (134a) `out/20261220-135630`: 7/7 ok, 1.224 auditorias.
+- **Fidelidade** (simular as acoes realmente enviadas e comparar com o que o jogo fez): copia velha
+  `out/20261220-141340` 95,4% dos turnos iguais (HP certo em 98,3%; ghost vanilla novo a cada sim: 99,4%). Copiar
+  todos os estados ou todas as variaveis do lutador nao mudou nada: nao precisa de copia generica de variavel. Copia
+  corrigida `out/20261220-142155`: 207 turnos, **100% iguais**.
+- **A/B parry corrigido x antigo** (espelho, v4 Medium, opcao de assento `new134`, `out/20261220-143606`, SPRT
+  p0 0,5 / p1 0,6): **H0** em 24 pares (50 partidas, 0 crash; parado na hora em que fechou). Par 0,396 +- 0,074
+  (z -1,42), HP/par -156 +- 197. Sem ganho de forca; abaixo de 0,5 mas dentro do ruido. A correcao fica (o
+  comportamento antigo era errado). Os pesos theta_c (§91) foram ajustados com o parry quebrado.
+- **Lote final `134-audit`** (`out/20261220-191556`, 4 jogos, Steam aberto): **13/13 ok, 0 crash**. Humano falso
+  (IA no assento 2): Medium 1/1, Hard 3/3, Boss 2/2, todos com v4; **Easy 2/2 com motor `frame`, 0 sims, ~10 ms por
+  decisao** (prova do bug 5; HP final 210 e 1500). Espelhos de mod (Chara, Undyne, Diavolo, Yharim, Sans) todos ate o fim
+  (Sans empate por tempo).
+- Custo da copia por sim (`resync_ms`/`sims`): Diavolo 58 ms, igual aos builds 115-120 (55-72): o 134 nao deixou a copia
+  mais cara. Chara 140 ms (no 114 eram 9 ms, copia rapida): e a copia completa de personagem de mod (build 115); com o
+  relogio virtual deu 4,7 s reais por decisao com 4 jogos juntos. Contra humano o prazo real corta as sims.
+
+### Consequencia
+Toda medicao desde o build 111 (2026-12-09: §87 em diante, inclusive SPSA/theta_c e crua do §91) rodou com parry sem
+timing e Grab sem Dash. O Easy contra humano nunca tinha sido medido.
+
+### Workshop
+O pacote local `modupload/EnemyAI.zip` e o `114-reveal` / 1.1.0: tem os bugs 1, 2 e 5 e os do cliente que o README dava
+como "corrigidos na 1.1.1" (`._ready()`, log em `D:/dev`, mexer na partida online). A 1.1.1 nunca foi publicada.
+
+### Aberto
+- Grab com Dash em partida (amostra do A/B pequena demais).
+- Chara: 140 ms por copia (copia completa desde o 115). Sem medicao de Chara entre 115 e 133 pra comparar.
+- Reajustar pesos com o parry certo (theta_c): decisao do usuario.
+- EnemyLocalCoop (inerte sem MultiHustle): `fast_copy_to` nao copia `game.current_tick` nem zera os `ghost_*`;
+  `verify_data_structure` ainda compara ordem das chaves.
+- Coinflip do Burst: `Continue` entra na matriz da v4 com nota 0. `_v4_extend` desiste em ~2,7% das decisoes.
+- `deploy.ps1` sem argumento empacota o EnemyLocalCoop. A blacklist esconde 3 golpes do Simon_Xee (resolvido, §97).
+- `_ai_copy_char_vars` mantem Dictionary com objeto dentro. Nome de arquivo do observador tem resolucao de 1 s
+  (partidas paralelas podem colidir; chance baixa).
+- Do §92/§94: `REACH_PROBE` com mods, dano de follow-up do hit-grab, `Grabbed` na checagem de combo.
+- Commit, push e Workshop: decisao do usuario.
+
+## §96 Avaliacao geral e o jogo que mudou por baixo (2026-12-23, build `136-easy`)
+Pedido do usuario: avaliar o projeto todo e continuar os testes.
+
+### 1. A atualizacao do jogo desfez um conserto (build 135)
+- O jogo atualizou em **2026-12-21 05:57** (buildid 27562286; a auditoria do §95 rodou no 27542235) e tirou
+  `Game.reset_ghost()`, criado na atualizacao do dia 20. O 134 dependia dele pra zerar `ghost_blocked_melee_attack`.
+  No release, metodo que nao existe em objeto valido e ignorado sem erro: o bug 4 do §95 voltou sozinho, lote verde.
+- Medido no 134 com o jogo novo (`out/20261223-093426`, parado cedo porque decidiu): valor velho em **346 de 390**
+  auditorias da copia; timing de parry igual a partida inteira em 3 de 3 assentos (7,7,7,7 / 4,4 / 12,12).
+- 135: `ai_copy_to_ghost` zera os dois campos com codigo nosso. `out/20261223-093825`: 7/7 ok, 832 auditorias, **0**
+  valor velho, 0 de 11 assentos v4 com timing constante.
+- **Trava nova:** `tools/tests/test_vanilla_api.py` le os scripts do jogo instalado (~3 s) e falha se o mod usa nome
+  que nao existe mais ou sobrescreve funcao com outra assinatura. Contra o 134 acusa so `game.gd .reset_ghost`. O
+  `deploy.ps1` roda ele. **Depois de toda atualizacao do jogo: rodar esse teste primeiro.**
+- Resto da atualizacao: 17 nomes sairam, so esse era usado; `BaseObj.copy_to` ganhou `reset_rumble()` (inofensivo).
+
+### 2. Easy parado em parry (build 136)
+- O motor `frame` so passou a valer contra humano no 134 (§95, bug 5) e ninguem tinha olhado o que ele faz. Contra o
+  humano falso, o Ninja mandou `ParryAfterWhiff` em 84 de 198 turnos. Easy x Easy: Ninja com **721 parries seguidos**,
+  a partida inteira, ninguem se mexeu.
+- Causa: `Dash.gd` aplica a forca por codigo (`dash_speed * dir_x`), `_state_advance` lia 0, tudo fora de alcance
+  empatava em 0 e o parry e o 1o botao da lista. Conserto: `_dash_advance`, e defesa sem ameaca perde o empate.
+- Tambem: ameaca so adivinhada (oponente livre com golpe que alcanca) defende uma vez, nao duas seguidas; golpe ou
+  projetil ja vindo defende sempre.
+- Contra o Medium (40% de erro proposital), mesma semente: Ninja de 61% para **1%** de parry, 15 golpes distintos em
+  vez de 10. Cowboy e Robot jogam igual a antes (o empate nao aparecia neles). O Medium continua vencendo.
+- O motor `frame` e deterministico: mesma situacao, mesmo golpe. Espelho Easy x Easy entra em sincronia e nao mede nada.
+
+### 3. Ghost da IA recriado a cada turno contra humano (build 136)
+- `Main._start_ghost()` libera todo filho do `GhostViewport` a cada turno e a cada clique, e o ghost da IA morava la.
+  Contra humano: recriado em 97 de 97 decisoes. O lote nao via porque `no_turn_ui` desliga o painel.
+- Agora a IA tem viewport propria: 1 criacao por partida. Ganho pequeno: 32 ms por decisao no vanilla, 42 ms em
+  Chara x Undyne (pico 115), de ~1.500. O que muda de verdade: o caminho contra humano fica igual ao testado em lote.
+- Medida nova no evento `decision`: `gnew_ms` (tempo criando ghost nesta decisao).
+
+### 4. Pendencias antigas fechadas com dado
+- **Grab com Dash:** a v4 mandou Dash em 14 de 17 Grabs no lote final do 134 (antes do conserto, 0).
+- **`Grabbed` fora da checagem de combo:** 1.214 de 145.610 turnos (0,8%) e o lado agarrado so tem `Continue`. Nada a fazer.
+
+## §97 Testador de ataques refeito, mods novos e copia rapida pra mod (2026-12-23, builds `137-sweep` a `152-copia`)
+Pedido do usuario: rever e melhorar a ferramenta que testa ataque em estado e angulo diferente, testar com os mods
+baixados em 12-23, e no fim guardar a partida mais bonita do Archangel.
+
+### 1. Validacao do 136 (`out/20261223-101735`, 10 partidas)
+- 10/10 ok, 0 crash. Contra o humano falso: Easy ganhou 1 de 2, Medium, Hard (Cowboy) e Boss ganharam.
+- **Hard perdeu com o Diavolo pra uma Undyne de entrada aleatoria (119 x 1450).** Causa: 95 ms por simulacao contra
+  9-18 ms no vanilla; sobravam 13 simulacoes por decisao. 73% do prazo era copia do ghost (item 4).
+
+### 2. O testador (`tools/batch/sweep.py` + `_ai_sweep*`)
+Como estava: lista de personagens fixa no codigo (mod novo ficava de fora calado), so chao e ar, sempre virado pra
+direita, oponente parado, uma mira por golpe, 10 jogos sem olhar RAM, e crash sem dizer de quem era a culpa.
+
+- **Personagens:** pergunta ao proprio jogo. `--new` = so os que nunca passaram por uma varredura completa.
+- **Situacoes** (`_SWEEP_POS`): alem de chao e ar, oponente no ar / eu caindo nele, virado pra esquerda, oponente na
+  parede, bloqueando com timing errado, aparando no tick exato (aprendido na posicao anterior), atacando com o golpe
+  mais rapido dele, com o mais lento, e caido. Distancia 300 e 450 so quando pedida.
+- **Miras:** a que aponta pro oponente em toda situacao + uma nova por situacao; todas rodam ao menos uma vez.
+- **`--full`:** cinco camadas em sequencia, cada uma so com o que faltou: golpe sozinho, cadeia A > B, estado forcado,
+  contexto de batalha, recurso/postura liberados. Sai `auditoria.md`.
+- **Culpa do crash:** repete na hora na partida real. `ghost` = defeito nosso; `mod` = do personagem.
+- **RAM:** com 40 mods cada jogo come 2,2 GB (um chegou a 3,2); 6 jogos deixaram 783 MB. O rodador espera caber.
+- **`copy_diff.py` (novo):** compara duas varreduras jogada por jogada. Prova de copia do ghost fiel.
+- `unlock_map.py` errava o zip do personagem (nome repetido com o vanilla), nao lia arquivo CRLF, nao seguia
+  `extends`, lia `if X < 3: return false` ao contrario e punha barra 1 onde a condicao pedia "pelo menos 1". Corrigido
+  (`["min"|"max", n ou outra variavel]`); o `kit_dump` grava o caminho inteiro do script. Extrai o vanilla de uma vez:
+  4 s no lugar de ~10 min.
+
+### 3. Mods novos (`out/sweep-20261223-103829` e as 4 pastas irmas)
+- 14 personagens, **9.932 simulacoes, 0 crash**; mais 177 nos golpes que dependem de recurso (`sweep-20261223-111830` e
+  `-113528`), 0 crash. **810 de 870 botoes executados (93%)**.
+- Os 60 que faltam (`sweep-20261223-103829/auditoria.md`) pedem situacao viva, nao recurso: selo do Ascender (dicionario
+  na classe-mae), tipo de sangue do Bloodhound, objeto em campo (Unbridled, Simon, Archangel), golpe anterior (Sura, Miko).
+- YOMI CATCH e modo de esporte, sem golpe de luta: fora das filas.
+- **Alcance:** ate 200 px o filtro de distancia da IA nao corta acerto (1.241 acertos nos novos, 827 no vanilla). **A 300
+  px corta 21 de 30 acertos** (`sweep-20261223-112003`, 1.394 sims, 21 personagens): golpe que teleporta ou anda por codigo,
+  em 10 personagens (Chara `FoundYou`, Delta `DunkedOn`, Hope `Super Rush`, Unchained Drake `Spindash`..., e no vanilla
+  Cowboy `ImpaleTeleport` e Mutant `TwistAttack`).
+- A sonda do §92 (`REACH_PROBE` 3) foi medida com esses 10 personagens em luta (`20261223-114149` e `-114707`, parciais):
+  **273 sondas, 0 acertos**. Golpe de longe ja passa pelo filtro na maioria das decisoes (`FoundYou`: 101 simuladas, 37
+  cortadas) e, quando foi cortado, errou tambem na simulacao (na varredura o oponente fica parado; na luta, nao). A sonda
+  so gastaria simulacao: fica desligada.
+
+### 4. Copia do ghost com personagem de mod (build 138)
+- O `copy_to` vanilla recopia todos os estados do lutador (200+) a cada simulacao. Agora so a 1a copia do turno faz
+  isso; as outras pulam estado cujo `start_tick` e `current_real_tick` batem com o do real (ninguem entrou nele).
+- Durante a copia, o mapa de estados do lutador real aponta esses estados pra um objeto que nao faz nada; nenhum mod le
+  `states_map` no proprio `copy_to`.
+- Prova (`copy_diff.py`, copia completa do vanilla x nova): **5.908 jogadas em 13 personagens, 0 diferenca** em acerto,
+  dano, duracao, bloqueio e cancelamento. Entre eles os 9 que tem `copy_to` proprio (Diavolo, Delta, Gyre, Vessel,
+  Unbridled, Sky Hunter, Seigen, Temptress, Asta).
+- Auditoria campo a campo em 839 dessas: so sobra valor que o `is_usable()` do proprio golpe recalcula (custo do
+  `TimeEraseSuper` do Diavolo), e so o testador chama `is_usable()` no ghost.
+- Milissegundos por simulacao, mediana, antes e depois: Archangel 92 e 31, Asta 86 e 32, Undyne 89 e 30, Unbridled 93 e
+  32, Gyre 87 e 35, Seigen 118 e 38, Sky Hunter 112 e 38, Chara 97 e 32, Temptress 101 e 41, Delta 125 e 43, Diavolo 159
+  e 37, Alonso 131 e 42. Vanilla continua no `fast_copy_to` (item 5): 25 a 30.
+- Varredura com a copia nova em 22 personagens de mod (`out/sweep-20261223-110544`): 9.947 simulacoes, 0 crash.
+
+### 5. Objetos em campo reaproveitados (build 145, vale pros dois caminhos)
+- O vanilla cria cada projetil, stand ou boneco de novo a cada copia, e o `init()` monta todos os estados dele: 32 ms por
+  boneco do Alonso (3 em campo = 113 ms por copia, 10 simulacoes por decisao), 8 ms por granada do Robot.
+- `_ai_take_objects` guarda os objetos da simulacao anterior do mesmo turno que estao inteiros (vivos, ligados, nenhum no
+  filho liberado); `_ai_copy_objects` copia o real por cima, zera o que o `copy_to` vanilla assume novo (historico, fila,
+  hitbox ativo, criador) e leva o que ele deixa de fora (variavel propria, hitbox parado).
+- **Prova (`opts.copy_check`: a mesma simulacao com objeto novo, com objeto recem-criado por nos e com objeto
+  reaproveitado): 10.513 simulacoes, 32 tipos de objeto, 2 notas diferentes** (`20261223-123308`, `-124124`,
+  `-124709`). As 2 sao a granada do Robot, onde a nossa e a certa: o fusivel (`ticks_left`, `active`) nao vai na copia
+  do vanilla, que preve sempre uma granada com 900 ticks.
+- Depois dos consertos do item 6: mais 7.285 simulacoes no 146 (`20261223-130838`) e 585 no 150, 0 diferente.
+- Milissegundos de copia por simulacao, em luta, builds 143 e 150: Archangel x Alonso 119 e 32; Undyne x Diavolo (humano
+  falso) 45 e 29. Com personagem de mod a IA passou de 10 a 13 simulacoes por decisao pra 19 a 39 (vanilla: 26 a 30).
+- `obj_fast` e o `obj_reuse` antigo (§52, §58, 99,7% fiel, desligados) foram apagados: `game.gd` ficou 200 linhas menor.
+
+### 6. Doze defeitos da copia que so partida real mostra
+A varredura parte sempre de lutador parado; a auditoria campo a campo (`opts.copy_audit: N`) dentro da luta achou:
+1. **Super cobrado duas vezes, so com mod (141):** o `copy_to` vanilla copia as variaveis e so depois chama `change_state`,
+   que roda o `_enter` do golpe em andamento no ghost. Medidor 116 virava 0, burst 381 virava -744, um movimento aereo a
+   menos. O caminho vanilla ja re-sincronizava depois (§95). Agora os dois usam `_ai_resync_fighters`.
+2. **Estado ja saido, so vanilla (143):** a copia rapida levava so o estado atual; `parried_last`, `fallback_state` ficavam da
+   simulacao anterior (535 campos numa partida). Agora vai todo estado cujo `start_tick`, `current_real_tick` ou
+   `exit_tick` nao bate.
+3. **Historico de estados (145):** o `copy_to` vanilla so acrescenta em `states_stack`, porque o ghost dele e sempre novo; no
+   nosso a pilha crescia 32 por copia. A copia ficava 2 a 3 vezes mais lenta ate o fim da luta (Diavolo: 32 ms no comeco,
+   90 no fim) e o `_enter` via como golpe anterior o ultimo da simulacao passada. `_ai_sync_history`.
+4. **Wizard flutuando (145):** `ghost_started_hovering` so existe no ghost e ninguem zerava. Depois da 1a simulacao com hover,
+   toda simulacao do Wizard no ar flutuava, com hover desligado inclusive, ate o fim da luta. Mesma classe do bug do parry
+   (§95). `_ai_reset_ghost_vars` devolve todo `ghost_*` a cada copia (Sky Hunter usa o mesmo truque).
+5. **Wizard acelerado (145):** a faisca muda dash (8 vira 12) e pulo (1,5x) dentro do `tick()`, em estados parados, e so desfaz
+   quando o contador zera; simulacao que acabava antes deixava o ghost rapido em todas as seguintes. `_AI_TOUCHED`. Varridos
+   o vanilla e 55 zips de mod: nenhum outro caso com efeito na luta.
+6. **Variavel de objeto reescrita pelo `_enter` da copia (145):** mesma classe do 1, em projetil. Re-sincroniza depois.
+7. **Variavel propria de objeto pulada (146):** a lista de "variavel propria" descontava os nomes do BaseChar tambem em
+   objeto. O anjo do Archangel, os ossos e canhoes do Delta, o Sougenmu do Seigen e o Nura do Sura tem `hp` proprio: o ghost
+   via sempre a vida inicial e, com reuso, a que sobrou da simulacao passada. Agora a base e `BaseObj.gd` em objeto. E o
+   cache da lista passou a ser por cena: 10 scripts de mod servem a cenas com `extra_state_variables` diferentes (Miko `lv`,
+   Sky Hunter `Convergence_Mode`, Undyne `aiming`), e a segunda cena herdava a lista da primeira.
+8. **Parametro do BaseChar que mod muda na luta (147):** `damage_taken_modifier`, `di_modifier`, `num_air_movements` e
+   `num_feints` sao `export var`, nao estao em `state_variables` e o `copy_to` vanilla nao leva. Seigen (0,90 e 1,25),
+   Unbridled `repent` (0,8), Chara `item_buff` (0,75), Delta Last Breath (2,0), Sky Hunter (1,6), Miko, Undyne e Simon
+   mudam por evento: o ghost nao sabia do valor real e guardava o da simulacao passada. Agora todo `export` do BaseChar vai
+   junto (`_ai_char_var_names`). Prova: Unbridled apanhava 160 na simulacao com a copia completa e 200 com a nova; na partida real, 200
+   (`sweep-20261223-132942`).
+9. **Golpe recusado pela propria copia (148):** o `_enter` que a copia roda ve variavel da sim passada e pode devolver outro
+   estado. Seigen `grimblade` com cooldown > 0 devolve `Wait`: no ghost ele ficava parado e a IA nao via a espada vindo. Ha
+   `_enter` que redireciona em 8 golpes vanilla e em mais de 50 de mod. `_ai_sync_machine` poe o estado certo sem `_enter`, e
+   leva junto o historico e a fila de estados (o `copy_to` vanilla nao leva a fila).
+10. **Variavel de estado que nasce nula (150):** `var dir` sem valor inicial fica fora do `property_list`, entao o
+   `copy_to` do estado nao leva. Copia no meio do golpe usava nulo ou o valor da simulacao passada: `WallSlam` (a vitima ia
+   pra parede oposta), Ninja `Fireball`, Robot `Chainsaw`, Cowboy `Shoot`, `HurtAerial.can_act`; e o `Liftoff` do Wizard, que
+   corta 25% da velocidade ao sair se `queued_state` for "Landing", valor que ninguem zera. Agora vai junto, de todo estado
+   mexido (`_ai_touched`), depois dos objetos, pra variavel que aponta pra objeto achar o par no ghost.
+11. **Posicao do agarrao (151):** agarrao com `use_start_throw_pos` desligado e quadro sem posicao marcada segura a vitima na
+   ultima `throw_pos_x/y` do lutador, que nao esta em `state_variables`: no ghost era a do agarrao da simulacao passada, 72 px
+   fora (Simon `ForwardThrowSpiral`). Eu tinha lido o campo na auditoria e marcado como inofensivo; quem mostrou foi o `fid`.
+   `_AI_LOOSE`, nos dois caminhos.
+12. **Hitlag da simulacao passada (152):** simulacao que acabava no tick do acerto deixava `buffered_global_hitlag` no lutador, e a
+   seguinte comecava com 4,8 ticks parados. 1 em 98 auditorias. Entrou na mesma lista, depois de ler as 70 variaveis do
+   BaseChar que ficam fora de `state_variables`: o resto e tela, conquista ou menu.
+
+**Prova final, `opts.fid: N`** (opcao permanente; era a sonda de teste do §95): a cada N turnos roda no ghost as jogadas que
+os dois lados mandaram de verdade e compara, tick a tick, vida, estado e posicao com o que o jogo fez. Leitura:
+`tools/analysis/copy_report.py`, junto com `copy_check` e `copy_audit`.
+- **Build 150, 12 lutas com 20 personagens (5 vanilla, 15 mods), `20261223-134345`: 622 turnos, 0 diferentes do jogo.**
+- Mais 11 lutas do 150 com humano falso ou objeto em campo (`-140254`): 269 turnos, 0. Quatro do Simon (`-141823`): 129
+  turnos, 1 diferente, o item 11. Build 151, 10 lutas com os 10 personagens que faltavam (`-142344`): 467 turnos, 0.
+- Prova do item 11 no 151 (`-143148`): `throw_pos` fora das 98 auditorias e 107 turnos de Simon, 0 diferente.
+- **Build 152, ultima salva (`-144319`, 10 lutas): 415 turnos, 1 diferente (em Aberto).** 156 auditorias: `throw_pos` e hitlag
+  sumiram, so sobra relogio de estado parado. **Total do dia: 2.045 turnos, 34 personagens, 2 divergencias: 1 consertada (item
+  11), 1 aberta.**
+- **Regressao** (`copy_diff.py` contra a copia completa do vanilla, 15 personagens): vanilla 0 diferenca em 2.333 jogadas,
+  mods 0 em 2.226 (Alonso, Archangel, Chara, Diavolo, Undyne) e so as 3 do Unbridled em 2.241 (item 8, a nossa e a certa).
+- A auditoria derrubou 5 lutas de 5 quando passou a chamar o `last_x_states()` do vanilla: ele usa `Array.reverse()`, que so
+  existe no Godot 4, e no release metodo inexistente em tipo basico mata o processo. O `gdcheck.py` recusa esses nomes.
+- Auditoria no 150: 66, so sobraram `throw_pos_x/y` (item 11), `current_tick` de estado parado (o proprio `copy_to` do vanilla
+  grava `current_real_tick` ali; so o `Landing` le, e do estado que acabou de sair) e `queued_state` na copia de controle.
+
+### 7. Crash e replay da luta
+- O jogo guarda so os 30 replays automaticos e os 5 logs mais novos, divididos entre todos os jogos abertos: a luta que
+  crashou sumia antes de alguem olhar. Agora cada luta do lote grava `luta.replay` a cada envio, na pasta dela.
+- Num crash o rodador toca a mesma luta sem IA (`<rodada>-replay/`) e escreve `culpa`: `mod` = a luta sozinha derruba o jogo;
+  `sim` = so morre com a IA simulando (nosso ou do ghost); `?` = o replay nao abriu.
+- Conferido de ponta a ponta matando um jogo de proposito (`20261223-125555-e2e`): o replay abriu sozinho, chegou ao mesmo HP
+  e saiu `culpa sim`.
+- O crash que motivou isso (Temptress x Sura, `20261223-114941` 8-1, logo depois do tick 929, sem dump) **nao se repetiu**: a
+  mesma luta 5 vezes no 145 (`20261223-125823`) terminou 5 de 5. Causa nao encontrada; se voltar, `culpa` diz o lado.
+
+### 8. Validacao final
+- **Build 150, `20261223-140254`: 12/12 ok, 0 crash.** Contra o humano falso (entrada aleatoria) a IA ganhou 7 de 10: Boss
+  Wizard 1486 x 314; Hard Robot 1259 x 705, Ascender 1271 x 394, Bloodhound 1321 x 804, Seigen 1304 x 719, Wizard 1440 x 252;
+  Medium Ninja 1496 x 659.
+- As 3 derrotas: Easy Cowboy por 4 de vida (1337 x 1341); Hard Seigen contra Unbridled, 780 x 862, mas tirando 1.138 e levando
+  720 (o Unbridled comeca com 2.000); Hard Diavolo contra Undyne (em Aberto).
+- Archangel x Alonso, que no 143 travava num impasse (64% de `Warp`, 323 decisoes), teve vencedor: 1401 x 759, 35% de `Warp`,
+  19 simulacoes por decisao no lugar de 10.
+- Simon: os 3 golpes da lista negra (`KickUp`, `MechaPunch`, `WalkBase`) nao derrubam mais o jogo: 25 simulacoes no ghost, 24
+  na partida real e ~50 cada um em 4 lutas. Lista esvaziada.
+- **Build 152 (o instalado):** regressao das 15 varreduras refeita, 0 diferenca nova em 6.800 jogadas (so as 3 do Unbridled);
+  suite estatica 40/40. Dez lutas (`20261223-144319`, 3 por vez): 10/10 ok, 0 crash. Humano falso, IA 5 de 5: Boss Wizard
+  1500 x 563, Easy Cowboy 1400 x 1341, Hard Diavolo 886 x 564, Seigen 1500 x 282 (Archangel) e 1105 x 955 (Unbridled).
+
+### 9. Gravar luta e escolher a mais bonita
+- `opts.replay` (batch) toca um `.replay` sem IA e fecha 1,8 s depois do nocaute. `tools/media/record.py luta.replay saida.mp4
+  --live --fps 30 --tail N` grava em velocidade real; JPEG direto pro ffmpeg, 34 s de luta em ~50 s.
+- `tools/analysis/show_rank.py <rodada>`: nota de espetaculo de 0 a 6 + nome do `.replay` de cada partida.
+- **Archangel (15 lutas, `20261223-114941`):** a mais bonita foi Undyne x Archangel, 0 x 424, 25 s, combos de 8 golpes (nota
+  5,36). Salva em `Videos/YOMI_Archangel_x_Undyne_2026-12-23.mp4` (sem som) e no menu Replays do jogo como
+  `ARCHANGEL_melhor_luta_vs_Undyne` (com som). Depois dela: Archangel x Undyne 0 x 17 em 45 s (5,12) e Wizard x Archangel
+  0 x 1093 (5,01).
+
+### Aberto
+- Selo/sangue/objeto em campo no testador; estagio do painel extra fora do `--full`; dano de `followup_state` (hit-grab).
+- **Divergencia do orbe do Wizard:** `20261223-144319` 1-1 (Mutant x Wizard Boss), tick 568, `OrbUntether` com 2 acertos: a
+  simulacao tirou 136, o jogo 129; posicao e estado iguais. A luta esta em `1-1/luta.replay`. Causa nao procurada.
+- Diavolo no Hard contra a Undyne aleatoria: 119 x 1450 (136), 526 x 769 (143), 888 x 1150 (150), 886 x 564 (152). Melhorou com
+  a copia rapida e fiel, mas varia muito de luta pra luta (`Wait` de 5% a 21%): precisa de mais partidas pra dizer algo.
+- Pesos (theta_c) afinados com o parry quebrado: SPSA de novo ou v4 x crua, 4 a 5 h cada. Workshop segue na 1.1.0.
+
+### Ponto de parada (2026-12-23, pedido do usuario: guardar e continuar depois)
+- **Instalado = fonte:** `EnemyAI` build `152-copia`. Commitado so no PC, sem push: 10 commits ainda nao enviados.
+- **Pra retomar, nesta ordem:**
+  1. O jogo atualizou? `python tools/tests/test_vanilla_api.py` antes de qualquer coisa.
+  2. Mexeu na copia do ghost? `python -u tools/batch/run_batch.py tools/batch/queues/queue_fid.json --jobs 5 --procdump never`
+     (22 lutas, 33 personagens, ~18 min) e `python tools/analysis/copy_report.py`: tem que dar **0 diferentes** (sobra conhecida: o orbe do Wizard, em Aberto).
+  3. Regressao da varredura (~5 min): `sweep.py <5 personagens> --jobs 5 --gap 5`, depois `copy_diff.py` contra a referencia
+     com a copia completa: `sweep-20261223-113720` (Cowboy Mutant Ninja Robot Wizard), `-105419` (Alonso Archangel Chara
+     Diavolo Undyne), `-111012` (Delta Gyre "Sky Hunter" Unbridled "Vessel  JJS"). Esperado: so 3 do Unbridled. **Nao apagar
+     essas 3 pastas de `tools/batch/out`.**
+  4. Caminho contra humano: `queue_aceitacao.json` (12 lutas, ~14 min).
+- **Decisoes do usuario:** push; publicar a versao corrigida na Workshop (la ainda e a 1.1.0, com parry sem timing,
+  Grab sem Dash e Easy jogando com o motor completo); refazer os pesos com o parry certo (SPSA ~5 h) ou medir v4 x crua (4 a 5 h).
+- **Proximo passo tecnico sugerido:** divergencia do orbe do Wizard: lutas de Wizard com `fid: 1` e `copy_audit: 1`; a auditoria do
+  turno que divergir diz o campo.

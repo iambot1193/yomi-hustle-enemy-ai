@@ -1,0 +1,131 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Ninja",
+   "seed": 37000,
+   "variant": "espelho135",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true,
+   "copy_audit": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Robot",
+   "seed": 37000,
+   "variant": "espelho135",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true,
+   "copy_audit": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Wizard",
+   "seed": 37000,
+   "variant": "espelho135",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "vclock": true,
+   "log_sv": false,
+   "no_turn_ui": true,
+   "copy_audit": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "seed": 37100,
+   "variant": "fh_d0",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "fake_human": 1,
+   "human_difficulty": 0,
+   "log_sv": false,
+   "no_turn_ui": false
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Mutant",
+   "seed": 37101,
+   "variant": "fh_d1",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "fake_human": 1,
+   "human_difficulty": 1,
+   "log_sv": false,
+   "no_turn_ui": false
+  },
+  {
+   "p1": "Robot",
+   "p2": "Cowboy",
+   "seed": 37102,
+   "variant": "fh_d2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fake_human": 1,
+   "human_difficulty": 2,
+   "log_sv": false,
+   "no_turn_ui": false
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "seed": 37103,
+   "variant": "fh_d3",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "fake_human": 1,
+   "human_difficulty": 3,
+   "log_sv": false,
+   "no_turn_ui": false
+  }
+ ],
+ "repeat": 1
+}

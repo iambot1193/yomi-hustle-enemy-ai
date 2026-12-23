@@ -18,6 +18,11 @@ assert rb.watchdog(500, True, 5) is None
 assert rb.watchdog(500, True, rb.IDLE_TIMEOUT_S + 1) == "hang"
 assert rb.watchdog(rb.MATCH_TIMEOUT_S + 1, True, 0) == "timeout"
 
+# RAM: cabe mais um jogo so com folga; o que abriu ha pouco ainda nao gastou o dele
+assert rb.ram_ok(rb.GAME_MB + 1300, []) and not rb.ram_ok(rb.GAME_MB + 1299, [])
+assert not rb.ram_ok(rb.GAME_MB + 1300, [5]) and rb.ram_ok(rb.GAME_MB + 1300, [60])
+assert 0 < rb.free_mb() < 2 ** 22
+
 key, raw = rb.culprit_from_inflight(["", "res://ninja/Ninja.tscn|Shuriken|vs Continue\n"])
 assert key == "res://ninja/Ninja.tscn|Shuriken", key
 assert rb.culprit_from_inflight(["", "  "]) == (None, None)

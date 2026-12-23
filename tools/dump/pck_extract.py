@@ -1,7 +1,7 @@
 """Lista/extrai arquivos do .pck do YOMI.
 
-    python tools\\pck_extract.py ActionButtons          # lista o que casa
-    python tools\\pck_extract.py .gdc <pasta_destino>   # extrai (nome achatado)
+    python tools\\dump\\pck_extract.py ActionButtons          # lista o que casa
+    python tools\\dump\\pck_extract.py .gdc <pasta_destino>   # extrai (nome achatado)
 
 Os scripts saem em bytecode; passe cada .gdc pelo tools\\gdc_decompile.py.
 """

@@ -1,4 +1,5 @@
-"""Personagem de mod vai pelo copy_to vanilla, nao pelo fast_copy_to (build 115).
+"""Personagem de mod vai pelo copy_to vanilla, nao pelo fast_copy_to (build 115); da 2a copia do
+turno em diante, sem recopiar estado que ninguem mexeu (build 138).
 
 fast_copy_to e parcial (state atual + state_variables). Mod que guarda referencia
 fora disso fica com nulo no ghost e mata o processo: dump 2026-12-10, Diavolo
@@ -34,10 +35,14 @@ def main():
     assert "p1" in g and "p2" in g, "checa os dois lados"
     c = body_of(game, "ai_copy_to_ghost")
     i = c.index("if fast and not ai_has_mod_char():")
-    j = c.index("fast_copy_to(ghost)")
-    k = c.index("copy_to(ghost)", j + 1)
+    j = c.index("fast_copy_to(ghost, pool)")
+    k = c.index("\tcopy_to(ghost)")
     a = c.index("_ai_ready_audio(ghost.p1)")
     assert i < j < k < a, "fast so sem mod; senao copy_to + audio (build 109)"
+    assert c.index("_ai_slim_map(p2, ghost.p2)") < k < c.index("p2.state_machine.states_map = maps[1]") < a, "mapa de verdade volta"
+    assert c.index("objects = []") < k < c.index("objects = field") < c.index("clean_objects()") < a, "lista de objetos do jogo real volta"
+    m = body_of(game, "_ai_slim_map")
+    assert "start_tick" in m and "current_real_tick" in m and "exit_tick" in m and "a != sm.state" in m, "o que conta como mexido"
     s = body_of(AI.read_text(encoding="utf-8"), "setup_ghost_game")
     assert "game.ai_copy_to_ghost(ghost_game, experimental_speedup, CHAR_VARS > 0)" in s, "IA usa o mesmo ponto"
     assert "fast_copy_to" not in s and ".copy_to(" not in s, "nenhuma copia por fora"

@@ -22,8 +22,8 @@ PARAMS = {
     "COMBO_PROXIMITY_WEIGHT": (9.0, 1, 40, False),
     "ESCAPE_WEIGHT": (15.0, 1, 60, False),
     "BURST_RANGE_RISK_WEIGHT": (10.0, 1, 40, False),
-    "METER_BAR_COST": (20.0, 2, 80, False),
-    "BURST_COST": (40.0, 4, 160, False),
+    # METER_BAR_COST e BURST_COST sairam (§95): so valem com RES_COST > 0, que e 0 -- nas 2
+    # rodadas do §91 eram ruido puro (BURST_COST foi de 40 a 78,8 sem efeito nenhum)
     "V4_OPP_MENU_SHARE": (0.4, 0.1, 0.9, False),
     "EXT_W": (1.0, 0.25, 4, False),
 }

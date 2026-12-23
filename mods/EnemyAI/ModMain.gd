@@ -63,6 +63,13 @@ func _batch_boot(path):
 	if cfg.has("match_data_path"):
 		_child_boot(main, css, cfg)
 		return
+	# opts.replay = caminho de um .replay: so toca a luta gravada, sem IA, e fecha no fim
+	# (video: tools/media/record.py). O meta e o do modo Full (§63): Game de replay.
+	if cfg.get("opts", {}).has("replay"):
+		Global.set_meta("ai_pre_replay", true)
+		css.hide() # senao a escolha de personagem cobre a luta
+		main._on_loaded_replay(ReplayManager.load_replay(cfg.opts.replay))
+		return
 	for char_name in [cfg.p1, cfg.p2]:
 		var button = null
 		# §58 teste 6: botao de personagem de mod nasce depois (CharacterSelect.

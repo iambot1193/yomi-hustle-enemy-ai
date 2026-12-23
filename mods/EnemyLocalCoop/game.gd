@@ -78,7 +78,7 @@ func _ready():
 # start_game reconnects WITHOUT the bind, so every parry raised "Method expected
 # 1 arguments, but called with 0" and the freeze never ran. Rebind like vanilla.
 func start_game(singleplayer, match_data):
-	.start_game(singleplayer, match_data)
+	var started = .start_game(singleplayer, match_data) # main.gd tests the result (`is bool`)
 	# players.values() can contain NIL. MultiHustle plants nulls in these maps and
 	# Dictionary membership is true for a key whose VALUE is null -- the lesson
 	# already applied everywhere else in this file, and missed right here.
@@ -94,6 +94,7 @@ func start_game(singleplayer, match_data):
 		if player.is_connected("parried", self, "on_parry"):
 			player.disconnect("parried", self, "on_parry")
 		player.connect("parried", self, "on_parry", [player])
+	return started
 
 # Undo _coop_setup_ui when the match ends. Those selector dropdowns live under
 # main.ui_layer (persistent), not under this Game — so the disabled P2/P4 items

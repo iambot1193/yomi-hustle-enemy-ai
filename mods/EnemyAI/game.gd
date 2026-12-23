@@ -5,7 +5,7 @@ extends "res://game.gd"
 # ser um literal inline no print() la embaixo (_ready), nao so a const abaixo
 # -- ja tentou usar so a const e so comentario acima e os dois quebraram o
 # grep (pegou o texto errado). Atualize a string nos dois lugares junto.
-const _BUILD_TAG = "133-fakehuman"
+const _BUILD_TAG = "152-copia"
 
 # ponytail: estatisticas de uso de golpe por partida (autoplay). Usa os sinais
 # reais que o vanilla ja dispara (on_parry/on_block/on_player_acted, conectados
@@ -42,19 +42,22 @@ var _observer = null
 # (call_multilevel): o do res://game.gd ja roda antes deste. Chamar ._ready() ou
 # ._process() aqui rodava o do jogo 2x (apontado por dev de mod, 2026-12-10).
 func _ready():
-	print("EnemyAI: build 133-fakehuman")
+	print("EnemyAI: build 152-copia")
 	# partida online: o mod nao mexe em nada (sem IA, sem Observer, sem log)
 	if _ai_online():
 		return
 	if Global.has_meta("ai_batch"):
-		ai_obj_fast = Global.get_meta("ai_batch").get("opts", {}).get("obj_fast", false)
-		ai_obj_reuse = Global.get_meta("ai_batch").get("opts", {}).get("obj_reuse", false)
+		ai_obj_reuse = Global.get_meta("ai_batch").get("opts", {}).get("obj_reuse", true)
+		_fid_every = int(Global.get_meta("ai_batch").get("opts", {}).get("fid", 0))
 	if not is_ghost:
 		connect("game_won", self, "_ai_on_game_won")
 		# modo lote: o rodador usa este evento pra saber que o boot deu certo
 		if Global.has_meta("ai_batch") and Global.get_meta("ai_batch").has("events"):
 			_append_jsonl(Global.get_meta("ai_batch").events, {"ev": "match_start",
 				"build": _BUILD_TAG, "match_id": Global.get_meta("ai_batch").get("match_id")})
+		# replay de luta que morreu no meio (run_batch): acabou a gravacao, acabou o teste
+		if Global.has_meta("ai_batch") and Global.has_meta("ai_pre_replay"):
+			connect("player_actionable", self, "_ai_on_game_won", [-1], CONNECT_ONESHOT)
 		# antes dos AIControllers: a ordem de connect em player_actionable e a
 		# ordem de chamada, e o snapshot do turno tem que sair antes da decisao.
 		# Observer grava em pasta de dev (D:/dev/...): so no lote ou com o
@@ -115,7 +118,12 @@ func start_game(singleplayer, match_data):
 		var sd = Global.get_meta("ai_batch").get("opts", {}).get("seed")
 		if sd != null:
 			match_data["seed"] = int(sd)
-	.start_game(singleplayer, match_data)
+		# opcoes da partida do menu vanilla (ex.: {"prediction_enabled": false})
+		var md = Global.get_meta("ai_batch").get("opts", {}).get("match_data")
+		if md is Dictionary:
+			match_data.merge(md, true)
+	# main.setup_game_deferred testa "is bool": false = personagem nao carregou
+	return .start_game(singleplayer, match_data)
 
 # §63 modo Full: a luta roda escondida e acelerada atras da PreOverlay; o
 # replay vanilla (Game.start_playback, 120 ticks depois do end_game) e o show.
@@ -187,13 +195,14 @@ func _ai_on_game_won(winner):
 			ps.replay_ended()
 		# §63: fim do replay -- confere com a luta calculada (determinismo).
 		_ai_batch_ev({"ev": "replay_end", "t": current_tick, "winner": winner, "hp": [p1.hp, p2.hp]})
-		if ps and Global.has_meta("ai_batch"):
+		if Global.has_meta("ai_batch") and (ps or Global.get_meta("ai_batch").get("opts", {}).has("replay")):
 			var cfg = Global.get_meta("ai_batch")
 			_append_jsonl(cfg.get("results", _BATCH_RESULTS_FILE), {"match_id": cfg.get("match_id"),
 				"build": _BUILD_TAG, "p1": cfg.p1, "p2": cfg.p2, "winner": winner, "hp": {"p1": p1.hp, "p2": p2.hp},
 				"tick": current_tick, "seats": {}, "match_s": (OS.get_ticks_msec() - cfg.boot_ms) / 1000.0, "total_s": OS.get_ticks_msec() / 1000.0})
 		if Global.has_meta("ai_batch"):
-			call_deferred("_ai_auto_quit")
+			# o nocaute aparece no video; aos 120 ticks o vanilla recomeca o replay
+			get_tree().create_timer(1.8).connect("timeout", self, "_ai_auto_quit")
 		return
 	if _pre_overlay != null and is_instance_valid(_pre_overlay):
 		_pre_overlay.finish()
@@ -312,6 +321,28 @@ func on_player_acted(action, data, extra, player):
 		"mid_combo_at_decision": player.combo_count > 0,
 	}
 	_track_tendency(player.id, action)
+	_ai_batch_keep_fight(player.id, {"action": action, "data": data, "extra": extra})
+
+# Luta que morre no meio nao deixava nada pra repetir: o backup do vanilla sai no comeco do
+# turno (sem as entradas que mataram) e os jogos do lote giram os 30 um do outro. Grava a luta
+# inteira na pasta da partida a cada envio; se o processo morrer, run_batch toca ela sem IA.
+var _batch_inputs = {} # assento -> [tick em que o vanilla vai gravar, entrada]
+
+func _ai_batch_keep_fight(pid, input):
+	var cfg = Global.get_meta("ai_batch") if Global.has_meta("ai_batch") else {}
+	if not cfg.has("journal_dir"):
+		return
+	_batch_inputs[pid] = [current_tick + 1, input]
+	var d = match_data.duplicate(true)
+	d["frames"] = ReplayManager.frames.duplicate(true)
+	for i in _batch_inputs:
+		d.frames[i][_batch_inputs[i][0]] = _batch_inputs[i][1]
+	d["version"] = Global.VERSION
+	d["mod_data"] = {}
+	var f = File.new()
+	if f.open(cfg.journal_dir + "/luta.replay", File.WRITE) == OK:
+		f.store_var(d, true)
+		f.close()
 
 # ponytail (2026-08-18, pedido do usuario): historico REAL das ultimas acoes
 # de cada assento (P1 e P2, humano ou IA -- nao importa), pra AIController
@@ -565,17 +596,6 @@ var ai_tp = {"sub_us": 0, "sub_cost_us": 0, "first_us": 0, "last_us": 0, "n": 0,
 func _ai_prof(key, t0):
 	ai_copy_prof[key] = ai_copy_prof.get(key, 0) + OS.get_ticks_usec() - t0
 
-# §52: copia parcial de objeto pro ghost. BaseObj.copy_to vanilla copia as
-# variaveis de TODOS os states do objeto (~4 ms/objeto, build 60); aqui so o
-# atual e os da pilha -- o mesmo corte que fighter_fast_copy ja faz no lutador.
-# Desligado fora do modo lote ate o teste de fidelidade (opts.obj_fast/copy_check).
-var ai_obj_fast = false
-# §58 teste 3: reaproveita a instancia do objeto que ja esta no ghost (mesmo
-# obj_name + mesmo .tscn) em vez de instance() + init() novo. copy_to vanilla
-# roda igual por cima (init() sai cedo com initialized=true; state_variables e
-# todos os states sao copiados). So lote, opts.obj_reuse / copy_check_mode=reuse.
-var ai_obj_reuse = false
-
 # Desliga o objeto do ghost sem liberar: tira as conexoes pro jogo (o
 # on_object_spawned reconecta) e tira da arvore. tree_exited desconectado antes,
 # senao _on_obj_exit_tree mexe em game.objects no meio do laco.
@@ -586,176 +606,6 @@ func _ai_detach_obj(o):
 				o.disconnect(sig.name, c.target, c.method)
 	if o.get_parent():
 		o.get_parent().remove_child(o)
-
-# O que o copy_to vanilla assume vazio num objeto novo.
-func _ai_reset_reused(o):
-	o.state_machine.states_stack.clear()
-	o.state_machine.queued_states.clear()
-	o.state_machine.queued_data.clear()
-	for hb in o.hitboxes:
-		if hb.active:
-			hb.deactivate()
-	# §58b: var de script fora de state_variables (granada: ticks_left, active,
-	# hitbox_out...) o copy_to nunca copia -- num objeto novo vale o inicial,
-	# no reaproveitado ficava o da simulacao anterior.
-	if o.disabled:
-		for n in [o.get("sprite"), o.state_machine, o.get("collision_box"), o.get("hurtbox")]:
-			if n != null and n.has_method("show"):
-				n.show()
-	var d = _ai_reuse_defaults(o.filename)
-	_ai_apply_defaults(o, d.obj)
-	for st in o.state_machine.get_children():
-		if d.states.has(st.name):
-			_ai_apply_defaults(st, d.states[st.name])
-
-func _ai_apply_defaults(node, vals):
-	for k in vals:
-		var v = vals[k]
-		node.set(k, v.duplicate(true) if (v is Array or v is Dictionary) else v)
-
-var _ai_reuse_def_cache = {}
-const _AI_REUSE_BASES = ["obj/BaseObj.gd", "projectile/BaseProjectile.gd", "ObjectState.gd"]
-const _AI_REUSE_BASE_EXTRA = ["disabled_linger", "got_parried", "stopped"]
-
-# Valores iniciais de uma instancia nova (fora da arvore): inicializadores +
-# exports da cena. So vars declaradas abaixo de BaseObj/BaseProjectile/
-# ObjectState -- as da base sao preenchidas em _ready/init, que o reaproveitado
-# nao repete.
-# ponytail: var de script filho preenchida no _ready dele volta pro inicial;
-# nenhum projetil vanilla visto faz isso (RobotGrenade._ready = pass).
-func _ai_reuse_defaults(fn):
-	if not _ai_reuse_def_cache.has(fn):
-		var inst = load(fn).instance()
-		var d = {"obj": _ai_leaf_vars(inst), "states": {}}
-		var sm = inst.get_node_or_null("StateMachine")
-		if sm != null:
-			for st in sm.get_children():
-				d.states[st.name] = _ai_leaf_vars(st)
-		inst.free()
-		_ai_reuse_def_cache[fn] = d
-	return _ai_reuse_def_cache[fn]
-
-func _ai_leaf_vars(node):
-	var out = {}
-	var sc = node.get_script()
-	var base_names = {}
-	var b = sc
-	while b != null:
-		var hit = false
-		for p in _AI_REUSE_BASES:
-			if b.resource_path.ends_with(p):
-				hit = true
-		if hit:
-			for prop in b.get_script_property_list():
-				base_names[prop.name] = true
-			break
-		b = b.get_base_script()
-	if sc == null:
-		return out
-	for prop in sc.get_script_property_list():
-		if base_names.has(prop.name) and not prop.name in _AI_REUSE_BASE_EXTRA:
-			continue
-		var v = node.get(prop.name)
-		# onready fica null fora da arvore -- gravar null quebrava o hitbox (crash)
-		if typeof(v) == TYPE_OBJECT or typeof(v) == TYPE_NIL:
-			continue
-		out[prop.name] = v.duplicate(true) if (v is Array or v is Dictionary) else v
-	return out
-var _ai_obj_fast_ok = {}
-
-# So objeto cujo script (e bases ate BaseObj) NAO define copy_to proprio: os que
-# definem (Gun do Cowboy, CausticSpike) copiam campos extras depois do .copy_to
-# e ficam no caminho vanilla. Personagem de mod idem, automaticamente.
-func _ai_can_fast_copy(object):
-	var key = object.filename
-	if not _ai_obj_fast_ok.has(key):
-		var ok = true
-		var sc = object.get_script()
-		# get_script_method_list inclui os herdados (build 61 marcou tudo vanilla):
-		# o script define copy_to proprio se tem mais "copy_to" que a base dele.
-		while sc != null and not sc.resource_path.ends_with("obj/BaseObj.gd"):
-			var base = sc.get_base_script()
-			if _ai_count_copy_to(sc) > (_ai_count_copy_to(base) if base != null else 0):
-				ok = false
-			sc = base
-		if sc == null:
-			ok = false
-		_ai_obj_fast_ok[key] = ok
-		print("EnemyAI: copia de objeto ", key, " -> ", "parcial" if ok else "vanilla")
-	return _ai_obj_fast_ok[key]
-
-func _ai_count_copy_to(sc):
-	var n = 0
-	for m in sc.get_script_method_list():
-		if m.name == "copy_to":
-			n += 1
-	return n
-
-# Espelho de BaseObj.copy_to (vanilla decompilado) menos o loop de todos os states.
-func _ai_object_fast_copy(src, o):
-	if not src.initialized:
-		src.init()
-		src._fire_init_hook()
-	var current_state = src.current_state()
-	o.state_machine.starting_state = current_state.name
-	o.spawn_data = current_state.copy_data()
-	o.set_pos(src.get_pos().x, src.get_pos().y)
-	if src.creator_name and o.objs_map.has(src.creator_name):
-		o.creator = o.objs_map[src.creator_name]
-	var _ti = OS.get_ticks_usec()
-	o.init()
-	o._fire_init_hook()
-	_ai_prof("o_init", _ti)
-	o.update_data()
-	src._copy_state_variables_to(o)
-	o.change_state(current_state.state_name, current_state.data)
-	var done = {}
-	for st in [current_state] + src.state_machine.states_stack:
-		if not done.has(st.name) and o.state_machine.states_map.has(st.name):
-			done[st.name] = true
-			st.copy_to(o.state_machine.states_map[st.name])
-	for st in src.state_machine.states_stack:
-		o.state_machine.states_stack.append(o.state_machine.states_map[st.name])
-	o.current_state().current_tick = current_state.current_tick
-	o.stage_width = src.stage_width
-	o.chara.update_grounded()
-	o.update_data()
-	o.sprite.rotation = src.sprite.rotation
-	o.set_facing(src.get_facing_int())
-	var pos = src.get_pos()
-	for i in range(src.hitboxes.size()):
-		o.hitboxes[i].hit_objects = src.hitboxes[i].hit_objects.duplicate()
-		if src.hitboxes[i].active:
-			o.hitboxes[i].activate()
-			o.hitboxes[i].tick = src.hitboxes[i].tick
-			o.hitboxes[i].enabled = src.hitboxes[i].enabled
-			src.hitboxes[i].copy_to(o.hitboxes[i])
-			o.hitboxes[i].update_position(pos.x, pos.y)
-	src.hurtbox.copy_to(o.hurtbox)
-	o.projectile_invulnerable = src.projectile_invulnerable
-	o.invulnerable = src.invulnerable
-	o.throw_invulnerable = src.throw_invulnerable
-	o.aerial_attack_immune = src.aerial_attack_immune
-	o.grounded_attack_immune = src.grounded_attack_immune
-	src.chara.copy_to(o.chara)
-	o.set_facing(src.get_facing_int())
-	var live_object_data = src.get_data().object_data
-	o.set_vel(live_object_data.vel_x, live_object_data.vel_y)
-	o.update_data()
-	for st in src.state_machine.queued_states:
-		o.state_machine.queued_states.append(st)
-	for datum in src.state_machine.queued_data:
-		o.state_machine.queued_data.append(datum)
-	for st in o.state_machine.states_map:
-		src.state_machine.states_map[st].copy_hurtbox_states(o.state_machine.states_map[st])
-	o.logic_rng = BetterRng.new()
-	o.logic_rng_static = BetterRng.new()
-	o.logic_rng.seed = src.logic_rng_seed
-	o.logic_rng_static.seed = src.logic_rng_static_seed
-	o.logic_rng.state = src.logic_rng.state
-	o.logic_rng_static.state = src.logic_rng_static.state
-	if src.hooks:
-		src.hooks.copy_to(o)
 
 # Rastro de crash (so lote, opts.trace_from = tick da partida a partir do qual
 # grava): uma linha por passo, arquivo fechado a cada linha. A ultima linha do
@@ -860,13 +710,40 @@ func _ai_option(key, fallback):
 # (so state atual + state_variables); mod que guarda referencia fora disso fica
 # com nulo no ghost e mata o processo (dump 2026-12-10: Diavolo.OnAirGrab ->
 # get_kc() nulo, kingCrimsonID so vai no Diavolo.copy_to; ESTADO §47.3).
-# Custo: sim ~3x mais lenta com mod.
+# Custo: a 1a copia do turno e cara com mod; as outras pulam estado intocado (_ai_slim_states).
 func ai_copy_to_ghost(ghost, fast, char_vars):
+	ghost.ghost_hidden = true # sim da IA nao aparece na tela
+	for pair in [[p1, ghost.p1], [p2, ghost.p2]]:
+		_ai_reset_ghost_vars(pair[0], pair[1])
+		_ai_sync_history(pair[0], pair[1])
+	# 1a copia do turno: tudo. As seguintes reaproveitam os objetos em campo e, com mod, pulam
+	# os estados que ninguem mexeu desde entao.
+	var slim = fast and ghost.ai_full_tick == current_tick
+	ghost.ai_full_tick = current_tick
+	var pool = _ai_take_objects(ghost) if slim and ai_obj_reuse else {}
 	if fast and not ai_has_mod_char():
 		ghost.ai_char_vars = char_vars
-		fast_copy_to(ghost)
+		fast_copy_to(ghost, pool)
 		return "fast"
+	var _t = OS.get_ticks_usec()
+	var maps = [p1.state_machine.states_map, p2.state_machine.states_map]
+	if slim:
+		p1.state_machine.states_map = _ai_slim_map(p1, ghost.p1)
+		p2.state_machine.states_map = _ai_slim_map(p2, ghost.p2)
+	var field = objects
+	if fast:
+		objects = [] # o copy_to vanilla recriaria todos; quem copia e o _ai_copy_objects
 	copy_to(ghost)
+	p1.state_machine.states_map = maps[0]
+	p2.state_machine.states_map = maps[1]
+	if fast:
+		objects = field
+		clean_objects() # refaz o active_objects, que o copy_to esvaziou junto
+		_ai_copy_objects(ghost, pool)
+		ghost.show_state()
+	_ai_resync_fighters(ghost)
+	_ai_prof("mod_slim" if slim else "mod_full", _t)
+	_t = OS.get_ticks_usec()
 	# copy_to vanilla nao leva variavel propria do personagem (Alonso `dolls`):
 	# no ghost reaproveitado ela ficava com bonecos de sims anteriores ja
 	# liberados e Alonso.tick chamava get_pos() neles (crash, sweep #18 PinSummon)
@@ -875,7 +752,306 @@ func ai_copy_to_ghost(ghost, fast, char_vars):
 	# build 109: setup_audio e deferred, ghost simula no mesmo frame -> sfx_player null
 	_ai_ready_audio(ghost.p1)
 	_ai_ready_audio(ghost.p2)
-	return "full"
+	_ai_prof("mod_vars", _t)
+	return "slim" if slim else "full"
+
+# change_state roda _enter no ghost, e _enter mexe em estado dos DOIS lutadores (gasta
+# medidor, burst e movimento aereo, reset_combo, reset_momentum do oponente). O BaseObj.copy_to
+# vanilla so re-sincroniza invulnerabilidade e a propria velocidade: tem que ser depois das
+# duas copias. No caminho de mod faltava ate o build 140 (ghost com o super ja cobrado, §97).
+# _AI_LOOSE: do BaseChar, fora de state_variables, e o jogo usa o ultimo valor. Agarrao sem posicao
+# no quadro segura a vitima onde o agarrao ANTERIOR segurou: na sim, 72 px fora (Simon, fid do 150).
+# Sim que acaba no tick do acerto deixava o hitlag dele pra sim seguinte (4,8 ticks parados).
+# Lidas todas as 70 var do BaseChar fora de state_variables: as outras sao tela, conquista ou menu.
+const _AI_LOOSE = ["throw_pos_x", "throw_pos_y", "busy_interrupt", "buffered_global_hitlag"]
+
+func _ai_resync_fighters(ghost):
+	for pair in [[p1, ghost.p1], [p2, ghost.p2]]:
+		_ai_sync_machine(pair[0], pair[1])
+		pair[0]._copy_state_variables_to(pair[1])
+		for n in _AI_LOOSE:
+			pair[1].set(n, pair[0].get(n))
+		var od = pair[0].get_data().object_data
+		pair[1].set_vel(od.vel_x, od.vel_y)
+		pair[1].update_data()
+
+# §97: o copy_to vanilla recopia TODOS os estados do lutador (200+ em personagem de mod): 95 ms
+# por simulacao, 73% do prazo da IA. Durante a copia, o mapa do lutador REAL troca os estados
+# iguais aos do ghost por um que nao faz nada; o do ghost fica inteiro (_enter/_exit consultam).
+# Igual = mesmo tick de inicio e de execucao: entrar no estado, no real ou na sim, muda os dois.
+# Devolve os mapas de verdade, pra por de volta.
+class StateStub:
+	func copy_to(_state):
+		pass
+	func copy_hurtbox_states(_state):
+		pass
+
+# Estados que o tick() do personagem escreve sem entrar neles, entao os ticks nao acusam: a
+# faisca do Wizard (dash 8 vira 12, pulo 1.5x) so e desfeita quando o contador zera, e uma
+# simulacao que acabava antes deixava o ghost rapido em todas as seguintes. Varridos o vanilla
+# e 55 zips de mod: nenhum outro estado parado e escrito com efeito na luta.
+const _AI_TOUCHED = {"DashForward": "dash_speed", "Jump": "x_modifier", "DoubleJump": "x_modifier"}
+
+var ai_full_tick = -1 # no ghost: tick do jogo real na ultima copia completa
+var _ai_state_stub = StateStub.new()
+var _ai_touched = {} # lutador ou objeto do ghost -> estados mexidos; o _ai_sync_machine gasta
+
+func _ai_slim_map(from, to):
+	var sm = from.state_machine
+	var there = to.state_machine.states_map
+	var map = {}
+	_ai_touched[to] = []
+	for n in sm.states_map:
+		var a = sm.states_map[n]
+		var b = there.get(n)
+		var same = b != null and a != sm.state and b != to.state_machine.state and a.start_tick == b.start_tick \
+			and a.current_real_tick == b.current_real_tick and a.exit_tick == b.exit_tick \
+			and not (n in _AI_TOUCHED and a.get(_AI_TOUCHED[n]) != b.get(_AI_TOUCHED[n]))
+		map[n] = _ai_state_stub if same else a
+		if not same:
+			_ai_touched[to].append(n)
+	return map
+
+# Campo ghost_* (do BaseChar, do Wizard, de mod) so muda no ghost e nao entra em copia nenhuma. Sem
+# voltar ao do real: depois do 1o bloqueio simulado o get_block_data devolvia o timing do golpe
+# ANTERIOR (§95), e depois do 1o hover simulado o Wizard flutuava em toda simulacao da luta (§97).
+# O reset_ghost() do vanilla veio na atualizacao de 2026-12-20 e saiu na de 12-21 (§96).
+var _ai_ghost_vars = {} # script -> nomes
+
+func _ai_reset_ghost_vars(from, to):
+	var sc = from.get_script()
+	if not _ai_ghost_vars.has(sc):
+		_ai_ghost_vars[sc] = []
+		for p in sc.get_script_property_list():
+			if p.name.begins_with("ghost_"):
+				_ai_ghost_vars[sc].append(p.name)
+	for n in _ai_ghost_vars[sc]:
+		var v = from.get(n)
+		if typeof(v) != TYPE_OBJECT: # o Goon (mod com IA propria) guarda o ghost DELE em ghost_game
+			to.set(n, v)
+
+# Depois da copia: estado atual, historico e fila do ghost iguais aos do real. O _enter que a copia roda pode
+# recusar o golpe e cair em outro estado, porque ve variavel da sim passada: Seigen grimblade com
+# cooldown > 0 devolve "Wait", o ghost ficava parado e a IA nao via a espada vindo (§97). Aqui o
+# certo entra sem _enter, e o errado recebe de volta o que a copia escreveu nele.
+func _ai_sync_machine(from, to):
+	var a = from.current_state()
+	var sm = to.state_machine
+	var wrong = sm.state
+	if wrong.name != a.name:
+		sm._change_state(a.name, a.copy_data(), false, false)
+		for st in [from.state_machine.states_map[wrong.name], a]:
+			st.copy_to(sm.states_map[st.name])
+			st.copy_hurtbox_states(sm.states_map[st.name])
+		_ai_copy_char_vars(from.state_machine.states_map[wrong.name], wrong)
+		sm.state.current_tick = a.current_tick
+	# O que o property_list do estado nao leva, dos estados mexidos; sem lista (copia completa,
+	# objeto novo), de todos. So agora, com os objetos do ghost ja no lugar.
+	for n in _ai_touched.get(to, from.state_machine.states_map):
+		_ai_copy_char_vars(from.state_machine.states_map[n], sm.states_map.get(n))
+	_ai_touched.erase(to)
+	_ai_sync_history(from, to)
+	sm.states_stack.append(sm.state)
+	sm.queued_states = from.state_machine.queued_states.duplicate()
+	sm.queued_data = from.state_machine.queued_data.duplicate()
+
+# Historico de estados do ghost = o do real ate antes do estado atual (o change_state da copia
+# empilha o atual). O copy_to vanilla so acrescenta, porque o ghost dele e sempre novo: no
+# reaproveitado a pilha crescia 32 por copia (a copia ficava 2-3x mais lenta ate o fim da
+# luta) e o _enter via como estado anterior o ultimo da simulacao passada.
+func _ai_sync_history(from, to):
+	var hist = from.state_machine.states_stack
+	var sm = to.state_machine
+	sm.states_stack.clear()
+	for i in range(hist.size() - 1):
+		sm.states_stack.append(sm.states_map[hist[i].name])
+
+# Objetos em campo (projetil, stand, boneco). O vanilla cria um novo por copia, e o init() monta
+# todos os estados dele: 32 ms por boneco do Alonso, 5 ms por granada do Robot. Aqui volta o da
+# simulacao anterior do mesmo turno, se estiver inteiro, com o real copiado por cima.
+var ai_obj_reuse = true
+
+func _ai_take_objects(ghost):
+	var pool = {}
+	for x in ghost.objects.duplicate():
+		if not is_instance_valid(x) or x.disabled or x.is_queued_for_deletion() or not x.has_meta("ai_nodes"):
+			continue
+		var whole = true
+		for id in x.get_meta("ai_nodes"):
+			var n = instance_from_id(id)
+			if n == null or n.is_queued_for_deletion() or not n.is_inside_tree():
+				whole = false
+				break
+		if whole:
+			_ai_detach_obj(x)
+			ghost.objects.erase(x)
+			pool[x.obj_name] = x
+	return pool
+
+func _ai_node_ids(node, out):
+	for c in node.get_children():
+		out.append(c.get_instance_id())
+		_ai_node_ids(c, out)
+	return out
+
+func _ai_copy_objects(ghost, pool):
+	var made = []
+	for o in objects:
+		if not is_instance_valid(o) or o.disabled:
+			continue
+		if ai_trace != "":
+			ai_tr("copia: objeto " + _ai_tr_obj(o))
+		var full = o.state_machine.states_map
+		var x = pool.get(o.obj_name)
+		if x != null and x.filename == o.filename:
+			pool.erase(o.obj_name)
+			ai_copy_prof["n_reuse"] = ai_copy_prof.get("n_reuse", 0) + 1
+			var sm = x.state_machine
+			o.state_machine.states_map = _ai_slim_map(o, x)
+			for hb in x.hitboxes:
+				if hb.active:
+					hb.deactivate()
+			_ai_sync_history(o, x)
+			x.creator = null # o copy_to so escreve quando acha o par
+			# o change_state da copia sai do estado atual, como num objeto novo: sair do ultimo
+			# da simulacao passada rodaria o _exit dele (disable_at_end desliga o objeto)
+			sm.state.active = false
+			sm.state = sm.states_map[o.current_state().name]
+		else:
+			x = load(o.filename).instance()
+			x.set_meta("ai_nodes", _ai_node_ids(x, []))
+		x.obj_name = o.obj_name
+		ghost.on_object_spawned(x)
+		o.copy_to(x)
+		o.state_machine.states_map = full
+		made.append([o, x])
+	ai_copy_prof["n_obj"] = ai_copy_prof.get("n_obj", 0) + made.size()
+	for x in pool.values():
+		x.queue_free()
+	if not ai_obj_reuse:
+		return # controle do copy_check: objeto novo e copy_to vanilla, mais nada
+	# Depois de todos existirem (variavel que aponta pra outro objeto acha o par dela no ghost):
+	# o que o _enter da copia reescreveu, igual _ai_resync_fighters (com disable_at_end ele ate
+	# desliga o objeto), e o que o copy_to vanilla deixa de fora.
+	for pair in made:
+		var o = pair[0]
+		var x = pair[1]
+		_ai_sync_machine(o, x)
+		o._copy_state_variables_to(x)
+		_ai_copy_char_vars(o, x)
+		for i in range(o.hitboxes.size()):
+			if not o.hitboxes[i].active: # o vanilla so copia as ativas
+				o.hitboxes[i].copy_to(x.hitboxes[i])
+
+# Prova final da copia (lote, opts.fid: N): a cada N turnos roda no ghost da IA as jogadas que os
+# dois lados mandaram de verdade e compara, tick a tick, com o que o jogo fez depois. Evento "fid":
+# d = 1o tick com vida, estado ou posicao diferente (-1 = igual ate a jogada seguinte), sim e real =
+# o que cada um tinha nele. Unica medida que pega golpe no meio, objeto em campo e mod juntos.
+var _fid_every = 0
+var _fid_n = 0
+var _fid = null
+
+func _ai_fid_sig(g):
+	var out = []
+	for f in [g.p1, g.p2]:
+		var pos = f.get_pos()
+		out += [f.hp, f.current_state().state_name, pos.x, pos.y]
+	return out
+
+func _ai_fid_turn():
+	if _fid != null:
+		var rec = {"ev": "fid", "t": _fid.t, "act": _fid.act, "n": int(min(_fid.sim.size(), _fid.real.size())), "d": -1}
+		for i in range(rec.n):
+			if str(_fid.sim[i]) != str(_fid.real[i]):
+				rec.d = i
+				rec.sim = _fid.sim[i]
+				rec.real = _fid.real[i]
+				break
+		_ai_batch_ev(rec)
+		_fid = null
+	_fid_n += 1
+	var ghost = null
+	for c in get_children():
+		if is_instance_valid(c.get("ghost_game")):
+			ghost = c.ghost_game
+	if ghost == null or _fid_n % _fid_every != 0:
+		return
+	ReplayManager.resimulating = true
+	ai_copy_to_ghost(ghost, true, false)
+	var act = []
+	for pair in [[p1, ghost.p1], [p2, ghost.p2]]:
+		pair[1].queued_action = pair[0].queued_action
+		pair[1].queued_data = pair[0].queued_data
+		pair[1].queued_extra = pair[0].queued_extra
+		act += [pair[0].queued_action, str(pair[0].queued_data), pair[0].current_state().state_name]
+	_fid = {"t": current_tick, "act": act, "sim": [], "real": []}
+	for _i in range(60):
+		ghost.simulate_one_tick()
+		_fid.sim.append(_ai_fid_sig(ghost))
+	ReplayManager.resimulating = false
+
+# Auditoria da copia (lote, opts.copy_audit): o que saiu diferente do real logo depois de
+# copiar. {"1.variavel" ou "1.Estado.variavel": [real, ghost]}; vazio = copia fiel.
+func ai_copy_audit(ghost):
+	var out = {}
+	var pairs = [[p1, ghost.p1], [p2, ghost.p2]]
+	for o in objects:
+		if is_instance_valid(o) and not o.disabled:
+			var x = ghost.objs_map.get(o.obj_name)
+			if is_instance_valid(x):
+				pairs.append([o, x])
+			else:
+				out[o.filename.get_file() + ".falta"] = [o.obj_name, ""]
+	for pair in pairs:
+		var a = pair[0]
+		var b = pair[1]
+		var pre = str(a.id) + "." if a in [p1, p2] else a.filename.get_file().get_basename() + "."
+		var sa = a.current_state()
+		var sb = b.current_state()
+		var da = a.get_data().object_data # get_pos/get_vel leem o cache do ultimo update_data
+		var db = b.get_data().object_data
+		var va = {"_st": [sa.state_name, sa.current_tick], "_pos": [da.position_x, da.position_y], "_vel": [da.vel_x, da.vel_y],
+			"_face": a.get_facing_int(), "_ground": a.is_grounded(),
+			"_hist": _ai_hist(a), "_queue": a.state_machine.queued_states}
+		var vb = {"_st": [sb.state_name, sb.current_tick], "_pos": [db.position_x, db.position_y], "_vel": [db.vel_x, db.vel_y],
+			"_face": b.get_facing_int(), "_ground": b.is_grounded(),
+			"_hist": _ai_hist(b), "_queue": b.state_machine.queued_states}
+		for n in a.state_variables:
+			va[n] = a.get(n)
+			vb[n] = b.get(n)
+		for p in a.get_script().get_script_property_list():
+			if typeof(a.get(p.name)) in [TYPE_BOOL, TYPE_INT, TYPE_REAL, TYPE_STRING]:
+				va[p.name] = a.get(p.name)
+				vb[p.name] = b.get(p.name)
+		for i in range(a.hitboxes.size()):
+			va["_hb%d" % i] = [a.hitboxes[i].active, a.hitboxes[i].tick if a.hitboxes[i].active else 0, a.hitboxes[i].hit_objects]
+			vb["_hb%d" % i] = [b.hitboxes[i].active, b.hitboxes[i].tick if b.hitboxes[i].active else 0, b.hitboxes[i].hit_objects]
+			for p in a.hitboxes[i].get_script().get_script_property_list():
+				if typeof(a.hitboxes[i].get(p.name)) in [TYPE_BOOL, TYPE_INT, TYPE_REAL, TYPE_STRING]:
+					va["_hb%d.%s" % [i, p.name]] = a.hitboxes[i].get(p.name)
+					vb["_hb%d.%s" % [i, p.name]] = b.hitboxes[i].get(p.name)
+		for name in a.state_machine.states_map:
+			var x = a.state_machine.states_map[name]
+			var y = b.state_machine.states_map.get(name)
+			if y == null or x.get_script() == null:
+				continue
+			for p in x.get_script().get_script_property_list():
+				var v = x.get(p.name)
+				if typeof(v) in [TYPE_BOOL, TYPE_INT, TYPE_REAL, TYPE_STRING]:
+					va[str(name) + "." + p.name] = v
+					vb[str(name) + "." + p.name] = y.get(p.name)
+		for k in va:
+			if str(va[k]) != str(vb[k]):
+				out[pre + k] = [str(va[k]), str(vb[k])]
+	return out
+
+# Nao chamar o last_x_states() do vanilla: ele usa Array.reverse(), que so existe no Godot 4, e no
+# release metodo inexistente em tipo basico mata o processo (5 lutas de 5, build 149).
+func _ai_hist(f):
+	var out = []
+	for st in f.state_machine.states_stack:
+		out.append(st.name)
+	return out
 
 func ai_has_mod_char():
 	for f in [p1, p2]:
@@ -947,30 +1123,81 @@ func _ai_probe_airgrab(cfg):
 	_ai_probe_end(cfg, res)
 
 # Varredura golpe por golpe (lote, opts.probe = "sweep"; rodador: tools/batch/sweep.py).
-# Todo botao do P1, em ordem, forcado no ghost perto do P2, pelo mesmo
-# ai_copy_to_ghost da IA. Evento "sweep" ANTES de cada etapa: se o processo morrer,
-# o ultimo "sweep" sem "sweep_ok" diz qual golpe/posicao (sweep.py reabre em i+1).
+# Todo botao do P1, em ordem, forcado no ghost perto do P2, pelo mesmo ai_copy_to_ghost e
+# com as mesmas miras da IA. Evento "sweep" ANTES de cada etapa: se o processo morrer, o
+# ultimo "sweep" sem "sweep_ok" diz golpe/posicao/mira (sweep.py reabre em i+1).
 # opts:
 #   sweep_start  indice inicial (retomada depois de crash)
-#   sweep_ticks  ticks maximos por simulacao (padrao 60; para cedo, ver abaixo)
+#   sweep_ticks  ticks maximos por simulacao (padrao 60; para cedo, ver _ai_sweep_sim)
 #   sweep_only   lista de golpes (reproduzir um caso so)
-#   sweep_pos    lista de rotulos de posicao ("chao0", "ar25"...)
+#   sweep_pos    lista de rotulos de posicao ("chao10", "anti25"...)
+#   sweep_var    lista de miras (indice "v" do evento); vazio = ver _ai_sweep_pick
+#   sweep_aims   true = todas as miras em toda posicao
 #   sweep_copy   "auto" (o da IA) | "fast" (fast_copy_to sempre = antes do build 115) | "full"
+#   sweep_audit  true = anota em "stale" o que ficou diferente do real depois de cada copia
 #   sweep_all    true = testa golpe escondido no menu tambem (padrao: so o que a IA veria)
-# Alternador de posicao: P1 a esquerda do P2, 4 distancias x chao/ar. Cada golpe
-# para na 1a posicao que acerta (o crash procurado e no acerto).
+# Estados e angulos: grupo -> [y do P1, y do P2, distancias]. P1 a esquerda do P2; distancia
+# negativa = do outro lado. A mira 0 (a que mais aponta pro P2) para na 1a posicao que acerta
+# em cada grupo (o crash procurado e no acerto). Estado do P1 no meio de golpe: sweep_chain.
 # 0 px ficou de fora: os dois no mesmo ponto exato nao acontece em partida e o
-# Grab vanilla crasha em ThrowState._release (todo personagem, copia rapida e completa)
-const _SWEEP_DIST = [10, 25, 60, 120]
-const _SWEEP_ALT = [["chao", 0], ["ar", -60]]
+# Grab vanilla crasha em ThrowState._release (todo personagem, copia rapida e completa).
+# 300 e 450 so quando pedidas em sweep_pos: golpe que acerta alem do alcance do .tscn
+# (teleporte, hitbox movida por codigo) e que o corte da fase 1 descarta (reach_check.py).
+const _SWEEP_POS = {
+	"chao": [0, 0, [10, 25, 60, 120, 300, 450]],
+	"ar": [-60, -60, [10, 25, 60, 120, 300, 450]],
+	"anti": [0, -60, [25, 60]], # P2 no ar, P1 no chao
+	"cima": [-60, 0, [25, 60]], # P1 no ar, P2 no chao
+	"esq": [0, 0, [-25]], # P1 a direita, virado pra esquerda
+	"canto": [0, 0, [25]], # P2 encostado na parede
+	"defende": [0, 0, [25]], # P2 bloqueia fora do tempo
+	"apara": [0, 0, [25]], # P2 apara no tempo exato (lido do "defende", como a IA le)
+	"ataca": [0, 0, [25]], # P2 solta o golpe de chao mais rapido (pega o P1 no meio do golpe)
+	"contra": [0, 0, [25]], # P2 solta o mais lento (o P1 acerta durante o golpe dele)
+	"caido": [0, 0, [25]], # P2 derrubado (Knockdown)
+}
 
 func _ai_sweep_positions(only):
 	var out = []
-	for alt in _SWEEP_ALT:
-		for d in _SWEEP_DIST:
-			var label = alt[0] + str(d)
-			if only.empty() or label in only:
-				out.append([label, -d, alt[1]])
+	for grp in _SWEEP_POS:
+		var r = _SWEEP_POS[grp]
+		for d in r[2]:
+			var wall = stage_width if grp == "canto" else 0
+			var pos = {"label": grp + str(abs(d)), "grp": grp, "x1": wall - d, "y1": r[0], "x2": wall, "y2": r[1]}
+			if pos.label in only or (only.empty() and abs(d) < 300):
+				out.append(pos)
+	return out
+
+# poe os dois na posicao, parados e de frente um pro outro.
+# set_pos com int: float nao pega (posicao fica a da largada, -125/+125)
+func _ai_sweep_place(pos):
+	p1.set_pos(int(pos.x1), int(pos.y1))
+	p2.set_pos(int(pos.x2), int(pos.y2))
+	# menu lido no estado "Start" da largada escondia quase todo ataque de
+	# personagem de mod (Alonso: 224 escondidos, 0 acertos). Em partida a IA
+	# decide a partir do Wait.
+	_ai_sweep_wait(p1, pos.y1 < 0)
+	_ai_sweep_wait(p2, pos.y2 < 0)
+	p1.update_facing()
+	p2.update_facing()
+
+# Miras desta posicao: a 1a (a que mais aponta pro oponente) e uma ainda nao testada neste
+# golpe -- no fim todas passam uma vez, sem pagar miras x posicoes. Mais miras que posicoes:
+# sobra (sweep.py mostra quantas; sweep_aims testa todas).
+func _ai_sweep_pick(aims, seen, opts):
+	var out = [0]
+	if not opts.get("sweep_var", []).empty():
+		out = []
+		for v in opts.sweep_var:
+			if int(v) < aims.size():
+				out.append(int(v))
+	elif opts.get("sweep_aims", false):
+		out = range(aims.size())
+	elif not opts.get("sweep_real", false): # partida de verdade fica suja depois do 1o golpe
+		for v in range(1, aims.size()):
+			if not seen.has(str(aims[v])):
+				out.append(v)
+				break
 	return out
 
 func _ai_sweep(cfg):
@@ -989,10 +1216,20 @@ func _ai_sweep(cfg):
 		if game_started and is_instance_valid(p1) and p1.initialized and p2.initialized and is_instance_valid(ab) and ab.buttons.size() > 0 and is_waiting_on_player():
 			break
 		yield(get_tree(), "idle_frame")
+	# IA so de leitura (nunca decide: sinal desligado): a lista de miras que ela simula e o
+	# dado estatico que a fase 1 usa.
+	var ai = preload("res://EnemyAI/AIController.tscn").instance()
+	ai.ai_id = 1
+	add_child(ai)
+	disconnect("player_actionable", ai, "_start_decision_thread")
+	ai.target_player = p1
+	ai.AIM_FIRST = 1
 	var moves = []
+	var buttons = {}
 	for b in ab.buttons:
 		if not b.action_name in moves and (only.empty() or b.action_name in only):
 			moves.append(b.action_name)
+			buttons[b.action_name] = b
 	# inventario do kit: tipo (CharState.ActionType), chao/ar (AirType), barras de
 	# super, categorias de cancelamento -- o relatorio do sweep.py agrupa por isso
 	var kit = {}
@@ -1005,7 +1242,8 @@ func _ai_sweep(cfg):
 					cats.append(c)
 		kit[mv] = {"type": ks.get("type") if ks else null, "air": ks.get("air_type") if ks else null,
 			"super": ks.get("super_level_") if ks else null, "title": ks.get("title") if ks else null,
-			"air_move": ks.get("uses_air_movement") if ks else null, "cats": cats}
+			"air_move": ks.get("uses_air_movement") if ks else null, "cats": cats,
+			"static": ai._state_frame_data(ks, p1), "adv": ai._state_advance(ks)}
 	_ai_batch_ev({"ev": "sweep_list", "n": moves.size(), "moves": moves, "copy_mode": copy_mode, "kit": kit})
 	_ai_batch_ev(_ai_kit_dump(p1, ab))
 	# Stand do Diavolo: comandos do Stand so existem com ele em campo
@@ -1016,13 +1254,10 @@ func _ai_sweep(cfg):
 			p1.get_kc().init()
 		_ai_batch_ev({"ev": "sweep_ok", "i": -1, "move": "spawn_kc", "pos": "setup", "skip": true, "hit": false})
 	p1.set("summonCanTP", true)
-	var ghost = load("res://Game.tscn").instance()
-	ghost.is_ghost = true
-	ghost.visible = false
-	main_node.find_node("GhostViewport").add_child(ghost)
-	ghost.start_game(true, main_node.match_data)
-	ghost.ghost_speed = 100
-	ghost.ghost_freeze = false
+	# o ghost da propria IA: mesma criacao (viewport, prediction, sem _process) da decisao
+	ai.ghost_viewport = ai._new_ghost_viewport()
+	ai.setup_ghost_game()
+	var ghost = ai.ghost_game
 	var extra = {"DI": {"x": 0, "y": 0}, "feint": false, "prediction": -1, "reverse": false}
 	# painel extra (opts.sweep_xkey): padroes do painel do personagem + a opcao
 	# xkey trocada ("" = so os padroes, base de comparacao). Ver _ai_sweep_flip.
@@ -1043,92 +1278,161 @@ func _ai_sweep(cfg):
 	if opts.get("sweep_ctx"):
 		n_hit = _ai_sweep_ctx(opts.sweep_ctx, start, ghost, copy_mode, extra, ticks)
 		moves = opts.sweep_ctx
+	var foe = _ai_sweep_foe(ai)
+	var menu = {} # posicao -> golpes visiveis (vale pra todo golpe: uma leitura por posicao)
 	for i in range(start, moves.size() if not (opts.get("sweep_chain") or opts.get("sweep_ctx")) else 0):
 		var mv = moves[i]
 		var st = p1.state_machine.get_node_or_null(mv)
-		# montar o painel tambem pode matar o processo: pos "data" no culpado
-		_ai_batch_ev({"ev": "sweep", "i": i, "move": mv, "pos": "data"})
-		var data = _ai_sweep_data(st)
-		_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": "data", "skip": true, "hit": false, "data": str(data).left(80)})
-		var hit_alt = {}
+		var unl = opts.get("sweep_unlock", {}).get(mv)
+		var grp_hit = {}
+		var hidden = {}
+		var seen = {} # miras ja testadas
+		var guard = {} # mira -> parry no tempo certo, lido no grupo "defende"
 		for pos in positions:
-			if hit_alt.has(pos[2]):
-				continue
-			# set_pos com int: float nao pega (posicao fica a da largada, -125/+125)
-			p1.set_pos(int(pos[1]), int(pos[2]))
-			p2.set_pos(0, int(pos[2]))
-			# menu lido no estado "Start" da largada escondia quase todo ataque de
-			# personagem de mod (Alonso: 224 escondidos, 0 acertos). Em partida a IA
-			# decide a partir do Wait.
-			_ai_sweep_wait(p1, pos[2] < 0)
-			_ai_sweep_wait(p2, pos[2] < 0)
-			var unl = opts.get("sweep_unlock", {}).get(mv)
+			_ai_sweep_place(pos)
 			if unl != null:
 				_ai_sweep_unlock(p1, mv, unl)
-			if not test_hidden and not _ai_sweep_visible(ab, mv):
-				_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": pos[0], "skip": true, "hidden": true, "hit": false, "why": _ai_sweep_why(p1, mv)})
+			var air = pos.y1 < 0
+			if unl != null or not menu.has(pos.label):
+				menu[pos.label] = _ai_sweep_shown(ab)
+			if not test_hidden and not mv in menu[pos.label]:
+				if not hidden.has(air):
+					hidden[air] = true
+					_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": pos.label, "skip": true, "hidden": true, "hit": false, "why": _ai_sweep_why(p1, mv)})
 				continue
-			_ai_batch_ev({"ev": "sweep", "i": i, "move": mv, "pos": pos[0]})
-			# sweep_real: simula na partida real (sem ghost) -- separa bug do
-			# personagem (crasha nos dois) de divergencia da copia (so no ghost)
-			var real = opts.get("sweep_real", false)
-			var copy = "real" if real else _ai_sweep_copy(ghost, copy_mode)
-			if real:
-				ghost = self
-			var e = ghost.p1
-			var o = ghost.p2
-			# set(): campo ausente nao vira erro de script (que abortaria a varredura)
-			e.set("supers_available", 9)
-			e.set("super_meter", 999)
-			if unl != null:
-				_ai_sweep_unlock(e, mv, unl)
-			var gst = e.state_machine.get_node_or_null(mv)
-			if gst == null or (gst.has_method("is_usable") and not gst.is_usable()):
-				_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": pos[0], "copy": copy, "skip": true, "hit": false})
-				continue
-			e.queued_action = mv
-			e.queued_data = data
-			e.queued_extra = extra
-			o.queued_action = "Continue"
-			o.queued_data = null
-			var hp0 = o.hp
-			var diag = {"e0": [e.get_pos().x, e.get_pos().y], "o0": [o.get_pos().x, o.get_pos().y]}
-			# para cedo: 10 ticks depois do acerto (o callback que crasha ja rodou)
-			# ou quando o P1 fica livre de novo (golpe acabou sem acertar)
-			var hit_t = -1
-			var sim_t = 0
-			# igual a IA (AIController liga isso na sim): sem ele ThrowState._release
-			# chama release_sfx_player.play() com o player ainda nulo (nasce deferred)
-			ReplayManager.resimulating = true
-			# encadeamento: menu lido dentro do golpe (cancelavel, hit-cancel, busy)
-			# menos o menu parado = o que so existe depois dele; "self" = repete
-			var base = _ai_sweep_menu(e)
-			var reach = {}
-			for t in range(ticks):
-				ghost.simulate_one_tick()
-				sim_t = t + 1
-				if t == 1:
-					diag["st"] = e.current_state().name
-				if not e.current_state().name in ["Wait", "Fall", "Landing"] and (e.state_interruptable or e.state_hit_cancellable or e.busy_interrupt):
-					for n in _ai_sweep_menu(e):
-						reach[n] = true
-				if hit_t < 0 and o.hp < hp0:
-					hit_t = t
-				if hit_t >= 0 and t - hit_t >= 10:
-					break
-				if hit_t < 0 and t >= 3 and (e.state_interruptable or e.dummy_interruptable):
-					break
-			var hit = o.hp < hp0
-			ReplayManager.resimulating = false
-			_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": pos[0], "copy": copy, "hit": hit,
-				"dmg": hp0 - o.hp, "ticks": sim_t, "hit_t": hit_t, "diag": diag,
-				"next": _ai_sweep_new(reach, base), "self": reach.has(mv)})
-			# para no 1o acerto de cada altura: chao e ar sao testados os dois
-			if hit:
-				n_hit += 1
-				hit_alt[pos[2]] = true
+			# montar o painel tambem pode matar o processo: pos "data" no culpado
+			_ai_batch_ev({"ev": "sweep", "i": i, "move": mv, "pos": "data"})
+			var aims = ai._variants_for(buttons[mv], {}, 1)
+			var uniq = {}
+			for a in aims:
+				uniq[str(a)] = true
+			_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": mv, "pos": "data", "skip": true, "hit": false, "n": uniq.size(), "raw": aims.size()})
+			for v in _ai_sweep_pick(aims, seen, opts):
+				if (v == 0 and grp_hit.has(pos.grp)) or (pos.grp == "apara" and not guard.has(v)):
+					continue
+				seen[str(aims[v])] = true
+				# "Parry" e marcador que so o get_block_data resolve: vale o padrao do painel
+				var data = aims[v]
+				if data is String and data == "Parry":
+					data = _ai_sweep_data(st)
+				_ai_batch_ev({"ev": "sweep", "i": i, "move": mv, "pos": pos.label, "v": v})
+				# sweep_real: simula na partida real (sem ghost) -- separa bug do
+				# personagem (crasha nos dois) de divergencia da copia (so no ghost)
+				var real = opts.get("sweep_real", false)
+				var copy = "real" if real else _ai_sweep_copy(ghost, copy_mode)
+				if real:
+					ghost = self
+				var r = {"ev": "sweep_ok", "i": i, "move": mv, "pos": pos.label, "v": v, "copy": copy, "data": str(data).left(200)}
+				if opts.get("sweep_audit", false) and not real:
+					r["stale"] = ai_copy_audit(ghost).keys()
+				var e = ghost.p1
+				# set(): campo ausente nao vira erro de script (que abortaria a varredura)
+				e.set("supers_available", 9)
+				e.set("super_meter", 999)
+				if unl != null:
+					_ai_sweep_unlock(e, mv, unl)
+				var gst = e.state_machine.get_node_or_null(mv)
+				if gst == null or (gst.has_method("is_usable") and not gst.is_usable()):
+					r["skip"] = true
+					r["hit"] = false
+					_ai_batch_ev(r)
+					continue
+				_ai_sweep_foe_acts(ghost.p2, pos.grp, guard.get(v), foe, extra)
+				_ai_sweep_sim(ghost, mv, data, extra, ticks, r)
+				if pos.grp == "defende" and ghost.p2.ghost_blocked_melee_attack != -1:
+					guard[v] = {"Block Height": {"y": 1 if ghost.p2.ghost_wrong_block == "Low" else 0},
+						"Melee Parry Timing": {"count": int(max(1, ghost.p2.ghost_blocked_melee_attack))}}
+				_ai_batch_ev(r)
+				if r.hit:
+					n_hit += 1
+					if v == 0:
+						grp_hit[pos.grp] = true
 	_ai_probe_end(cfg, {"match_id": cfg.get("match_id"), "build": _BUILD_TAG, "p1": cfg.p1, "p2": cfg.p2,
 		"probe": "sweep", "winner": -1, "hp": {}, "seats": {}, "n": moves.size(), "start": start, "hits": n_hit})
+
+# Golpes de chao do P2 que alcancam 25 px (o mais rapido e o mais lento), com o dado padrao
+# do painel dele.
+func _ai_sweep_foe(ai):
+	var none = {"name": "Continue", "data": null, "startup": 0}
+	var out = {"ataca": none, "contra": none}
+	for cs in p2.action_cancels.get("GroundedAttack", []):
+		var info = ai._state_frame_data(cs, p2)
+		if info.damage <= 0 or info.reach < 25 or cs.state_name == "Grab":
+			continue
+		var m = {"name": cs.state_name, "startup": info.startup}
+		if out.ataca == none or m.startup < out.ataca.startup:
+			out.ataca = m
+		if m.startup > out.contra.startup:
+			out.contra = m
+	for k in out:
+		out[k]["data"] = _ai_sweep_data(p2.state_machine.get_node_or_null(out[k].name), p2)
+	_ai_batch_ev({"ev": "sweep_foe", "ataca": out.ataca.name, "contra": out.contra.name})
+	return out
+
+# O que o P2 faz no turno testado (parado nos grupos de posicao)
+func _ai_sweep_foe_acts(o, grp, guard, foe, extra):
+	o.queued_action = "Continue"
+	o.queued_data = null
+	match grp:
+		"defende", "apara":
+			o.queued_action = "ParryHigh"
+			# sem tempo conhecido, o mesmo bloqueio que get_block_data da IA usa pra medir
+			o.queued_data = guard if guard else {"Block Height": {"y": 0}, "Melee Parry Timing": {"count": 19}}
+			o.queued_extra = null
+		"ataca", "contra":
+			o.queued_action = foe[grp].name
+			o.queued_data = foe[grp].data
+			o.queued_extra = extra
+		"caido":
+			o.change_state("Knockdown")
+
+# Uma simulacao, pelo resultado em r: hit/dmg (no P2), dmg_me (no P1), blk (tick em que o P2
+# bloqueou, -1 = nao), diag (posicoes de largada e estado dos dois no 2o tick).
+func _ai_sweep_sim(ghost, mv, data, extra, ticks, r):
+	var e = ghost.p1
+	var o = ghost.p2
+	e.queued_action = mv
+	e.queued_data = data
+	e.queued_extra = extra
+	var hp0 = o.hp
+	var hp_me = e.hp
+	var diag = {"e0": [e.get_pos().x, e.get_pos().y], "o0": [o.get_pos().x, o.get_pos().y], "face": e.get_facing_int()}
+	# para cedo: 10 ticks depois do acerto (o callback que crasha ja rodou)
+	# ou quando o P1 fica livre de novo (golpe acabou sem acertar)
+	var hit_t = -1
+	var sim_t = 0
+	# igual a IA (AIController liga isso na sim): sem ele ThrowState._release
+	# chama release_sfx_player.play() com o player ainda nulo (nasce deferred)
+	ReplayManager.resimulating = true
+	# encadeamento: menu lido dentro do golpe (cancelavel, hit-cancel, busy)
+	# menos o menu parado = o que so existe depois dele; "self" = repete
+	var base = _ai_sweep_menu(e)
+	var reach = {}
+	for t in range(ticks):
+		ghost.simulate_one_tick()
+		sim_t = t + 1
+		if t == 1:
+			diag["st"] = e.current_state().name
+			diag["ost"] = o.current_state().name
+		if not e.current_state().name in ["Wait", "Fall", "Landing"] and (e.state_interruptable or e.state_hit_cancellable or e.busy_interrupt):
+			for n in _ai_sweep_menu(e):
+				reach[n] = true
+		if hit_t < 0 and o.hp < hp0:
+			hit_t = t
+		if hit_t >= 0 and t - hit_t >= 10:
+			break
+		if hit_t < 0 and t >= 3 and (e.state_interruptable or e.dummy_interruptable):
+			break
+	ReplayManager.resimulating = false
+	r["hit"] = o.hp < hp0
+	r["dmg"] = hp0 - o.hp
+	r["dmg_me"] = hp_me - e.hp
+	r["blk"] = o.ghost_blocked_melee_attack
+	r["ticks"] = sim_t
+	r["hit_t"] = hit_t
+	r["diag"] = diag
+	r["next"] = _ai_sweep_new(reach, base)
+	r["self"] = reach.has(mv)
 
 # Auditoria do kit (tools/analysis/kit_audit.py): o personagem inteiro, nao so o
 # que tem botao. Todo estado da state_machine com tipo/ar/barras/menu e as
@@ -1146,7 +1450,7 @@ func _ai_kit_dump(f, ab):
 			"busy_into": st.get("busy_interrupt_into"), "busy_type": st.get("busy_interrupt_type"),
 			"usable": st.is_usable() if st.has_method("is_usable") else null,
 			"stance": st.allowed_in_stance() if st.has_method("allowed_in_stance") else null,
-			"script": st.get_script().resource_path.get_file() if st.get_script() else ""}
+			"script": st.get_script().resource_path if st.get_script() else ""}
 	var cancels = {}
 	for c in f.action_cancels:
 		cancels[c] = []
@@ -1183,6 +1487,7 @@ func _ai_kit_dump(f, ab):
 # de contexto: Hold sem ninguem agarrado).
 func _ai_sweep_chain(pairs, start, ab, ghost, copy_mode, extra, positions, ticks, force = false):
 	var n_hit = 0
+	var menu = {}
 	for i in range(start, pairs.size()):
 		var a_mv = pairs[i][0]
 		var b_mv = pairs[i][1]
@@ -1193,16 +1498,15 @@ func _ai_sweep_chain(pairs, start, ab, ghost, copy_mode, extra, positions, ticks
 		_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": "data", "skip": true, "hit": false})
 		var hit_alt = {}
 		for pos in positions:
-			if hit_alt.has(pos[2]):
+			if hit_alt.has(pos.grp) or not pos.grp in ["chao", "ar"]:
 				continue
-			p1.set_pos(int(pos[1]), int(pos[2]))
-			p2.set_pos(0, int(pos[2]))
-			_ai_sweep_wait(p1, pos[2] < 0)
-			_ai_sweep_wait(p2, pos[2] < 0)
-			if not force and not _ai_sweep_visible(ab, a_mv):
-				_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": pos[0], "skip": true, "hidden": true, "hit": false})
+			_ai_sweep_place(pos)
+			if not menu.has(pos.grp):
+				menu[pos.grp] = _ai_sweep_shown(ab)
+			if not force and not a_mv in menu[pos.grp]:
+				_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": pos.label, "skip": true, "hidden": true, "hit": false})
 				continue
-			_ai_batch_ev({"ev": "sweep", "i": i, "move": label, "pos": pos[0]})
+			_ai_batch_ev({"ev": "sweep", "i": i, "move": label, "pos": pos.label})
 			var copy = _ai_sweep_copy(ghost, copy_mode)
 			var e = ghost.p1
 			var o = ghost.p2
@@ -1210,7 +1514,7 @@ func _ai_sweep_chain(pairs, start, ab, ghost, copy_mode, extra, positions, ticks
 			e.set("super_meter", 999)
 			if force:
 				if e.state_machine.get_node_or_null(a_mv) == null:
-					_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": pos[0], "skip": true, "hit": false})
+					_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": pos.label, "skip": true, "hit": false})
 					continue
 				e.change_state(a_mv)
 			else:
@@ -1260,13 +1564,13 @@ func _ai_sweep_chain(pairs, start, ab, ghost, copy_mode, extra, positions, ticks
 					break
 			ReplayManager.resimulating = false
 			var hit = hit_t >= 0
-			_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": pos[0], "copy": copy, "hit": hit,
+			_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": pos.label, "copy": copy, "hit": hit,
 				"chain": {"freed": inj_t >= 0, "entered": entered, "dmg_a": (hp0 - hp_b) if hp_b >= 0 else hp0 - o.hp,
 					"dmg_b": (hp_b - o.hp) if hp_b >= 0 else 0, "inj_t": inj_t, "trace": trace if force else null},
 				"ticks": sim_t, "hit_t": hit_t})
 			if hit:
 				n_hit += 1
-				hit_alt[pos[2]] = true
+				hit_alt[pos.grp] = true
 	return n_hit
 
 # Contexto de batalha (opts.sweep_ctx = [B, ...]): golpe que so existe numa
@@ -1409,7 +1713,7 @@ func _ai_sweep_wait(f, air = false):
 	if f.current_state().name != want and f.state_machine.get_node_or_null(want) != null:
 		f.change_state(want)
 
-# Recurso/postura (opts.sweep_unlock = {golpe: {var: valor}}, de
+# Recurso/postura (opts.sweep_unlock = {golpe: {var: valor ou ["min"|"max", n]}}, de
 # tools/analysis/unlock_map.py lendo o is_usable): poe no lutador o que libera o
 # golpe. So muda var bool/int/float do mesmo tipo (boulder_projectile e objeto:
 # por true ali crasharia). Postura: stance = 1a de allowed_stances. So teste.
@@ -1417,6 +1721,11 @@ func _ai_sweep_unlock(f, mv, unl):
 	for k in unl:
 		var cur = f.get(k)
 		var v = unl[k]
+		if typeof(v) == TYPE_ARRAY: # ["min" | "max", n ou nome de outra var]: so mexe no que nao cumpre
+			var lim = f.get(v[1]) if typeof(v[1]) == TYPE_STRING else v[1]
+			if not typeof(cur) in [TYPE_INT, TYPE_REAL] or not typeof(lim) in [TYPE_INT, TYPE_REAL]:
+				continue
+			v = max(cur, lim) if v[0] == "min" else min(cur, lim)
 		if typeof(cur) == TYPE_BOOL and typeof(v) == TYPE_BOOL:
 			f.set(k, v)
 		elif typeof(cur) in [TYPE_INT, TYPE_REAL] and typeof(v) in [TYPE_INT, TYPE_REAL]:
@@ -1462,24 +1771,25 @@ func _ai_sweep_why(f, mv):
 		"stance": cs.allowed_in_stance() if cs and cs.has_method("allowed_in_stance") else null,
 		"ground": f.is_grounded()}
 
-func _ai_sweep_visible(ab, mv):
+func _ai_sweep_shown(ab):
 	if ab.get("fighter") != null and is_instance_valid(ab.fighter):
 		ab.update_buttons(false)
+	var out = []
 	for b in ab.buttons:
-		if b.action_name == mv and b.is_visible():
-			return true
-	return false
+		if b.is_visible():
+			out.append(b.action_name)
+	return out
 
 # data padrao do painel do golpe, montado como a IA monta
 # (AIController.activate_action_ui_data: fighter + na arvore + fighter_update).
 # Painel solto, sem fighter, deu data nula (Roll do Ninja: RollStartup._frame_2
 # le a direcao -> crash) e crash no proprio get_data (StickyBomb).
-func _ai_sweep_data(st):
+func _ai_sweep_data(st, f = null):
 	if st == null or st.get("data_ui_scene") == null:
 		return null
 	var node = st.data_ui_scene.instance()
 	if node is ActionUIData:
-		node.fighter = p1
+		node.fighter = f if f != null else p1
 		add_child(node)
 		node.fighter_update()
 	var d = node.get_data() if node.has_method("get_data") else null
@@ -1495,7 +1805,7 @@ func _ai_probe_end(cfg, res):
 
 # Code for faster deep copy
 
-func fast_copy_to(game:Game):
+func fast_copy_to(game:Game, pool = {}):
 	if not game_started:
 		return
 
@@ -1539,22 +1849,14 @@ func fast_copy_to(game:Game):
 	# Godot to auto-rename the next eval's clone ("3" -> "@3@73588"), breaking
 	# the key-based hitbox lookups ("3_HB_0") and crashing. Detach now, free at
 	# frame end.
-	var pool = {}
 	for object in game.objects.duplicate():
 		if is_instance_valid(object):
-			if ai_obj_reuse and not object.is_queued_for_deletion():
-				_ai_detach_obj(object)
-				pool[object.obj_name] = object
-				continue
 			if object.get_parent():
 				object.get_parent().remove_child(object)
 			object.queue_free()
-	ai_copy_prof["n_fx"] = ai_copy_prof.get("n_fx", 0) + game.effects.size()
 	for fx in game.effects:
-		if is_instance_valid(fx):
-			# particula filha de objeto reaproveitado vai junto com ele
-			if not pool.empty() and fx.get_parent() and pool.values().has(fx.get_parent().get_parent()):
-				continue
+		# particula de objeto reaproveitado (fora da arvore, com pai) vai junto com ele
+		if is_instance_valid(fx) and (fx.is_inside_tree() or not fx.get_parent()):
 			if fx.get_parent():
 				fx.get_parent().remove_child(fx)
 			fx.queue_free()
@@ -1564,55 +1866,17 @@ func fast_copy_to(game:Game):
 	game.objs_map.clear()
 	game.objs_map["P1"] = game.p1
 	game.objs_map["P2"] = game.p2
-	_ai_prof("o_clean", _t)
 	# ponytail: mirror vanilla copy_to — sync the monotonic spawn counter and
 	# preserve obj_name, else on_object_spawned renumbers clones on the reused
 	# ghost ("3" becomes "4") and state hitbox lookups ("3_HB_0") crash.
 	game.objs_spawned_count = objs_spawned_count
-	for object in objects:
-		if is_instance_valid(object):
-			if not object.disabled:
-				var _to = OS.get_ticks_usec()
-				if ai_trace != "":
-					ai_tr("copia: objeto " + _ai_tr_obj(object))
-				var new_obj = pool.get(object.obj_name)
-				if new_obj != null and new_obj.filename == object.filename:
-					pool.erase(object.obj_name)
-					_ai_reset_reused(new_obj)
-					ai_copy_prof["n_reuse"] = ai_copy_prof.get("n_reuse", 0) + 1
-				else:
-					new_obj = load(object.filename).instance()
-				new_obj.obj_name = object.obj_name
-				game.on_object_spawned(new_obj)
-				_ai_prof("o_new", _to)
-				_to = OS.get_ticks_usec()
-				if ai_obj_fast and _ai_can_fast_copy(object):
-					_ai_object_fast_copy(object, new_obj)
-				else:
-					object.copy_to(new_obj)
-				_ai_prof("o_copy", _to)
-				ai_copy_prof["n_obj"] = ai_copy_prof.get("n_obj", 0) + 1
-			else :
-				game.objs_map[str(game.objs_map.size() + 1)] = null
-	for leftover in pool.values():
-		leftover.queue_free()
+	_ai_copy_objects(game, pool)
+	_ai_resync_fighters(game)
 	game.camera.limit_left = camera.limit_left
 	game.camera.limit_right = camera.limit_right
 	_ai_prof("objs", _t)
 	_ai_prof("total", _t_all)
 
-# ponytail: EnemyLocalCoop ja pagou por este crash (ESTADO_ATUAL sec 2/11.8/12.1)
-# -- fast_copy_to acima (linha ~228, herdada do workshop tal e qual) planta um
-# NIL no objs_map pra cada objeto descartado no clone. Se algum _tick andar
-# esse dict sem guarda de nulo (GrapplingHook e o caso ja provado, mas
-# qualquer state pode fazer o mesmo), um NIL().update_data() mata o processo
-# sem erro de script (Godot 3.5.1 release, guarda de nulo so existe em
-# DEBUG_ENABLED). EnemyAI nunca teve essa mitigacao -- crash de 2026-07-23
-# (sem dump, mas mesma classe: morre no meio do tick, sem marcador de saida
-# limpa) e o motivo de portar agora. Chokepoint unico pros 3 caminhos
-# (partida real, ghost_tick, AIController chamando direto): simulate_one_tick,
-# porque o ghost recebe este mesmo script via
-# set_script(Global.current_game.get_script()) (AIController.gd:1442).
 # EM DESENVOLVIMENTO (desligado, ver ModOptions.gd). Revelacao da jogada da IA. A IA arma
 # com ai_reveal_arm ao travar o painel; quando os 2 lados ja escolheram
 # (vanilla is_waiting_on_player() == false) o turno segura REVEAL_MS com o
@@ -1768,7 +2032,11 @@ func simulate_one_tick():
 	if ai_trace != "":
 		ai_tr(("ghost " if is_ghost else "REAL ") + str(current_tick) + " " + _ai_tr_state())
 	_ai_fix_objs_map_nulls()
+	if _fid_every > 0 and not is_ghost and (p1.queued_action != null or p2.queued_action != null):
+		_ai_fid_turn()
 	.simulate_one_tick()
+	if _fid != null:
+		_fid.real.append(_ai_fid_sig(self))
 	ai_tr("fim do tick")
 	if _observer:
 		_observer.on_tick()
@@ -1790,24 +2058,35 @@ func undo(cut = true):
 # chama copy_to, entao no ghost ela ficava no valor inicial. Diavolo: kingCrimsonID
 # null no ghost, get_kc() nulo, todo comando do Stand virava nada na sim.
 # Copia as variaveis de script declaradas abaixo de BaseChar.gd, so valores
-# (referencia a no apontaria pro jogo real). Lista em cache por script.
+# (referencia a no apontaria pro jogo real). Em objeto a base e BaseObj.gd: o anjo do Archangel
+# e o canhao do Delta tem `hp` proprio, nome que o BaseChar tambem usa (§97). Em estado, e a
+# classe de estado: variavel que nasce nula fica fora do property_list e o copy_to nao leva
+# (WallSlam.dir, gravada no quadro 0: com a da sim passada a vitima ia pra parede oposta).
+# Lista em cache por cena (a mesma .gd serve a cenas com extra_state_variables diferentes, 10
+# casos em mods); estado nao tem cena, vai por script.
 var _ai_char_var_cache = {}
 var ai_char_vars = false
 
 func _ai_char_var_names(f):
-	var sc = f.get_script()
-	if _ai_char_var_cache.has(sc):
-		return _ai_char_var_cache[sc]
+	var st = f is ObjectState
+	var key = f.get_script() if st else f.filename
+	if _ai_char_var_cache.has(key):
+		return _ai_char_var_cache[key]
+	var path = "res://characters/BaseChar.gd" if f is Fighter else "res://obj/BaseObj.gd"
+	if st:
+		path = "res://characters/states/CharState.gd" if f is CharacterState else "res://ObjectState.gd"
 	var base = {}
-	var bc = load("res://characters/BaseChar.gd")
-	if bc != null:
-		for p in bc.get_script_property_list():
+	for p in load(path).get_script_property_list():
+		# export = parametro do personagem que o copy_to vanilla nao leva e mod muda no meio da luta
+		# (damage_taken_modifier do Seigen, num_feints do Delta): sem copiar, valia o da sim passada
+		if not (p.usage & PROPERTY_USAGE_EDITOR or p.name in ["sadness_enabled", "extremely_turbo_mode", "MAX_HEALTH", "queued_state"]):
 			base[p.name] = true
+	var done = f.property_list if st else f.state_variables # o que a copia normal ja leva
 	var names = []
-	for p in sc.get_script_property_list():
-		if not base.has(p.name) and not p.name in f.state_variables:
+	for p in f.get_script().get_script_property_list():
+		if not base.has(p.name) and not p.name in done:
 			names.append(p.name)
-	_ai_char_var_cache[sc] = names
+	_ai_char_var_cache[key] = names
 	return names
 
 func _ai_copy_char_vars(src, dst):
@@ -1816,13 +2095,16 @@ func _ai_copy_char_vars(src, dst):
 	for n in _ai_char_var_names(src):
 		var v = src.get(n)
 		var t = typeof(v)
-		if t == TYPE_OBJECT:
-			# objeto do jogo (tem obj_name): aponta pro equivalente do ghost
-			var m = _ai_ghost_obj(v, dst)
+		var cur = dst.get(n)
+		if t == TYPE_OBJECT or (t == TYPE_NIL and typeof(cur) == TYPE_OBJECT):
+			# objeto do jogo (tem obj_name): aponta pro equivalente do ghost. Sem
+			# equivalente, o ghost nao pode ficar com o objeto da sim anterior: a
+			# copia ja liberou ele. No proprio do personagem (sem obj_name) fica.
+			var m = _ai_ghost_obj(v, dst) if t == TYPE_OBJECT else null
 			if m != null:
 				dst.set(n, m)
-			continue
-		if t == TYPE_NIL and dst.get(n) is Object:
+			elif typeof(cur) == TYPE_OBJECT and (not is_instance_valid(cur) or cur.get("obj_name") != null):
+				dst.set(n, null)
 			continue
 		if v is Array and _ai_has_object(v):
 			# lista de objetos do jogo (Alonso dolls): troca cada um pelo do ghost,
@@ -1854,9 +2136,10 @@ func _ai_copy_char_vars(src, dst):
 			dst.set(n, v)
 
 func _ai_ghost_obj(o, dst):
-	if not is_instance_valid(o) or o.get("obj_name") == null or dst.get("objs_map") == null:
+	var who = dst.host if dst is ObjectState else dst
+	if not is_instance_valid(o) or o.get("obj_name") == null or who.get("objs_map") == null:
 		return null
-	var m = dst.objs_map.get(o.obj_name)
+	var m = who.objs_map.get(o.obj_name)
 	return m if is_instance_valid(m) else null
 
 func _ai_has_object(c) -> bool:
@@ -1884,6 +2167,11 @@ func on_object_spawned(obj: BaseObj):
 	if is_ghost and not _ai_online():
 		_ai_ready_audio(obj)
 
+# NIL no objs_map + _tick que anda o dict sem guarda de nulo (GrapplingHook) =
+# NIL.update_data(), que mata o processo sem erro de script no release (Godot 3.5;
+# ESTADO_ATUAL sec 2/11.8/12.1). Quem plantava era o fast_copy_to do Workshop, ate o
+# build 133 (§95); isto fica pra mod que grave nulo. Chamado no simulate_one_tick, por
+# onde passam a partida real, o ghost_tick e o AIController.
 func _ai_fix_objs_map_nulls():
 	var stand_in = null
 	for key in objs_map.keys():
@@ -1944,25 +2232,15 @@ func fighter_fast_copy(copy_from:Fighter, copy_target:Fighter):
 	# o golpe em andamento voltava pro default no ghost. Observador, 10 partidas:
 	# oponente ocupado no meio de golpe (PistolWhip f9, ImpaleTeleport f11...),
 	# sim previa 0 de dano tomado e o real foi 33-203 (6/156 turnos, 586 hp).
-	# So o state atual: barato. Todos de novo se o erro sobrar em state anterior.
-	current_state.copy_to(copy_target.current_state())
+	# §97: sobrou: variavel de state ja saido (parried_last, fallback_state...) ficava da sim
+	# anterior e _previous_state() le isso. Vai todo state que nao bate: entrar, andar e sair
+	# mudam um dos 3 ticks. Quem e escrito parado esta em _AI_TOUCHED.
+	var map = _ai_slim_map(copy_from, copy_target)
+	for n in map:
+		map[n].copy_to(copy_target.state_machine.states_map[n])
 
-	
-	# I'm pretty sure this loop is never actually used, but it sure does take a while....
-	
-	#for state in copy_target.state_machine.states_map:
-	#	copy_from.state_machine.states_map[state].copy_to(copy_target.state_machine.states_map[state]) 
-	
-
-	# ponytail: fighter_fast_copy is now called repeatedly on a reused ghost
-	# fighter (not a fresh one), so these must clear before repopulating or
-	# they grow unbounded every call and eventually crash the ghost sim.
 	_ai_prof("f_state", _t)
 	_t = OS.get_ticks_usec()
-	copy_target.state_machine.states_stack.clear()
-	for state in copy_from.state_machine.states_stack:
-		copy_target.state_machine.states_stack.append(copy_target.state_machine.states_map[state.name])
-
 	copy_target.current_state().current_tick = current_state.current_tick
 
 	
@@ -2000,12 +2278,6 @@ func fighter_fast_copy(copy_from:Fighter, copy_target:Fighter):
 
 
 
-	copy_target.state_machine.queued_states.clear()
-	copy_target.state_machine.queued_data.clear()
-	for state in copy_from.state_machine.queued_states:
-		copy_target.state_machine.queued_states.append(state)
-	for datum in copy_from.state_machine.queued_data:
-		copy_target.state_machine.queued_data.append(datum)
 	_ai_prof("f_chara", _t)
 
 	_t = OS.get_ticks_usec()
@@ -2047,195 +2319,3 @@ func fighter_fast_copy(copy_from:Fighter, copy_target:Fighter):
 
 	copy_target.update_data()
 	_ai_prof("f_tail", _t)
-
-
-
-func fast_start_game(singleplayer:bool, match_data:Dictionary):
-	self.match_data = match_data
-	
-	if match_data.has("spectating"):
-		spectating = match_data.spectating
-		if is_ghost:
-			spectating = false
-			
-	# Problem: The game is freed each time and these with it, even if they're stored in the controller
-	# The time is spent in .instance()
-	if Global.name_paths.has(match_data.selected_characters[1]["name"]):
-		p1 = load(Global.name_paths[match_data.selected_characters[1]["name"]]).instance()
-	else :
-		return false
-	if Global.name_paths.has(match_data.selected_characters[2]["name"]):
-		p2 = load(Global.name_paths[match_data.selected_characters[2]["name"]]).instance()
-	else :
-		return false
-	
-	
-	
-	p1.connect("parried", self, "on_parry")
-	p2.connect("parried", self, "on_parry")
-	p1.connect("clashed", self, "on_clash")
-	p2.connect("clashed", self, "on_clash")
-
-
-	p1.connect("predicted", self, "on_prediction", [p1])
-	p2.connect("predicted", self, "on_prediction", [p2])
-	stage_width = Utils.int_clamp(match_data.stage_width, 100, 50000)
-	if match_data.has("game_length"):
-		time = match_data["game_length"]
-	if match_data.has("frame_by_frame"):
-		frame_by_frame = match_data.frame_by_frame
-	if match_data.has("char_distance"):
-		char_distance = match_data["char_distance"]
-	if match_data.has("clashing_enabled"):
-		clashing_enabled = match_data["clashing_enabled"]
-	if match_data.has("asymmetrical_clashing"):
-		asymmetrical_clashing = match_data["asymmetrical_clashing"]
-	if match_data.has("global_gravity_modifier"):
-		global_gravity_modifier = match_data["global_gravity_modifier"]
-	if match_data.has("has_ceiling"):
-		has_ceiling = match_data["has_ceiling"]
-	if match_data.has("ceiling_height"):
-		ceiling_height = match_data["ceiling_height"]
-	if match_data.has("prediction_enabled"):
-		prediction_enabled = match_data["prediction_enabled"]
-	p1.has_ceiling = has_ceiling
-	p2.has_ceiling = has_ceiling
-	p1.ceiling_height = ceiling_height
-	p2.ceiling_height = ceiling_height
-
-
-
-
-	p1.name = "P1"
-	p2.name = "P2"
-	p1.logic_rng = BetterRng.new()
-	p2.logic_rng = BetterRng.new()
-	p1.logic_rng_static = BetterRng.new()
-	p2.logic_rng_static = BetterRng.new()
-	p1.logic_rng.seed = hash(match_data.seed)
-	p1.logic_rng_seed = hash(match_data.seed)
-	p2.logic_rng.seed = hash(match_data.seed + 1)
-	p2.logic_rng_seed = hash(match_data.seed + 1)
-	p1.logic_rng_static.seed = hash(match_data.seed)
-	p1.logic_rng_static_seed = hash(match_data.seed)
-	p2.logic_rng_static.seed = hash(match_data.seed + 1)
-	p2.logic_rng_static_seed = hash(match_data.seed + 1)
-
-	p2.id = 2
-	p1.is_ghost = is_ghost
-	p2.is_ghost = is_ghost
-	p1.set_gravity_modifier(global_gravity_modifier)
-	p2.set_gravity_modifier(global_gravity_modifier)
-	if not is_ghost:
-		Global.current_game = self
-	for value in match_data:
-		for player in [p1, p2]:
-			if player.get(value) != null:
-				player.set(value, match_data[value])
-
-	$Players.add_child(p1)
-	$Players.add_child(p2)
-	p1.set_color(Color("aca2ff"))
-	p2.set_color(Color("ff7a81"))
-	
-	# Inefficiency comes from Node2D.init()
-	p1.init()
-	p2.init()
-	
-	
-
-	if match_data.has("selected_styles"):
-		var style1 = match_data.selected_styles[1]
-		var style2 = match_data.selected_styles[2]
-
-		if is_ghost or Custom.can_use_style(1, style1):
-			p1.apply_style(style1)
-		
-
-		if is_ghost or Custom.can_use_style(2, style1):
-			p2.apply_style(style2)
-
-	if match_data.has("gravity_enabled"):
-		gravity_enabled = match_data.gravity_enabled
-		p1.gravity_enabled = match_data.gravity_enabled
-		p2.gravity_enabled = match_data.gravity_enabled
-	
-
-	
-	p1.connect("undo", self, "set", ["undoing", true])
-	p2.connect("undo", self, "set", ["undoing", true])
-	p1.connect("super_started", self, "_on_super_started", [p1])
-	p2.connect("super_started", self, "_on_super_started", [p2])
-	p1.connect("global_hitlag", self, "on_global_hitlag")
-	p2.connect("global_hitlag", self, "on_global_hitlag")
-	connect_signals(p1)
-	connect_signals(p2)
-	objs_map = {
-		"P1":p1, 
-		"P2":p2, 
-	}
-	p1.objs_map = objs_map
-	p2.objs_map = objs_map
-	snapping_camera = true
-	self.singleplayer = singleplayer
-	if singleplayer:
-		if match_data["p2_dummy"]:
-			p2.dummy = true
-		pass
-	elif not is_ghost:
-		Network.game = self
-	if not singleplayer:
-		started_multiplayer = true
-		if Network.multiplayer_active:
-			p1_username = Network.pid_to_username(1)
-			p2_username = Network.pid_to_username(2)
-
-			my_id = Network.player_id
-	current_tick = - 1
-	if not is_ghost:
-		if ReplayManager.playback:
-			get_max_replay_tick()
-		elif not match_data.has("replay"):
-			ReplayManager.init()
-		else :
-			get_max_replay_tick()
-			if ReplayManager.frames[1].size() > 0 or ReplayManager.frames[2].size() > 0:
-				ReplayManager.playback = true
-
-	var height = 0
-	if match_data.has("char_height"):
-		height = - match_data.char_height
-
-	p1.set_pos( - char_distance, height)
-	p2.set_pos(char_distance, height)
-
-	
-	p1.stage_width = stage_width
-	p2.stage_width = stage_width
-	if stage_width >= 320:
-		camera.limit_left = - stage_width - CAMERA_PADDING
-		camera.limit_right = stage_width + CAMERA_PADDING
-	
-
-
-	p1.opponent = p2
-	p2.opponent = p1
-	p2.set_facing( - 1)
-	p1.update_data()
-	p2.update_data()
-	p1_data = p1.data
-	p2_data = p2.data
-	apply_hitboxes([p1, p2])
-	if not ReplayManager.resimulating:
-		show_state()
-	if ReplayManager.playback and not ReplayManager.resimulating and not is_ghost:
-		yield (get_tree().create_timer(0.5 if not ReplayManager.replaying_ingame else 0.25), "timeout")
-	game_started = true
-	if not is_ghost:
-		if SteamLobby.is_fighting():
-			SteamLobby.on_match_started()
-
-	if match_data.has("starting_meter"):
-		var meter_amount = p1.fixed.round(p1.fixed.mul(str(Fighter.MAX_SUPER_METER), match_data.starting_meter))
-		p1.gain_super_meter(meter_amount)
-		p2.gain_super_meter(meter_amount)

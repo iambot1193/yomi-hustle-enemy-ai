@@ -20,6 +20,8 @@ var action_buttons_cache = {}
 # por codigo) nas discussoes de otimizacao do motor sim.
 var _resync_ms = 0
 var _resync_calls = 0
+var _audit_n = 0
+var _ghost_new_ms = 0 # criar o ghost nesta decisao (0 = reaproveitou)
 # §50 (so medida): marcas cumulativas por fase da decisao, {fase: [ms desde o
 # inicio de make_move, simulacoes ate ali]} -- vai no evento de decisao do lote.
 var _phase = {}
@@ -122,7 +124,7 @@ var _vclock = false
 # de cada sim, eval += VALUE_W * V(estado). V = saldo de HP (fracao do maximo, meu -
 # dele) esperado daqui a ValueModel.K decisoes, aprendido de partidas v4 x v4 gravadas
 # (tools/analysis/value_fit.py --export-gd). E o que o horizonte de 1 turno nao
-# ve. 300 = V vale como dano real (1% de HP ~ 3 pontos: DEALT 4, TAKEN 2). 0 = desligado.
+# ve. 300 = V vale como dano real na escala do §79 (DEALT 4, TAKEN 2). 0 = desligado.
 const VM = preload("res://EnemyAI/ValueModel.gd")
 export var VALUE_W = 0.0
 # Amount to multiply the super level of a move by at evaluation.
@@ -139,7 +141,8 @@ export var FRAME_ADVANTAGE_MODIFIER = 20
 # lógica por personagem. eval_move/get_best_move/evaluate_button (crua) nunca
 # leem essas constantes, contrato de intocada continua valendo (ESTADO_ATUAL
 # sec 14).
-# Dano causado/recebido normalizado por %HP do alvo, proporcao 2:1 aprovada.
+# Dano causado/recebido normalizado por %HP do alvo. Historico abaixo; valor atual:
+# TAKEN 4.30 desde o build 131 (SPSA contra a crua, §91), ou seja ~1:1, nao mais 2:1.
 # Subido de 2.0 -- 2026-07-22: Mutant insistia em se aproximar em vez de
 # atacar porque o termo de frame_advantage (abaixo) dominava a soma inteira.
 # Baixado de 6.0/1.0 -- 2026-07-27: 6:1 deixava a IA aceitar trocas ruins (ex:
@@ -306,7 +309,7 @@ export var BURST_RANGE_RISK_WEIGHT = 12.48  # §91 SPSA crua (era 10.0)
 # ponytail (2026-07-31, erro #1 "Swipe cego pro punish"): risco de tomar
 # punish, em %HP do golpe que o oponente consegue encaixar na janela de
 # desvantagem (ver _best_available_punish_damage e o bloco em eval_move_v3).
-# Fica ABAIXO de DAMAGE_WEIGHT_TAKEN (2.0) de proposito: aquele e dano que a
+# Fica ABAIXO de DAMAGE_WEIGHT_TAKEN de proposito: aquele e dano que a
 # simulacao viu acontecer, este e dano que o oponente PODE escolher aplicar --
 # risco nao pode pesar igual a certeza. Referencia de escala: com 1.0, um
 # punish de 100 num lutador de 1500 HP custa -6,7, contra +26,7 de acertar os
@@ -433,9 +436,9 @@ export var DEF_LOCK_WEIGHT = 0.0
 # sai antes de eu ficar livre (cancelavel/usavel no estado dele na sim).
 export var OPP_PUNISH = 0
 # §80 Fase 4 (extensao seletiva): EXT_W * saldo do turno seguinte simulado (pontos de eval,
-# mesma escala do dano) somado na linha de cada candidato da v4. 0 = desligado; padrao 1 desde
-# o build 89 (SPRT espelho do §80: HP +242 +- 69 por par). EXT_TICKS =
-# teto da sim estendida (turno do candidato + uma acao a mais de cada lado).
+# mesma escala do dano) somado na linha de cada candidato da v4. 0 = desligado; foi 1 do
+# build 89 (SPRT espelho do §80: HP +242 +- 69 por par) ate o 130, 0.313 desde o 131 (§91).
+# EXT_TICKS = teto da sim estendida (turno do candidato + uma acao a mais de cada lado).
 export var REACH_PROBE = 0  # §92 sondas por golpe cortado por alcance (0 = desligado)
 export var EXT_W = 0.313  # §91 SPSA crua (era 1.0)
 export var EXT_TICKS = 120
@@ -793,11 +796,23 @@ func _ready():
 
 
 func _exit_tree():
-	# ghost_game lives under Main's persistent GhostViewport, not under this
-	# match's Game — release it when the match (and this controller) ends.
+	# ghost_game lives under Main (own viewport), not under this match's Game —
+	# release it when the match (and this controller) ends.
 	if ghost_game and is_instance_valid(ghost_game):
 		ghost_game.queue_free()
 		ghost_game = null
+	if is_instance_valid(ghost_viewport):
+		ghost_viewport.queue_free()
+
+# §96: viewport so da IA. No GhostViewport do jogo, Main._start_ghost() libera TODO filho a cada
+# turno e a cada clique do jogador: contra humano o ghost da IA era recriado (Game.tscn +
+# start_game, 2 personagens) em toda decisao. O lote IA x IA nao via: desliga o painel do turno.
+func _new_ghost_viewport():
+	var vp = Viewport.new()
+	vp.size = Vector2(640, 360)
+	vp.render_target_update_mode = Viewport.UPDATE_DISABLED
+	main.add_child(vp)
+	return vp
 
 func debug_print(message):
 	# ponytail: era sempre no-op, mesmo com debug_state ligado -- por isso o
@@ -985,15 +1000,14 @@ func _decide():
 		var _ab = _buttons_for(ai_id)
 		if _ab != null and _ab.fighter != null:
 			_ab.update_buttons(false)
-	if autoplay:
-		if engine == "frame":
-			_frame_data_move()
-		elif engine == "show":
-			_show_move()
-		else:
-			make_move()
-	elif random_ai:
+	if random_ai and not autoplay:
 		_random_move()
+	elif engine == "frame":
+		# §95: so valia em autoplay; contra humano o Easy rodava a v4 inteira, sem nem o erro
+		# proposital do Medium/Hard (ERR_BY_DIFFICULTY[0] = 0).
+		_frame_data_move()
+	elif engine == "show":
+		_show_move()
 	else:
 		make_move()
 	_tr("escolheu " + str(queued_action))
@@ -1033,7 +1047,7 @@ func _decide():
 		# teste 2 (§49.6): quanto da decisao foi copiar a partida pro ghost
 		# (zerados no inicio de make_move, somados em setup_ghost_game) -- o
 		# resto e simulacao dos ticks + avaliacao.
-		"resync_ms": _resync_ms, "sims": _resync_calls,
+		"resync_ms": _resync_ms, "sims": _resync_calls, "gnew_ms": _ghost_new_ms,
 		# §50 (so medida): cópia por parte em us (game.ai_copy_prof), ticks de
 		# ghost simulados e marcas de fase [ms, sims] cumulativas.
 		"copy_us": game.get("ai_copy_prof"),
@@ -1332,16 +1346,26 @@ const FD_GRAB_FALLBACK_DAMAGE = 40 # agarrao cujo followup nao resolveu por nome
 func _frame_data_move():
 	var me = target_player
 	var opp = me.opponent
+	# painel do turno atual (ver make_move): sem isto, os botoes sao os do turno anterior
+	_refresh_buttons(id)
+	_refresh_buttons(opp.id)
 	var threat = _incoming_threat(me, opp)
+	# §96: ameaca so adivinhada (oponente livre, algum botao dele alcanca) defende uma vez, nao
+	# duas seguidas (queued_action ainda e a jogada anterior). Ela quase nunca some, e o Easy
+	# repetia parry no vazio ate 13 turnos. Golpe ou projetil ja vindo continua defendendo sempre.
+	var defend = threat.threatened and (threat.confirmed or not _is_defensive(str(queued_action)))
 	var best_score = -999999.0
 	var best_button = null
 	for button in _candidate_buttons():
-		var score = _score_by_frame_data(button, me, opp, threat.threatened)
+		var score = _score_by_frame_data(button, me, opp, defend)
 		if score > best_score:
 			best_score = score
 			best_button = button
-	queued_action = best_button.action_name if best_button != null else "Continue"
 	queued_data = _pick_data(best_button, me, opp, threat) if best_button != null else null
+	if best_button != null and _lacks_data(best_button, queued_data):
+		best_button = null # data nulo em golpe com painel mata o processo (§83)
+		queued_data = null
+	queued_action = best_button.action_name if best_button != null else "Continue"
 	var pos = me.get_pos()
 	var opp_pos = opp.get_pos()
 	var di = di_as_percentage_int_vec(Vector2(pos.x - opp_pos.x, pos.y - opp_pos.y).normalized())
@@ -1374,10 +1398,19 @@ func _score_by_frame_data(button, me, opp, threatened):
 	else:
 		# sem hitbox so vale por aproximar, e nunca mais do que a distancia que
 		# existe (senao passar por cima do oponente pontua igual a chegar nele)
-		score = min(_state_advance(button.state), max(gap, 0.0)) * FD_W_GAP
-	if threatened and _is_defensive(button.action_name):
-		score += FD_W_DEFEND
+		score = min(_state_advance(button.state) + _dash_advance(button.state), max(gap, 0.0)) * FD_W_GAP
+	if _is_defensive(button.action_name):
+		# §96: sem ameaca a defesa perde o empate em 0 (o parry e o 1o botao da lista)
+		score += FD_W_DEFEND if threatened else -FD_W_GAP
 	return score
+
+# §96: Dash.gd (vanilla) aplica a forca por codigo, entao _state_advance le 0 e a corrida
+# empatava com tudo: o Easy ficava parado em parry fora de alcance (Ninja x Ninja: 721 seguidos).
+func _dash_advance(state):
+	if state == null or state.get("dash_speed") == null or state.get("dir_x") == null:
+		return 0.0
+	var by_string = float(state.get("dash_speed_string")) if state.get("dash_speed_string") != null else 0.0
+	return float(state.dir_x) * (by_string if by_string != 0 else float(state.dash_speed))
 
 # Startup, alcance, dano e vantagem de um golpe, lidos dos nos Hitbox do proprio
 # estado -- sem executa-lo. start_tick e o frame em que a hitbox acorda; x/width
@@ -1929,7 +1962,7 @@ func _show_move():
 	var deadline = OS.get_ticks_msec() + SHOW_MS
 	# mesma preparacao do make_move antes de simular (sem isso: crash no 1o eval)
 	if ghost_viewport == null:
-		ghost_viewport = main.find_node("GhostViewport")
+		ghost_viewport = _new_ghost_viewport()
 	_sim_record = {}
 	_decision_info = {}
 	ReplayManager.resimulating = true
@@ -2055,6 +2088,7 @@ func make_move():
 		_batch_event({"ev": "cats", "seat": ai_id, "d": d})
 	_resync_ms = 0
 	_resync_calls = 0
+	_ghost_new_ms = 0
 	_phase = {}
 	_phase_t0 = decision_start_ms
 	if "ai_copy_prof" in game:
@@ -2100,7 +2134,7 @@ func make_move():
 	if game == null:
 		game = get_parent()
 	if ghost_viewport == null:
-		ghost_viewport = main.find_node("GhostViewport")
+		ghost_viewport = _new_ghost_viewport()
 
 	# ponytail (2026-10-30, achado pelo observador, decisao do usuario: so v3/v4):
 	# os candidatos saem de button.is_visible() do painel de cada lado, e quem
@@ -2430,30 +2464,32 @@ func eval_move_v3(action, data, extra, id, opponent_action="Continue", opponent_
 	_probe_end(probe)
 	return r
 
-# §52 teste de fidelidade (so modo lote, opts.copy_check): com objeto em campo,
-# a MESMA simulacao roda com copia vanilla 2x (controle de determinismo) e com a
-# parcial 1x; o evento compara as notas. Devolve a da parcial se obj_fast estiver
-# ligado, senao a vanilla -- a partida segue o mesmo motor do resto do lote.
+# §52 teste de fidelidade (so modo lote, opts.copy_check): com objeto em campo, a MESMA
+# simulacao roda com objeto novo (vanilla) e 2x com objeto reaproveitado (se diferir, novo
+# outra vez: controle de determinismo); o evento compara as notas.
 func _copy_check_on():
 	return _batch_cfg() != null and _batch_cfg().get("opts", {}).get("copy_check", false)
 
 func _copy_check(action, data, extra, id, opponent_action, opponent_data, opponent_extra):
-	# §58: copy_check_mode "reuse" testa ai_obj_reuse no lugar da copia parcial.
-	var flag = "ai_obj_reuse" if _batch_cfg().get("opts", {}).get("copy_check_mode", "fast") == "reuse" else "ai_obj_fast"
-	var fast_was = game.get(flag)
-	game.set(flag, false)
+	var reuse_was = game.ai_obj_reuse
+	game.ai_obj_reuse = false
 	var v1 = _eval_move_v3_body(action, data, extra, id, opponent_action, opponent_data, opponent_extra)
-	var v2 = _eval_move_v3_body(action, data, extra, id, opponent_action, opponent_data, opponent_extra)
-	game.set(flag, true)
+	game.ai_obj_reuse = true
+	# 2x: a 1a ainda nao tem objeto da simulacao anterior pra reaproveitar
+	var f0 = _eval_move_v3_body(action, data, extra, id, opponent_action, opponent_data, opponent_extra)
 	var f = _eval_move_v3_body(action, data, extra, id, opponent_action, opponent_data, opponent_extra)
-	game.set(flag, fast_was)
+	game.ai_obj_reuse = false
+	var v2 = v1
+	if f.eval != v1.eval or f0.eval != v1.eval: # controle: a propria simulacao e deterministica?
+		v2 = _eval_move_v3_body(action, data, extra, id, opponent_action, opponent_data, opponent_extra)
+	game.ai_obj_reuse = reuse_was
 	var objs = []
 	for o in game.objects:
 		if is_instance_valid(o) and not o.disabled:
 			objs.append(o.filename.get_file().get_basename())
 	_batch_event({"ev": "copy_check", "seat": ai_id, "t": game.current_tick, "action": action,
-		"opp": opponent_action, "v1": v1.eval, "v2": v2.eval, "fast": f.eval, "objs": objs})
-	return f if fast_was else v1
+		"opp": opponent_action, "v1": v1.eval, "v2": v2.eval, "fast0": f0.eval, "fast": f.eval, "objs": objs})
+	return f if reuse_was else v1
 
 func _eval_move_body(action, data, extra, id, opponent_action="Continue", opponent_data=null, opponent_extra=null):
 	setup_ghost_game()
@@ -2712,7 +2748,9 @@ func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opp
 			wic_trace.append([opponent.current_state().state_name, opponent.state_interruptable, evaluee.current_state().state_name, evaluee.current_state().interruptible_on_opponent_turn])
 
 		if evaluee.hp <= 0 and prevent_self_destruction and evaluee_ready_tick == null:
-			return {"eval":-999999, "feint":false}
+			# §95: com damage_taken, senao _best_escape_di comparava com null e a 1a DI
+			# que morre na sim vencia as que sobrevivem.
+			return {"eval":-999999, "feint":false, "damage_taken":evaluee_start_hp - evaluee.hp}
 
 		# ponytail: partida do ghost acabou (alguem zerou) -- para de simular.
 		# Continuar roda o end_game do ghost e segue mexendo em fighters/objs_map
@@ -3330,7 +3368,14 @@ func get_option_data(option: String, extra: Dictionary, data_ui_scene, fighter) 
 			possible_data = get_data_structure(data_scene_instance, fighter) 
 			data_scene_instance.free()
 		temp_data = split_potential_data(possible_data) if possible_data is Dictionary else possible_data
-		temp_data = _match_data_shape(temp_data, data_ui_scene, fighter)
+		# §95: quick_data_lookup ja esta no formato do painel vanilla; so painel de mod precisa
+		# conferir. Passar tudo pelo formato do painel quebrou os builds 111-133: o marcador
+		# "Parry" e as variantes do Grab viravam o padrao do painel (todo parry com timing 1,
+		# Grab nunca com Dash), e o "homing" do SuperJump virava direcao fixa se o 1o uso
+		# fosse em combo.
+		var vanilla_panel = data_ui_scene.resource_path.begins_with("res://ui/") or data_ui_scene.resource_path.begins_with("res://characters/")
+		if not (vanilla_panel and option in quick_data_lookup):
+			temp_data = _match_data_shape(temp_data, data_ui_scene, fighter)
 		debug_print(temp_data)
 	return temp_data
 
@@ -3339,6 +3384,8 @@ func get_option_data(option: String, extra: Dictionary, data_ui_scene, fighter) 
 # pode ter mais filhos e get_data proprio (Delta BlasterSummon: {"Aim": {x,y}},
 # a varredura dava {x,y}; DeltaBlasterSpawn le data.Aim.x -> null.x -> crash).
 # Formato de referencia = get_data() do proprio painel, cacheado por cena.
+# ponytail: 1 formato por cena na partida toda; painel de mod que troca de formato no meio
+# (combo, chao/ar) pede cache por decisao.
 var _data_shape_cache = {}
 func _match_data_shape(variants, data_ui_scene, fighter):
 	if not variants is Array or data_ui_scene == null:
@@ -3356,7 +3403,10 @@ func _match_data_shape(variants, data_ui_scene, fighter):
 		return variants
 	var out = []
 	for v in variants:
-		if v is Dictionary and v.keys() == shape.keys():
+		# "Parry" = marcador que so o get_block_data resolve. has_all: ordem das chaves nao importa.
+		if v is String and v == "Parry":
+			out.append(v)
+		elif v is Dictionary and v.size() == shape.size() and v.has_all(shape.keys()):
 			out.append(v)
 		elif shape.size() == 1 and v != null and not (v is Dictionary and v.has(shape.keys()[0])):
 			out.append({shape.keys()[0]: v})
@@ -3371,6 +3421,7 @@ func setup_ghost_game():
 	# loop. Reuse the same ghost_game instance and just resync state (cheap)
 	# instead of rebuilding the whole scene (expensive) each time.
 	if not (ghost_game and is_instance_valid(ghost_game)):
+		var _new_start_ms = OS.get_ticks_msec()
 		var gg_scene = load("res://Game.tscn")
 		ghost_game = gg_scene.instance()
 
@@ -3383,8 +3434,16 @@ func setup_ghost_game():
 		ghost_viewport.add_child(ghost_game)
 
 		ghost_game.start_game(true, main.match_data)
+		# §95: partida com a opcao "Prediction" desligada: o ghost herdava false e
+		# Game.tick voltava na 1a linha -- nenhuma sim andava, a IA jogava cega.
+		ghost_game.prediction_enabled = true
 		ghost_game.ghost_speed = 100
 		ghost_game.ghost_freeze = false
+		# §95: so a IA tica este ghost. O vanilla chama ghost_tick sozinho a cada frame
+		# (_process/_physics_process): simulava a toa entre as decisoes.
+		ghost_game.set_process(false)
+		ghost_game.set_physics_process(false)
+		_ghost_new_ms += OS.get_ticks_msec() - _new_start_ms
 
 	# medido sempre (era so com debug_state): o evento de decisao do modo lote
 	# (resync_ms/sims, §49.7) saia zerado com o debug desligado. Custo: 2 leituras
@@ -3393,6 +3452,13 @@ func setup_ghost_game():
 	game.ai_copy_to_ghost(ghost_game, experimental_speedup, CHAR_VARS > 0)
 	_resync_ms += OS.get_ticks_msec() - _resync_start_ms
 	_resync_calls += 1
+	# 3a copia da decisao: ghost sujo de uma sim, objeto ja reaproveitado. Le ~30 mil campos
+	# (1,4 s com 200 estados): opts.copy_audit = N audita uma decisao a cada N.
+	if _resync_calls == 3 and _batch_opt("copy_audit"):
+		_audit_n += 1
+		if _audit_n % int(_batch_cfg()["opts"]["copy_audit"]) != 0:
+			return
+		_batch_event({"ev": "copy_audit", "seat": ai_id, "t": game.current_tick, "diff": game.ai_copy_audit(ghost_game)})
 
 
 	
@@ -4049,6 +4115,8 @@ func _ext_value(action, data, extra, id, opp_action, opp_data, opp_extra, base_d
 # _v4_solve_mixed antes de chegar aqui, entao 1e-9 fica muito abaixo de
 # qualquer diferenca real de eval e muito acima do residuo.
 const V4_REGRET_EPS = 1e-9
+# perder a vida inteira vale ~ -100 * DAMAGE_WEIGHT_TAKEN (-430); morrer tem que ser pior que isso
+const V4_LETHAL = -1000.0
 
 func _v4_strategy(regret):
 	var total = 0.0
@@ -4086,16 +4154,19 @@ func _v4_solve_mixed(m):
 	# ponderada de numeros grandes que deveriam se cancelar deixa residuo. Com a
 	# matriz centrada, o que sobra e a DIFERENCA entre candidatos -- que e a
 	# unica coisa que o equilibrio de fato usa.
+	# §95: piso V4_LETHAL antes de centrar. Uma celula de -999999 (morri na sim, Burst
+	# vetado) dava arrependimento ~1e6 na 1a iteracao e as 200 seguintes nao separavam
+	# mais as outras linhas: linha de +267 empatava com linha de 0.
 	var mean = 0.0
 	for i in range(n):
 		for j in range(k):
-			mean += m[i][j]
+			mean += max(m[i][j], V4_LETHAL)
 	mean /= float(n * k)
 	var mc = []
 	for i in range(n):
 		var row = []
 		for j in range(k):
-			row.append(m[i][j] - mean)
+			row.append(max(m[i][j], V4_LETHAL) - mean)
 		mc.append(row)
 	m = mc
 
@@ -4790,7 +4861,7 @@ func verify_data_structure(control_node, unverified_data):
 			test_data = unverified_data[0]
 		else:
 			test_data = unverified_data
-		if default_data is Dictionary and test_data is Dictionary and default_data.keys() != test_data.keys():
+		if default_data is Dictionary and test_data is Dictionary and not (default_data.size() == test_data.size() and default_data.has_all(test_data.keys())):
 			debug_print("Mismatch: " + str(test_data.keys()) + " vs " + str(default_data.keys()))
 			return [default_data]
 		if test_data is Dictionary and not default_data is Dictionary or not test_data is Dictionary and default_data is Dictionary:

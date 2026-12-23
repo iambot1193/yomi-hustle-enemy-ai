@@ -1,0 +1,277 @@
+{
+ "matches": [
+  {
+   "p1": "Archangel",
+   "p2": "Unbridled",
+   "seed": 51000,
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Archangel",
+   "p2": "Seigen_UNLSH",
+   "seed": 51001,
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Undyne",
+   "p2": "Archangel",
+   "seed": 51002,
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Archangel",
+   "seed": 51003,
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Archangel",
+   "p2": "Sans",
+   "seed": 51004,
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Archangel",
+   "p2": "Alonso",
+   "seed": 51005,
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Chara",
+   "p2": "Archangel",
+   "seed": 51006,
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Archangel",
+   "seed": 51007,
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Archangel",
+   "p2": "Ascender",
+   "seed": 51008,
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Archangel",
+   "p2": "Mutant",
+   "seed": 51009,
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Archangel",
+   "p2": "Archangel",
+   "seed": 51010,
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Unbridled",
+   "p2": "Archangel",
+   "seed": 51011,
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Archangel",
+   "p2": "Seigen_UNLSH",
+   "seed": 51012,
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Archangel",
+   "p2": "Undyne",
+   "seed": 51013,
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Archangel",
+   "seed": 51014,
+   "variant": "show",
+   "seat1": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "show",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  },
+  {
+   "p1": "Archangel",
+   "p2": "Archangel",
+   "seed": 51015,
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "log_p1": true
+  }
+ ],
+ "repeat": 1
+}

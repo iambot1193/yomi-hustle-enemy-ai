@@ -1,14 +1,16 @@
 """Grava o fim de uma partida em lote como GIF ou MP4 (PrintWindow, funciona com a janela coberta).
 
 uso: python tools/media/record.py <fila.json> <saida.gif|.mp4> [--tail 14] [--caption "texto"] [--fps 12]
+     python tools/media/record.py <luta.replay> <saida.mp4> --live --fps 30 --tail 90   # luta gravada, inteira
 
 Roda run_batch.py com a fila (1 partida), copia a area cliente da janela do jogo num buffer
 circular e, quando o jogo fecha (fim de partida no lote), salva os ultimos --tail segundos.
 Quadros repetidos (IA pensando, tela parada) saem: o clipe mostra so a acao. --caption
 desenha uma faixa com o texto em cima. MP4 precisa do ffmpeg do pacote imageio-ffmpeg.
+--live mantem os quadros repetidos (velocidade real, com a pausa de impacto): pra replay.
 A janela nao pode estar minimizada.
 """
-import argparse, collections, ctypes, ctypes.wintypes as W, io, os, subprocess, sys, time
+import argparse, collections, ctypes, ctypes.wintypes as W, io, json, os, subprocess, sys, tempfile, time
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ap = argparse.ArgumentParser()
@@ -17,6 +19,7 @@ ap.add_argument("out")
 ap.add_argument("--tail", type=float, default=14)
 ap.add_argument("--caption", default="")
 ap.add_argument("--fps", type=int, default=12)
+ap.add_argument("--live", action="store_true")
 ap.add_argument("--width", type=int, default=0, help="0 = 640 no GIF, 1280 no MP4")
 a = ap.parse_args()
 MP4 = a.out.lower().endswith(".mp4")
@@ -87,9 +90,13 @@ def caption(img, text):
 
 
 batch = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "batch")
+if a.queue.endswith(".replay"):
+    q = {"matches": [{"p1": "?", "p2": "?", "variant": "replay", "replay": os.path.abspath(a.queue).replace("\\", "/")}]}
+    a.queue = os.path.join(tempfile.mkdtemp(), "replay.json")
+    json.dump(q, open(a.queue, "w", encoding="utf-8"))
 proc = subprocess.Popen([sys.executable, "run_batch.py", os.path.abspath(a.queue), "--jobs", "1", "--procdump", "never"], cwd=batch)
 buf = collections.deque(maxlen=int(a.tail * a.fps * 4))  # folga: quadros parados saem depois
-last, h = None, None
+last, h, first, n = None, None, 0, 0
 while proc.poll() is None:
     t0 = time.time()
     if h is None or not u32.IsWindow(h):
@@ -97,29 +104,45 @@ while proc.poll() is None:
     img = grab(h) if h and u32.IsWindow(h) else None
     if img is not None:
         img = img.resize((WIDTH, int(img.height * WIDTH / img.width) // 2 * 2))
-        if last is None or ImageChops.difference(img, last).getbbox():
+        first = first or t0
+        new = last is None or ImageChops.difference(img, last).getbbox()
+        if new:
             j = io.BytesIO()
-            img.save(j, "JPEG", quality=92)
-            buf.append(j.getvalue())
-            last = img
+            img.save(j, "JPEG", quality=95)
+            shot, last = j.getvalue(), img
+        if a.live:  # um quadro a cada 1/fps, repetindo o ultimo se a copia atrasou
+            due = int((time.time() - first) * a.fps) + 1 - n
+            buf.extend([shot] * due)
+            n += due
+        elif new:
+            buf.append(shot)
     time.sleep(max(0, 1 / a.fps - (time.time() - t0)))
 
-frames = [Image.open(io.BytesIO(b)).convert("RGB") for b in buf]
-while frames and frames[-1].convert("L").getextrema()[1] < 20:  # janela fechando (preto)
+frames = list(buf)  # JPEG fechado: aberto, 60 s de 1280x720 a 30 fps passaria de 5 GB
+while frames and Image.open(io.BytesIO(frames[-1])).convert("L").getextrema()[1] < 20:  # janela fechando (preto)
     frames.pop()
-frames = [caption(f, a.caption) for f in frames[-int(a.tail * a.fps):]]
+frames = frames[-int(a.tail * a.fps):]
 if not frames:
     sys.exit("nenhum quadro capturado")
+
+
+def titled(b):
+    return caption(Image.open(io.BytesIO(b)).convert("RGB"), a.caption)
+
+
 if MP4:
     import imageio_ffmpeg
-    ff = subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "image2pipe",
-                           "-framerate", str(a.fps), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "24",
+    ff = subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg",
+                           "-framerate", str(a.fps), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
                            "-pix_fmt", "yuv420p", "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)
-    for f in frames:
-        f.save(ff.stdin, "PNG")
+    for b in frames:
+        if a.caption:
+            titled(b).save(ff.stdin, "JPEG", quality=95)
+        else:
+            ff.stdin.write(b)
     ff.stdin.close()
     ff.wait()
 else:
-    p = [f.convert("P", palette=Image.ADAPTIVE, colors=128) for f in frames]
+    p = [titled(b).convert("P", palette=Image.ADAPTIVE, colors=128) for b in frames]
     p[0].save(a.out, save_all=True, append_images=p[1:], duration=int(1000 / a.fps), loop=0, optimize=True)
-print(a.out, len(frames), "quadros", round(os.path.getsize(a.out) / 2 ** 20, 1), "MB")
+print(a.out, len(frames), "quadros,", len(set(map(id, frames))), "diferentes,", round(os.path.getsize(a.out) / 2 ** 20, 1), "MB")

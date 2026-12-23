@@ -11,12 +11,14 @@ boot_hang / timeout. Crash = processo morreu sem linha de resultado. O par
 MAX_ATTEMPTS crashes.
 
 Saida em tools/batch/out/<run>/<match_id>/: events.jsonl, result.jsonl,
-batch.json, inflight_*.txt; em <run>/: incidents.jsonl, summary.json.
+batch.json, inflight_*.txt, luta.replay (a luta ate o ultimo envio); em <run>/:
+incidents.jsonl, summary.json. Crash: a luta e tocada de novo sem IA em <run>-replay/.
 Dumps em crashdumps/<run>_<match_id>/. Lista negra persistente:
 tools/batch/out/blacklist.json. Linhas "INCIDENT ..." e "BATCH DONE ..." no
 stdout servem pro Monitor.
 """
 import argparse
+import ctypes
 import glob
 import json
 import math
@@ -45,6 +47,7 @@ MAX_ATTEMPTS = 2        # tentativas por confronto; o mesmo culpado 2x vai pra l
 KEEP_DUMPS = 2          # mesmo numero do deploy.ps1 (~1.6 GB cada)
 POLL_S = 2
 LAUNCH_GAP_S = 15
+GAME_MB = 2200  # RAM de um jogo aberto (medido em 2026-12-23 com 40 mods)
 PROCDUMP_POLICY = "retry"
 
 
@@ -319,7 +322,7 @@ _bl_lock = threading.Lock()     # blacklist.json + incidents.jsonl
 _dump_lock = threading.Lock()   # gdstack + poda: a poda de uma partida nao apaga o dump que outra le
 _print_lock = threading.Lock()
 _launch_lock = threading.Lock()
-_last_launch = [0.0]
+_launches = [0.0]
 
 
 def say(*a):
@@ -327,14 +330,33 @@ def say(*a):
         print(*a, flush=True)
 
 
+def free_mb():
+    s = (ctypes.c_ulonglong * 8)(64)  # MEMORYSTATUSEX: tamanho, total, livre...
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s))
+    return s[2] >> 20
+
+
+def ram_ok(free, ages):
+    """Cabe mais um jogo? ages = segundos desde cada abertura; a RAM do que abriu ha pouco
+    ainda nao aparece na conta, entao fica reservada."""
+    return free - GAME_MB * sum(1 for t in ages if t < 25) >= GAME_MB + 1300
+
+
 def launch_gate():
     # ponytail: aberturas espacadas por LAUNCH_GAP_S fixo -- N jogos subindo no mesmo
     # segundo disputam disco no boot e rotacionam o godot.log juntos. Medir se vale menos.
     with _launch_lock:
-        wait = _last_launch[0] + LAUNCH_GAP_S - time.time()
+        wait = _launches[-1] + LAUNCH_GAP_S - time.time()
         if wait > 0:
             time.sleep(wait)
-        _last_launch[0] = time.time()
+        # com 40 mods cada jogo come ~2,2 GB: 6 juntos deixaram 0,8 GB livres (§96)
+        for i in range(200):  # ate 10 min; depois abre assim mesmo
+            if ram_ok(free_mb(), [time.time() - t for t in _launches]):
+                break
+            if i == 0:
+                say("RAM: %d MB livres, esperando um jogo fechar" % free_mb())
+            time.sleep(3)
+        _launches.append(time.time())
         # Portao de crash do ModLoader (jogo de 2026-12-08): abertura que nao termina
         # o boot (lote mata em timeout; jogo paralelo ainda carregando) deixa
         # lastLaunchOk false, e a proxima abre SEM mods e grava modsEnabled false --
@@ -376,7 +398,8 @@ def run_one(run_dir, m, match_id, bl, attempt=1):
         elapsed = time.time() - t0
         started = os.path.exists(events)
         idle = time.time() - os.path.getmtime(events) if started else 0
-        kill_reason = watchdog(elapsed, started, idle)
+        # com procdump o jogo abre ~2x mais devagar
+        kill_reason = watchdog(elapsed if started or not use_pd else elapsed / 2, started, idle)
         if kill_reason:
             kill_tree(proc.pid)
             proc.wait(timeout=60)
@@ -410,7 +433,7 @@ def run_one(run_dir, m, match_id, bl, attempt=1):
         # teste 2: fracao da IA que e copia do ghost, e custo medio de cada simulacao
         rec["metrics"]["resync_pct"] = round(100.0 * resync[0] / max(sum(decision_ms), 1))
         rec["metrics"]["ms_per_sim"] = round(sum(decision_ms) / float(resync[1]), 1)
-    if outcome != "ok":
+    if outcome != "ok" and m["p1"] != "?":  # "?" = sweep.py perguntando a lista de personagens
         texts = [open(f, encoding="utf-8").read() for f in glob.glob(os.path.join(d, "inflight_*.txt"))]
         culprit, raw = culprit_from_inflight(texts)
         new = sorted(glob.glob(os.path.join(dump_dir, "*.dmp")), key=os.path.getmtime)
@@ -418,11 +441,19 @@ def run_one(run_dir, m, match_id, bl, attempt=1):
             stack = gdstack(new[-1]) if new else []
         rec.update({"culprit": culprit, "inflight": raw, "dump": new[-1] if new else None,
                     "gdstack": stack, "last_events": tail(events, 10)})
+        luta = os.path.join(d, "luta.replay")
+        if outcome == "crash" and "replay" not in m and os.path.exists(luta):
+            # toca a mesma luta sem IA, com dump: morreu de novo = defeito do personagem ("mod");
+            # chegou ao fim = morreu numa simulacao, da IA ou da previa do jogo ("sim")
+            again = run_one(run_dir + "-replay", {"p1": m["p1"], "p2": m["p2"], "variant": "replay",
+                            "replay": luta.replace("\\", "/"), "procdump": True}, match_id, bl)
+            rec["culpa"] = {"crash": "mod", "ok": "sim"}.get(again["outcome"], "?")
+            rec["gdstack"] = again.get("gdstack") or stack
         with _bl_lock:
             rec["blacklisted_now"] = record_culprit(bl, culprit)
             write_json(BLACKLIST, bl)
             append_jsonl(os.path.join(run_dir, "incidents.jsonl"), rec)
-        say("INCIDENT", match_id, m["p1"], "x", m["p2"], outcome, "culpado:", culprit,
+        say("INCIDENT", match_id, m["p1"], "x", m["p2"], outcome, "culpado:", culprit, "culpa:", rec.get("culpa"),
             "| lista negra" if rec["blacklisted_now"] else "")
     with _dump_lock:
         prune_dumps()

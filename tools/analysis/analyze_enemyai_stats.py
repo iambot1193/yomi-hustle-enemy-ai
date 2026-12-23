@@ -1,8 +1,8 @@
 """Agrega D:\\dev\\yomi hustle\\enemyai_stats.jsonl (um JSON por partida,
 gravado por EnemyAI/game.gd::_append_stats_file) numa visao consolidada.
 
-    python tools\\analyze_enemyai_stats.py                # todas as partidas
-    python tools\\analyze_enemyai_stats.py --last 10       # so as ultimas N
+    python tools\\analysis\\analyze_enemyai_stats.py                # todas as partidas
+    python tools\\analysis\\analyze_enemyai_stats.py --last 10       # so as ultimas N
 """
 import json
 import sys

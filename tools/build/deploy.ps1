@@ -40,6 +40,13 @@ $gd = (Get-ChildItem "$src\*.gd" | ForEach-Object { $_.FullName })
 & $python $check @gd
 if ($LASTEXITCODE -ne 0) { throw "gdcheck falhou" }
 
+# 2b. O mod so usa o que existe no jogo instalado (o jogo atualiza sozinho pelo Steam;
+#     metodo que sumiu passa calado no release, ESTADO_ATUAL §96).
+if ($Mod -eq "EnemyAI") {
+    & $python "D:\dev\yomi hustle\tools\tests\test_vanilla_api.py"
+    if ($LASTEXITCODE -ne 0) { throw "test_vanilla_api falhou" }
+}
+
 # 3. Empacota a PASTA (o zip precisa ter EnemyLocalCoop/ na raiz).
 #    Compress-Archive grava separador "\" nos nomes das entradas e o mod loader
 #    do jogo nao encontra os arquivos -- por isso o zip sai pelo zipfile do

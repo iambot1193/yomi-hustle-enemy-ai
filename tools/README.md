@@ -36,7 +36,7 @@ English entry point; section numbers like §89 point into that log.
 | File | What it does |
 |---|---|
 | `deploy.ps1 <ModFolder>` | Runs `gdcheck.py` on every `.gd`, strips the UTF-8 BOM (it breaks Godot's parser), zips `mods/<ModFolder>` and copies it to the game's `mods/` folder. Prints `PROBLEMS: 0` and `OK: build <tag>`. |
-| `gdcheck.py` | Cheap GDScript lint: space indentation (Godot wants tabs), unbalanced brackets, `func` lines missing the colon or an indented body. Catches what would otherwise only show up as "mod failed to load". |
+| `gdcheck.py` | Cheap GDScript lint: space indentation (Godot wants tabs), unbalanced brackets, `func` lines missing the colon or an indented body, and methods that only exist in Godot 4 (`Array.reverse()`...), which kill the release build. Catches what would otherwise only show up as "mod failed to load". |
 | `zip_mod.py` | The zip step on its own. |
 | `mods_desligados.txt`, `mods_religar.ps1` | List of Workshop mods I disabled (`.zip` -> `.zip.off`) to test in a clean game, and the script that turns them back on. |
 
@@ -66,7 +66,10 @@ match takes by hand.
    - `boot_hang`: no `match_start` within `BOOT_TIMEOUT_S`;
    - `timeout`: the match ran past its time limit.
 
-   On a crash it reads the dump with `dump/dump_gdstack.py` and stores the GDScript stack.
+   On a crash it reads the dump with `dump/dump_gdstack.py` and stores the GDScript stack. Then it **plays the same
+   fight again without the AI** (`luta.replay`, rewritten at every move, so it survives the crash) and says whose bug
+   it is: `culpa: mod` = the fight alone crashes the game, `culpa: sim` = it only dies while the AI simulates, `?` = the
+   replay didn't open.
 5. Matches run in a `ThreadPoolExecutor` with `--jobs N` workers. Launches are spaced by `LAUNCH_GAP_S`,
    because the game's ModLoader disables all mods after a launch that didn't finish booting
    (`modded.json: lastLaunchOk`), and launching too many at once trips it.
@@ -97,9 +100,13 @@ Queue format:
 | `vclock` | virtual decision clock: the deadline counts simulations instead of milliseconds, so results don't depend on PC load (needed for A/A reproducibility) |
 | `no_turn_ui` | skip the turn UI animation (faster) |
 | `log_p1`, `log_v4`, `log_sv`, `log_obj`, `log_avail`, `log_juke` | extra event fields for specific reports in `analysis/` |
+| `fid: N` | every N turns, plays in the ghost the moves both sides really sent and compares it, tick by tick, with what the match then did. **The final proof of the ghost copy: must be 100% equal** |
+| `copy_check` | runs every simulation three times (fresh objects, then reused ones) and logs both scores: proves object reuse didn't change a result (blind to a fighter variable that leaks). `obj_reuse: false` turns the reuse off |
+| `copy_audit: N` | every N decisions, compares the ghost with the real match field by field right after the copy: says which field leaked (slow: about 1 s each) |
+| `replay` | plays a saved `.replay` with no AI and closes the game at the end |
 | `probe`, `sweep_*` | special test modes, used by `sweep.py` (below) |
 
-Output: `tools/batch/out/<run>/<match_id>/` (`events.jsonl`, `result.jsonl`, `batch.json`) and per run
+Output: `tools/batch/out/<run>/<match_id>/` (`events.jsonl`, `result.jsonl`, `batch.json`, `luta.replay`) and per run
 `incidents.jsonl` + `summary.json`. Dumps go to `crashdumps/<run>_<match_id>/`.
 Stdout lines `INCIDENT ...` and `BATCH DONE ...` are meant to be grepped or watched.
 
@@ -123,24 +130,41 @@ Built to find **which move crashes the game when the AI simulates it** (the orig
 killed the game on hit). Instead of playing matches and waiting for a crash, it tests each move directly:
 
 ```
-python tools/batch/sweep.py                         # whole ROSTER (Ninja + 17 character mods), 10 games at once
+python tools/batch/sweep.py --new --full            # just downloaded mods: full kit of every character never swept
+python tools/batch/sweep.py                         # every character the installed game shows, 5 games at once
 python tools/batch/sweep.py Alonso                  # one character
+python tools/batch/sweep.py Alonso --pos anti --pos canto          # only some situations (a whole group)
 python tools/batch/sweep.py Alonso --only PinSummon --pos chao10   # one move, one position
-python tools/batch/sweep.py Alonso --real           # same thing on the live match, no ghost
+python tools/batch/sweep.py Alonso --only PinSummon --pos chao10 --var 2 --real   # one aim, on the live match, no ghost
+python tools/batch/sweep.py --pos chao300 --pos ar300   # moves that hit from far; read with analysis/reach_check.py
 ```
 
-For each character it opens one game in `probe: sweep` mode (code in `mods/EnemyAI/game.gd`, `_ai_sweep`):
+The character list comes from the game itself, so a new mod needs no code change. For each character it opens one
+game in `probe: sweep` mode (code in `mods/EnemyAI/game.gd`, `_ai_sweep`):
 
 1. waits for the **first real turn**, so the intro has fully played (some characters only enter their normal stance at the end of the intro);
 2. reads the move list from P1's action buttons;
-3. for every move and every position (ground/air × 10, 25, 60, 120 px; position names are `chao`/`ar` + distance), it:
-   - places both fighters and copies the match into the reused ghost **the same way the AI does**;
+3. for every move and every situation in the table below, it:
+   - places both fighters and copies the match into the AI's own ghost, **the same way the AI does**;
    - skips moves the menu would hide there;
-   - builds the move's data panel the way the AI does;
+   - takes the aims from the AI's own variant list: the one pointing at the opponent in every situation, plus one
+     not yet tested, so each aim runs at least once (`--aims` runs all of them everywhere);
    - queues the move, simulates up to `--ticks` ticks (stops early 10 ticks after a hit, or when the move ends);
 4. writes `sweep` before and `sweep_ok` after each simulation.
 
-**Full-kit modes** (builds 122-128, ESTADO §90): moves that never show in the idle menu.
+| Group (`--pos`) | Situation |
+|---|---|
+| `chao`, `ar` | both on the ground / both in the air, 10, 25, 60, 120 px (300 and 450 only when asked) |
+| `anti`, `cima` | opponent in the air above / tested character jumping in, 25 and 60 px |
+| `esq`, `canto` | facing left / opponent against the wall |
+| `defende`, `apara` | opponent blocks with the wrong timing / parries on the exact tick |
+| `ataca`, `contra` | opponent uses its fastest move (interrupts) / its slowest move (gets hit during it) |
+| `caido` | opponent knocked down |
+
+The table is `_SWEEP_POS` in `game.gd`; `sweep.py` reads the names from there and refuses an unknown one.
+
+**Full-kit modes** (builds 122-128, ESTADO §90): moves that never show in the idle menu. `--full` runs the first four
+in sequence, each one only with what the previous ones left untested, and writes `auditoria.md`.
 
 | Mode | What it tests | Input file made by |
 |---|---|---|
@@ -156,15 +180,33 @@ uses these per-character maps.
 
 If the process dies, the culprit is the last `sweep` with no matching `sweep_ok`. `sweep.py` records it with
 the GDScript stack and **relaunches from the next move**, so one run lists every crashing move instead of
-stopping at the first one. Output: `relatorio.json` / `relatorio.md` in `tools/batch/out/sweep-<date>/`.
+stopping at the first one. Output in `tools/batch/out/sweep-<date>/`: `relatorio.json` and `relatorio.md` (crashes,
+results per situation, attacks that never connected, aims left untested).
 
-**`--real` is the important switch.** It runs the same moves on the live match instead of the ghost:
+**Whose bug is it?** Every crash is replayed right away on the live match instead of the ghost (`--real` does it by hand):
 
-- crashes only in the ghost: the ghost copy differs from the real game, **our bug** (see the table below);
-- crashes with `--real` too: a bug in the character mod itself, which isn't ours to fix; note it and drop the character from batch queues.
+- `ghost`: only crashes in the ghost, so the ghost copy differs from the real game, **our bug** (see the table below);
+- `mod`: crashes on the live match too, a bug in the character mod itself, which isn't ours to fix; note it and drop the character from batch queues.
 
-Other flags: `--jobs`, `--gap` (seconds between launches), `--copy auto|fast|full`, `--all` (also test moves
-the menu hides), `--opponent`, `--dumps` (full dump on every crash, slow, ~1.5 GB each).
+Other flags: `--jobs`, `--gap` (seconds between launches), `--copy auto|fast|full`, `--audit` (compare the ghost with
+the real match field by field after each copy), `--all` (also test moves the menu hides), `--opponent`, `--dumps`
+(full dump on every crash, slow, ~1.5 GB each). A launch waits while there is no memory for one more game.
+
+**Proving a change in the ghost copy**: sweep with the vanilla copy and with ours, then compare. Same move, same
+situation, same result, or the copy is wrong (two runs of the same copy differ in 0 of 444 simulations):
+
+```
+python tools/batch/sweep.py --audit --copy full Undyne Chara
+python tools/batch/sweep.py --audit Undyne Chara
+python tools/analysis/copy_diff.py tools/batch/out/sweep-A tools/batch/out/sweep-B
+```
+
+The sweep always starts from two idle fighters, so it can't see a variable that leaks from one simulation to the
+next. For that, run real fights with `fid: 1` (and `copy_audit: 3` to name the field), then:
+
+```
+python tools/analysis/copy_report.py            # newest run, or pass its folder
+```
 
 **False positives I hit, so the sweep now avoids them** (details in §89.2):
 - `set_pos` silently ignores floats;
@@ -185,14 +227,19 @@ stale or null in the ghost:
 | Build | Case | What differed in the ghost | Fix |
 |---|---|---|---|
 | 53 | move in progress | game tick and current state vars not copied | copy them |
-| inherited | `objs_map` nulls | fast copy left `null` for discarded objects | substitute a live fighter, ghost only |
+| inherited | `objs_map` nulls | fast copy left `null` for discarded objects | no longer planted (build 134); guard kept for mods that store `null` |
 | 108 | Diavolo's Stand did nothing | `kingCrimsonID` not copied | copy character-owned vars |
 | 109 | null sound player | `setup_audio` is deferred, ghost simulates the same frame | prepare audio on copy |
 | 111 | Delta crash | the move's `data` shape differed from the panel's | match the panel's shape |
 | 115 | **Diavolo AirGrab crash** | `kingCrimsonID` null in the fast copy | mod characters use the full `copy_to` |
 | 120 | **Alonso PinSummon crash** | `dolls` held freed nodes from earlier sims | copy character vars, remapping object refs to the ghost's by `obj_name` |
+| 134 | **parry timing from the previous sim** | ghost-only fields (`ghost_blocked_melee_attack`) are never copied | reset them before every copy. Own code since build 135: 134 called the game's `reset_ghost()`, which was added on 2026-12-20 and removed on 12-21 |
+| 134 | sim matched the real turn only 95.4% of the time | `_enter` run by the copy changes both fighters | re-sync state vars and velocity after both copies (100%) |
+| 134 | ghost ticking on its own | `_process`/`_physics_process` left on (2,400-6,600 ticks a match) | turned off |
+| 134 | AI blind with Prediction off | ghost inherited `prediction_enabled = false` | ghost always predicts |
+| 141-152 | twelve leaks: Wizard always hovering, super charged twice, Seigen's damage reduction, `WallSlam` side... | the game's `copy_to` assumes a brand new ghost: a field it doesn't write keeps the value of the previous simulation | write every one of them back (`_ai_reset_ghost_vars`, `_ai_sync_machine`, `_ai_copy_char_vars`); 2,045 turns checked with `fid`, one small mismatch still open (Wizard's orb, 7 HP) |
 
-Full table in `docs/ESTADO_ATUAL.md` §89.4.
+Full table in `docs/ESTADO_ATUAL.md` §89.4 and §97.6.
 
 ### Shell helpers
 
@@ -210,6 +257,10 @@ Each script takes one or more `tools/batch/out/<run>` folders and has a usage li
 | `ab_report.py` | A/B result: pair score and HP per pair ± standard error (with `make_queue.py ab`) |
 | `aa_check.py` | A/A reproducibility: does the same queue give the same fight? Shows the first decision that diverges |
 | `move_usage.py` | per character, which menu buttons the AI used, saw, was "blind" to, or never had available (needs `log_p1`) |
+| `copy_diff.py` | two sweeps, same characters: does a new ghost copy give the same result as the vanilla one, move by move? |
+| `copy_report.py` | does the ghost behave exactly like the match? Reads the `fid`, `copy_check` and `copy_audit` events of a batch |
+| `show_rank.py` | which match of a batch is the best to watch (long combos, variety, supers, lead changes, close finish), and its `.replay` file |
+| `reach_check.py` | moves that hit from far but that the AI's range pre-filter would drop without simulating (reads a far sweep: `sweep.py --pos chao300 --pos ar300`) |
 | `levels_report.py`, `ladder_report.py` | difficulty ladder: does a higher level beat a lower one? |
 | `engine_vs.py`, `engine_report.py`, `char_engine_compare.py` | engine vs engine: time, simulations, wins, move mix |
 | `pred_real.py`, `menu_miss.py`, `delayed_value.py` | predicted vs real damage, and why predictions miss |
@@ -253,10 +304,15 @@ They lock in fixes that are easy to undo by accident. Examples:
 
 - `test_clientside.py`: the three points raised by a mod dev. No `._ready()`/`._process()` super calls (Godot 3
   already calls every level); dev logs only in dev mode; every `game.gd` override passes straight to vanilla online.
-- `test_mod_char_copy.py`: character mods use the full ghost copy.
+- `test_mod_char_copy.py`: character mods use the game's own ghost copy, minus the states nobody touched.
 - `test_sweep.py`: the sweep's culprit detection.
 - `test_ghost_copy.py`, `test_ghost_objs_map_nulls.py`: ghost copy fidelity.
 - `test_run_batch.py`: runner bookkeeping.
+- `test_vanilla_api.py`: **run it after every game update.** Reads the scripts of the installed game and fails if the
+  mod uses a method or field that no longer exists there, or overrides a `game.gd` method with a different signature.
+  In a release build a missing method is silently skipped, so a batch of matches stays green while the AI is wrong.
+- `test_audit_2026_12_20.py`: the 2026-12-20 audit (parry marker and Grab variants survive the panel shape, lethal
+  cell and DI, Easy uses the frame engine against a human, ghost reset before copy, tool exit codes).
 
 All tests pass. Most are structural (they grep the GDScript source), so a rename or refactor can break one
 without any behavior change: when that happens, point the test at the new name instead of deleting it.
@@ -267,13 +323,16 @@ without any behavior change: when that happens, point the test at the new name i
 
 - `record.py <queue> <out.gif|.mp4> [--tail 14] [--caption "text"]`: runs a one-match queue and records the
   end of the match. Uses `PrintWindow`, so it works with the game window covered.
+- `record.py <match.replay> <out.mp4> --live --fps 30 --tail 90`: plays a saved replay and records it at real speed,
+  impact freezes included. No sound. Every batch match leaves a replay in `%APPDATA%/YourOnlyMoveIsHUSTLE/replay/`
+  (`enemyai_<date>.replay`), and `analysis/show_rank.py` says which one is worth recording.
 - `charts.py`: draws the README charts (SVG, stdlib only) from numbers in the design log.
 
 ---
 
 ## Before publishing to the Workshop
 
-1. `python tools/tests/test_clientside.py` and the full test suite
+1. `python tools/tests/test_vanilla_api.py`, `python tools/tests/test_clientside.py` and the full test suite
 2. `python tools/batch/sweep.py`: 0 crashes
 3. a batch of AI-vs-AI matches with character mods: all `ok`
 

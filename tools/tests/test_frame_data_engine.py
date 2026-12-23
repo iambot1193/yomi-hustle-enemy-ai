@@ -43,9 +43,20 @@ def score(info, gap, closing=0.0, threatened=False, defensive=False, advance=0.0
             s = -(gap_at_hit - info["reach"]) * W_GAP
     else:
         s = min(advance, max(gap, 0.0)) * W_GAP
-    if threatened and defensive:
-        s += W_DEFEND
+    if defensive:
+        s += W_DEFEND if threatened else -W_GAP
     return s
+
+
+def dash_advance(dir_x, dash_speed, dash_speed_string="0"):
+    """_dash_advance: a forca do Dash.gd vanilla mora no codigo, nao em force_speed."""
+    by_string = float(dash_speed_string)
+    return dir_x * (by_string if by_string != 0 else float(dash_speed))
+
+
+def defend(threatened, confirmed, last_was_defensive):
+    """_frame_data_move: ameaca so adivinhada defende uma vez, nao duas seguidas."""
+    return threatened and (confirmed or not last_was_defensive)
 
 
 def move(startup, reach, damage, plus=0, punishable=False, hit_height=None):
@@ -136,6 +147,16 @@ def main():
     safe_weak, risky_strong = move(4, 90, 15), move(4, 90, 50, punishable=True)
     assert score(risky_strong, gap) > score(safe_weak, gap), "dano grande ainda vence apesar da penalidade"
 
+    # 7. longe e sem ameaca, correr ganha do parry (§96: a corrida valia 0, empatava com o
+    #    parry, e o parry e o 1o botao da lista: Ninja x Ninja ficou 721 turnos em parry)
+    longe_gap = 286.0
+    corre = score(block, longe_gap, advance=dash_advance(1, 11))
+    assert corre > score(block, longe_gap) > score(block, longe_gap, defensive=True)
+    assert score(block, longe_gap, advance=dash_advance(-1, 11)) < 0, "correr pra tras nao aproxima"
+    assert dash_advance(1, 100, "12.5") == 12.5, "dash_speed_string vence quando nao e 0"
+    # ameaca adivinhada nao segura a IA em parry pra sempre; a confirmada segura
+    assert defend(True, False, False) and not defend(True, False, True) and defend(True, True, True)
+
     print("score: ok")
 
     # --- agarrao ---
@@ -194,5 +215,15 @@ def main():
     print("defensive data: ok")
 
 
+def source_matches():
+    """O espelho acima tem que continuar igual ao .gd."""
+    from pathlib import Path
+    ai = (Path(__file__).resolve().parents[2] / "mods/EnemyAI/AIController.gd").read_text(encoding="utf-8")
+    assert "score += FD_W_DEFEND if threatened else -FD_W_GAP" in ai
+    assert "_state_advance(button.state) + _dash_advance(button.state)" in ai
+    assert "threat.threatened and (threat.confirmed or not _is_defensive(str(queued_action)))" in ai
+
+
 if __name__ == "__main__":
+    source_matches()
     main()

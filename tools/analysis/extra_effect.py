@@ -14,6 +14,8 @@ import os
 import re
 from collections import defaultdict
 
+from kit_audit import char_of
+
 
 def load(d):
     """{(char, xkey): {(move, pos): (hit, dmg, ticks)}}, crashes {(char, xkey): [move]}"""
@@ -22,7 +24,7 @@ def load(d):
         m = re.match(r"(.+)__x_(.+)-\d+$", os.path.basename(os.path.dirname(f)))
         if not m:
             continue
-        key = (m.group(1).replace("_", " "), "" if m.group(2) == "padrao" else m.group(2))
+        key = (char_of(f), "" if m.group(2) == "padrao" else m.group(2))
         for line in open(f, encoding="utf-8", errors="replace"):
             try:
                 e = json.loads(line)
@@ -31,7 +33,8 @@ def load(d):
             if e.get("ev") == "sweep_xvar":
                 val[key] = e.get("val")
             if e.get("ev") == "sweep_ok" and not e.get("skip") and e.get("pos") not in ("data", "setup"):
-                res[key][(e["move"], e["pos"])] = (bool(e.get("hit")), e.get("dmg", 0), e.get("ticks"))
+                pos = e["pos"] + (" mira %d" % e["v"] if e.get("v") else "")
+                res[key][(e["move"], pos)] = (bool(e.get("hit")), e.get("dmg", 0), e.get("ticks"))
     return res, val
 
 

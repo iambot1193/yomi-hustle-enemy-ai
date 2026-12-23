@@ -33,6 +33,7 @@ ITERS = 200  # must match V4_REGRET_ITERS
 
 
 EPS = 1e-9  # must match V4_REGRET_EPS
+LETHAL = -1000.0  # must match V4_LETHAL
 
 
 def strategy(regret):
@@ -51,6 +52,7 @@ def solve_mixed(m, iters=ITERS):
     if n == 1:
         return [1.0]
     k = len(m[0])
+    m = [[max(v, LETHAL) for v in row] for row in m]
     mean = sum(sum(row) for row in m) / float(n * k)
     m = [[v - mean for v in row] for row in m]
     regret_row = [0.0] * n
@@ -115,7 +117,13 @@ def numeric():
         assert abs(sum(p) - 1.0) < 1e-9, "mixture must sum to 1: %s" % p
         assert all(x >= 0 for x in p), "no negative probability: %s" % p
 
-    print("  numeric: OK (RPS uniform, dominance pure, scale invariant)")
+    # 5. (§95) one lethal cell (-999999) must not blind the solver to the other rows.
+    #    Real matrix, build 130: without the floor row 0 (+267 everywhere) got 0.56
+    #    and the all-zero row got 0.44.
+    p = solve_mixed([[267.2, 267.2, 267.2], [94, -999999, 94], [0, 0, 0]])
+    assert p[0] > 0.95, "lethal cell poisoned the mixture: %s" % p
+
+    print("  numeric: OK (RPS uniform, dominance pure, scale invariant, lethal cell)")
 
 
 def body_of(src, name):
@@ -144,7 +152,11 @@ def structural():
     assert iters and int(iters.group(1)) == ITERS, \
         "V4_REGRET_ITERS changed; re-check the numeric assertions above against it"
 
+    lethal = re.search(r"const V4_LETHAL = (-[\d.]+)", src)
+    assert lethal and float(lethal.group(1)) == LETHAL, "V4_LETHAL changed; re-check case 5"
+
     solve = strip_comments(body_of(src, "_v4_solve_mixed"))
+    assert solve.count("max(m[i][j], V4_LETHAL)") == 2, "floor must apply to the mean AND to the cells"
     # the average strategy is the one that converges, never the last iterate --
     # the classic way to get regret matching subtly wrong
     assert "sum_row[i] += p[i]" in solve, \

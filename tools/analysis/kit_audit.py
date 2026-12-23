@@ -30,9 +30,14 @@ def events(path):
             pass
 
 
+def char_of(f):
+    """Nome exato do personagem de um events.jsonl (a pasta troca espaco por _: Seigen_UNLSH)"""
+    return json.load(open(os.path.join(os.path.dirname(f), "batch.json"), encoding="utf-8"))["p1"]
+
+
 def per_char(d):
     for f in sorted(glob.glob(os.path.join(d, "*", "events.jsonl"))):
-        yield os.path.basename(os.path.dirname(f)).rsplit("-", 1)[0].replace("_", " "), f
+        yield char_of(f), f
 
 
 def load_dumps(d):

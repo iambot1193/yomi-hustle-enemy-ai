@@ -16,6 +16,8 @@ import json
 import os
 from collections import defaultdict
 
+from kit_audit import char_of
+
 TYPES = ["Movement", "Attack", "Special", "Super", "Defense", "Hurt"]
 AIR = ["chao", "ar", "ambos"]
 RANK = {"crash": 4, "acerta": 3, "roda": 2, "escondido": 1}
@@ -37,7 +39,7 @@ def sweep_chars(sweep_dir):
         started = {}
         for e in events(f):
             if e.get("ev") == "sweep_list":
-                ch = os.path.basename(os.path.dirname(f)).rsplit("-", 1)[0].replace("_", " ")
+                ch = char_of(f)
                 c = out[ch]
                 c["kit"].update(e.get("kit") or {})
                 for m in e["moves"]:

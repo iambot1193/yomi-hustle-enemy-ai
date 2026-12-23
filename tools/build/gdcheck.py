@@ -1,5 +1,9 @@
 import sys, re, io
 
+# So existe no Godot 4. No release do YOMI (Godot 3.5), metodo inexistente em Array, Dictionary ou String
+# nao da erro: mata o processo. `last_x_states()` do vanilla cai nisso (chama Array.reverse()).
+GODOT4 = re.compile(r"\.(reverse|filter|map|reduce|any|all|is_empty|pick_random|merged|get_or_add|last_x_states)\(")
+
 problems = 0
 for path in sys.argv[1:]:
     with io.open(path, encoding="utf-8") as f:
@@ -15,6 +19,9 @@ for path in sys.argv[1:]:
         s = re.sub(r'"(\\.|[^"\\])*"', '""', line)
         s = re.sub(r"'(\\.|[^'\\])*'", "''", s)
         s = s.split("#")[0]
+        if GODOT4.search(s):
+            print(f"{path}:{i}: KILLS THE GAME, no such method in Godot 3: {line.strip()[:70]!r}")
+            problems += 1
         depth += s.count("(") - s.count(")") + s.count("[") - s.count("]") + s.count("{") - s.count("}")
         if depth < 0:
             print(f"{path}:{i}: UNBALANCED (extra closer): {line[:70]!r}")
@@ -39,3 +46,4 @@ for path in sys.argv[1:]:
                     problems += 1
                 break
 print("PROBLEMS:", problems)
+sys.exit(1 if problems else 0)  # deploy.ps1 para no exit != 0

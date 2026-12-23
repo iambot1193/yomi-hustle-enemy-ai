@@ -1,0 +1,264 @@
+{
+ "matches": [
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "seed": 41102,
+   "variant": "fh_vanilla_d3",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "fake_human": 1,
+   "human_difficulty": 3,
+   "log_sv": false,
+   "no_turn_ui": false,
+   "match_data": {
+    "game_length": 700
+   },
+   "fid": 2
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Robot",
+   "seed": 41101,
+   "variant": "fh_vanilla_d2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fake_human": 1,
+   "human_difficulty": 2,
+   "log_sv": false,
+   "no_turn_ui": false,
+   "match_data": {
+    "game_length": 700
+   },
+   "fid": 2
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "seed": 41100,
+   "variant": "fh_vanilla_d0",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 0
+   },
+   "fake_human": 1,
+   "human_difficulty": 0,
+   "log_sv": false,
+   "no_turn_ui": false,
+   "match_data": {
+    "game_length": 700
+   },
+   "fid": 2
+  },
+  {
+   "p1": "Undyne",
+   "p2": "Diavolo",
+   "seed": 37905,
+   "variant": "fh_undyne_diavolo",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fake_human": 1,
+   "human_difficulty": 2,
+   "log_sv": false,
+   "no_turn_ui": false,
+   "match_data": {
+    "game_length": 700
+   },
+   "fid": 2
+  },
+  {
+   "p1": "Asta",
+   "p2": "Ascender",
+   "seed": 41012,
+   "variant": "fh_novos",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fake_human": 1,
+   "human_difficulty": 2,
+   "log_sv": false,
+   "no_turn_ui": false,
+   "match_data": {
+    "game_length": 700
+   },
+   "fid": 2
+  },
+  {
+   "p1": "Miko",
+   "p2": "Bloodhound",
+   "seed": 41005,
+   "variant": "fh_novos",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fake_human": 1,
+   "human_difficulty": 2,
+   "log_sv": false,
+   "no_turn_ui": false,
+   "match_data": {
+    "game_length": 700
+   },
+   "fid": 2
+  },
+  {
+   "p1": "Archangel",
+   "p2": "Seigen_UNLSH",
+   "seed": 41007,
+   "variant": "fh_novos",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fake_human": 1,
+   "human_difficulty": 2,
+   "log_sv": false,
+   "no_turn_ui": false,
+   "match_data": {
+    "game_length": 700
+   },
+   "fid": 2
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Wizard",
+   "seed": 41103,
+   "variant": "fh_vanilla_d2",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fake_human": 1,
+   "human_difficulty": 2,
+   "log_sv": false,
+   "no_turn_ui": false,
+   "match_data": {
+    "game_length": 700
+   },
+   "fid": 2
+  },
+  {
+   "p1": "Archangel",
+   "p2": "Alonso",
+   "seed": 51005,
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 700
+   },
+   "fid": 2
+  },
+  {
+   "p1": "Unbridled",
+   "p2": "Seigen_UNLSH",
+   "seed": 59001,
+   "variant": "fh_novos",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fake_human": 1,
+   "human_difficulty": 2,
+   "log_sv": false,
+   "no_turn_ui": false,
+   "match_data": {
+    "game_length": 700
+   },
+   "fid": 2
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "seed": 59002,
+   "variant": "fh_novos",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "fake_human": 1,
+   "human_difficulty": 1,
+   "log_sv": false,
+   "no_turn_ui": false,
+   "match_data": {
+    "game_length": 700
+   },
+   "fid": 2
+  },
+  {
+   "p1": "Goon",
+   "p2": "Seigen_UNLSH",
+   "seed": 59003,
+   "variant": "v4",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "no_turn_ui": true,
+   "log_sv": false,
+   "match_data": {
+    "game_length": 700
+   },
+   "fid": 2
+  }
+ ]
+}

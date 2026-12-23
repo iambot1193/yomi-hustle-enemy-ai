@@ -116,9 +116,9 @@ tools/                ferramentas de desenvolvimento, fora do mod publicado (map
   analysis/            relatórios em cima dos resultados dos lotes e do observador
   dump/                leitura de dump do Windows e do .pck do jogo: pilha GDScript, script vanilla
   tests/               testes Python da lógica
-  media/               record.py (grava o fim de uma partida em GIF/MP4) e charts.py (gráficos e diagrama SVG)
+  media/               record.py (grava partida ou replay em GIF/MP4) e charts.py (gráficos e diagrama SVG)
 docs/index.html        página que toca o vídeo (GitHub Pages)
-docs/ESTADO_ATUAL.md   diário técnico completo (em português, §86 é o mais recente)
+docs/ESTADO_ATUAL.md   diário técnico completo (em português, §97 é o mais recente)
 ```
 
 ## Variante 2v1 / 2v2
@@ -139,17 +139,21 @@ docs/ESTADO_ATUAL.md   diário técnico completo (em português, §86 é o mais 
 
 Para gravar: `python tools/media/record.py tools/batch/queues/queue_video1_boss.json saida.mp4 --tail 12 --caption "texto"` roda a fila, copia a janela do jogo com `PrintWindow` (funciona com ela coberta) e, quando a partida acaba, salva os últimos segundos sem os quadros parados. MP4 usa o ffmpeg do pacote `imageio-ffmpeg`.
 
+Toda partida em lote também vira um replay do jogo. `tools/analysis/show_rank.py <pasta>` ordena as partidas pela mais bonita de assistir, e `python tools/media/record.py luta.replay saida.mp4 --live --fps 30 --tail 90` grava o replay escolhido em velocidade real.
+
+Mod de personagem recém-baixado: `python tools/batch/sweep.py --new --full` testa o kit inteiro dele, cada golpe em onze situações (longe, no ar, na parede, contra defesa, contra ataque...), e diz se um crash é do mod ou nosso.
+
 Os relatórios ficam em `tools/analysis/`. Uma lição medida aqui: braços de 20 partidas deram ganhos falsos duas vezes, por isso as comparações usam 40 ou mais por braço.
 
 ## Lições de depuração
 
 - **Godot 3.5 em release:** chamar método em `null` não gera erro de script, mata o processo. `tools/dump/dump_gdstack.py` recupera a pilha GDScript de um dump completo do Windows e achou crashes que o log não mostrava (o log se perde quando o jogo fecha de repente).
-- **Opções salvas em JSON voltam como float.** `2 - id % 2` com `2.0` é operador inválido. No release o resultado vira `null` sem aviso, e a IA não achava o próprio painel. Os testes em lote nunca pegaram isso porque usam inteiros: lote verde não prova o modo contra humano.
+- **Opções salvas em JSON voltam como float.** `2 - id % 2` com `2.0` é operador inválido. No release o resultado vira `null` sem aviso, e a IA não achava o próprio painel. Os testes em lote nunca pegaram isso porque usam inteiros: lote verde não prova o modo contra humano. Pelo mesmo motivo o Easy contra humano rodava a IA completa até o build 133.
 
-- **Toda diferença entre a cópia fantasma e o jogo real cega a IA.** Variável que só o `copy_to` do personagem copia, nó criado com `call_deferred`, `data` com formato diferente do painel: cada um apareceu como golpe que "nunca dá dano" ou como crash só na simulação. **Sete casos já consertados** (Stand do Diavolo, som criado com atraso, formato do `data` do Delta, bonecos velhos do Alonso...), listados em `docs/ESTADO_ATUAL.md` §89.4. O ghost é reaproveitado entre simulações para não travar o jogo, então tudo que o `copy_to` não leva fica velho nele.
+- **Toda diferença entre a cópia fantasma e o jogo real cega a IA.** Variável que só o `copy_to` do personagem copia, nó criado com `call_deferred`, `data` com formato diferente do painel: cada um apareceu como golpe que "nunca dá dano" ou como crash só na simulação. **Vinte e três casos já consertados** (Stand do Diavolo, som criado com atraso, formato do `data` do Delta, bonecos velhos do Alonso, super cobrado duas vezes, Wizard que flutuava em toda simulação depois da primeira...), listados em `docs/ESTADO_ATUAL.md` §89.4 e §97.6. O ghost é reaproveitado entre simulações para não travar o jogo, então tudo que o `copy_to` não leva fica velho nele.
 - **O jogo desliga os mods sozinho depois de uma abertura interrompida** (`modded.json`: `lastLaunchOk`, depois `modsEnabled: false`). Matar um lote no meio fazia todo lote seguinte travar sem mods; o rodador agora regrava o arquivo antes de cada abertura.
 
-- **Godot 3 já chama `_ready`, `_process` e `_physics_process` do script base.** Chamar `._ready()` numa extensão roda o do jogo duas vezes. A versão 1.1.0 fazia isso, gravava log numa pasta de desenvolvimento (`D:/dev/...`) e mexia na partida online. Corrigido na 1.1.1 (apontado por um dev de mod), com `tools/tests/test_clientside.py` para não voltar.
+- **Godot 3 já chama `_ready`, `_process` e `_physics_process` do script base.** Chamar `._ready()` numa extensão roda o do jogo duas vezes. A versão 1.1.0 fazia isso, gravava log numa pasta de desenvolvimento (`D:/dev/...`) e mexia na partida online. Corrigido no código para a 1.1.1, ainda não publicada (apontado por um dev de mod), com `tools/tests/test_clientside.py` para não voltar.
 - **Teste automático também erra.** A varredura golpe por golpe (`tools/batch/sweep.py`) deu crash falso até passar posição como inteiro, montar o painel do golpe como a IA monta e testar só golpe visível no menu. Um personagem vanilla na lista serve de controle: se ele crasha, o problema é o teste.
 
 ## Instalar
