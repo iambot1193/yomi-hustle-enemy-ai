@@ -119,7 +119,7 @@ tools/                ferramentas de desenvolvimento, fora do mod publicado (map
   tests/               testes Python da lógica
   media/               record.py (grava partida ou replay em GIF/MP4) e charts.py (gráficos e diagrama SVG)
 docs/index.html        página que toca o vídeo (GitHub Pages)
-docs/ESTADO_ATUAL.md   diário técnico completo (em português, §102 é o mais recente)
+docs/ESTADO_ATUAL.md   diário técnico completo (em português, §103 é o mais recente)
 ```
 
 ## Variante 2v1 / 2v2
@@ -171,7 +171,7 @@ Os relatórios ficam em `tools/analysis/`. Uma lição medida aqui: braços de 2
 
 ## Em desenvolvimento
 
-- **Online (próximo objetivo):** levar a IA para partidas online usando o MultiHustle como suporte. Ainda não começou; hoje o mod se desliga sozinho no online.
+- **2v2 (próximo objetivo):** hoje o mod só funciona offline, em 1v1. O plano é usar o MultiHustle, de uGuardian, como base, e isso depende da permissão dele. Com ela: primeiro 2v2 offline com IAs, depois 2v2 online com 2 jogadores contra 2 bots.
 - **Brilho da jogada da IA:** fazer brilhar, no painel, os botões que a IA escolheu, antes da animação do turno. Há um protótipo no código (`game.gd`, `ai_reveal_arm`: aura colorida no personagem + letreiro com golpe, mira e DI), desligado e fora do menu.
 
 ## Créditos

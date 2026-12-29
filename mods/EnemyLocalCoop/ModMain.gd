@@ -80,5 +80,39 @@ func _coop_audit():
 			(" INSTALLED" if stacked > 1 else " *** MISSING ***"),
 			" chain=", PoolStringArray(chain).join(" <- "))
 
+# Teste sem ninguem no teclado (tools/batch/run_coop.py): YOMI_COOP="Ninja,Cowboy,Wizard,Robot"
+# escolhe os lutadores na ordem P1..P4 e comeca a luta. Mesmo caminho do EnemyAI/ModMain.gd.
 func _ready():
-	pass
+	var names = OS.get_environment("YOMI_COOP")
+	if names != "":
+		_coop_boot(names.split(","))
+
+func _coop_boot(names):
+	var main = null
+	while main == null or not Global.mods_loaded:
+		yield(get_tree(), "idle_frame")
+		main = get_tree().root.get_node_or_null("Main")
+	for _i in range(10):
+		yield(get_tree(), "idle_frame")
+	OS.vsync_enabled = false
+	Engine.target_fps = 60
+	var warn = main.find_node("ModWarningWindow", true, false)
+	if warn != null:
+		warn.hide()
+		warn.connect("visibility_changed", warn, "hide")
+	main._on_game_started(true)
+	yield(get_tree(), "idle_frame")
+	var css = main.get_node("%CharacterSelect")
+	for n in names:
+		var button = null
+		for b in css.buttons:
+			if is_instance_valid(b) and b.text == n:
+				button = b
+		if button == null:
+			print("EnemyLocalCoop boot: personagem nao achado: ", n)
+			get_tree().quit(2)
+			return
+		css.buffer_select(button)
+		yield(get_tree(), "idle_frame")
+	print("EnemyLocalCoop boot: ", names, " selecionados ", css.selected_characters.keys())
+	css.go()

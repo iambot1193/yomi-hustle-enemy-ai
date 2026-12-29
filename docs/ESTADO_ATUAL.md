@@ -4455,3 +4455,11 @@ sem filtro. Habito do rival (o que ele fez depois do mesmo golpe) acerta 20% em 
 - O mod continua estendendo `game.gd` (e assim que a IA entra na partida). No online cada override repassa direto pro do jogo.
 - Guardas: `test_clientside.py`. **Nao testado:** assistir uma partida online de verdade (precisa de outra pessoa).
 - Prova no jogo: 4 lutas contra humano simulado (`out/20261229-134817`, dificuldades Easy, Hard e Boss), 4/4 sem crash, log de desenvolvimento gravado na pasta que o rodador passou.
+
+## §103 Diagnostico do MultiHustle 0.6.3 no jogo atual (2026-12-29)
+- **Pausado:** o usuario vai pedir permissao ao autor (uGuardian) antes de continuar.
+- Como vem da Workshop nao compila: `game.gd:1143` usa `ghost_time`, que o `game.gd` do jogo nao tem mais. O `EnemyLocalCoop/game.gd` cai junto (`players` nao declarado) e o jogo fecha ao comecar a luta (0xC0000005, 8 s).
+- Com uma copia temporaria que declara `var ghost_time = 0.0`: a 2v2 abre, as 4 IAs acham o MultiHustle e decidem o 1o turno (177 a 254 ms cada, `difficulty` do perfil). O jogo fecha no 2o turno (0xC0000005, 18 s). **Causa nao investigada:** pode ser do MultiHustle ou nossa.
+- Risco de base: ele reescreve ~20 funcoes inteiras do `game.gd` (`start_game` 177 linhas contra 254 no jogo, `apply_hitboxes`, `tick`, `ghost_tick`...), entao o que o jogo mudou nelas se perde. Nenhuma assinatura conflita.
+- Online: a pagina diz "Currently Singleplayer ONLY"; no `ModMain.gd` dele as extensoes de `SteamLobby` estao comentadas.
+- Teste: `python tools/batch/run_coop.py` (perfil isolado, copia corrigida so durante o teste, nada fica instalado).
