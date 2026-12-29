@@ -4463,3 +4463,12 @@ sem filtro. Habito do rival (o que ele fez depois do mesmo golpe) acerta 20% em 
 - Risco de base: ele reescreve ~20 funcoes inteiras do `game.gd` (`start_game` 177 linhas contra 254 no jogo, `apply_hitboxes`, `tick`, `ghost_tick`...), entao o que o jogo mudou nelas se perde. Nenhuma assinatura conflita.
 - Online: a pagina diz "Currently Singleplayer ONLY"; no `ModMain.gd` dele as extensoes de `SteamLobby` estao comentadas.
 - Teste: `python tools/batch/run_coop.py` (perfil isolado, copia corrigida so durante o teste, nada fica instalado).
+
+### Ponto de parada (2026-12-29)
+- **Instalado = fonte = `modupload`:** `EnemyAI` build `191-online`, versao 1.1.2. Tudo commitado e no GitHub.
+- **Workshop:** no ar ainda a 1.1.1 (build 190, conferido em 2026-12-29). A 1.1.2 esta pronta: abrir o Workshop Mod Uploader, `refresh`, ID `3853844733`, colar `docs/workshop/changelog_1.1.2.bbcode` nas notas, enviar.
+- **Depois de "publiquei":** conferir data e descricao pela API publica (`GetPublishedFileDetails`, sem chave; a pagina HTML da Steam da 429 depois de poucos pedidos) e trocar 1.1.1 por 1.1.2 no README e aqui.
+- **Pendente do usuario:** enviar a 1.1.2; tirar o Mod Options Menu dos "Required items"; mandar a mensagem ao uGuardian (nao confirmado se ja foi); responder ao comentario de crash; opcional, video na galeria (`docs/media/demo.mp4`).
+- **Plano do 2v2 (decisao do usuario):** 1o 2v2 offline com IAs, 2o 2v2 online com 2 jogadores contra 2 bots. Base MultiHustle se o autor permitir; se nao, achar outro caminho. Nada que use o MultiHustle e publicado sem a permissao.
+- **Pra retomar o 2v2:** `python tools/batch/run_coop.py --secs 60` (jogo fechado) reproduz o crash do 2o turno em ~20 s. Primeiro passo: descobrir se a culpa e do MultiHustle ou do `EnemyLocalCoop`, ligando `random_ai` (sem simulacao). O `AIController.gd` do coop e de antes da v4: nao tem os consertos dos builds 92 a 191.
+- **Se o uGuardian nao for atualizar:** publicar uma copia corrigida do mod dele exige outra permissao, alem da de depender dele.
