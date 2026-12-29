@@ -4442,4 +4442,4 @@ sem filtro. Habito do rival (o que ele fez depois do mesmo golpe) acerta 20% em 
 - Prova: `queue_aceitacao.json` com o avulso desligado (`out/20261229-105418`): 12/12 sem crash, 10 contra humano simulado, nenhum erro de no `ModOptions` ausente no log. A tela do menu nao foi olhada.
 - Rotulos do menu do mod em ingles; a opcao salva e o indice, entao nada muda pra quem ja tem o mod.
 - Decisao do usuario: a pagina nao cita taxa de vitoria contra a IA original; fala de base consolidada e menos crash. **Proxima linha de trabalho: online, com o MultiHustle como suporte** (nada feito ainda; hoje todo override passa direto pro vanilla no online).
-- `modupload` montada com o zip deste build. **Falta o usuario:** enviar pelo jogo, tirar o Mod Options Menu dos "Required items" e colar as notas da versao. Ate la a Workshop segue na 1.1.0.
+- `modupload` montada com o zip deste build. **1.1.1 publicada na Workshop em 2026-12-29 13:38** (descricao no ar conferida igual a do repositorio). Conferir na pagina se o Mod Options Menu saiu dos "Required items".

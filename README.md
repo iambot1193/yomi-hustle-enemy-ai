@@ -2,7 +2,7 @@
 
 > **Fork do [General AI - ALL CHARACTERS OPPONENT](https://steamcommunity.com/sharedfiles/filedetails/?id=3577160476), de AxNoodle.** A ideia e a base são dele: carregamento pelo ModLoader, partida fantasma para simular e a avaliação de golpes original, que continua dentro deste mod. Começou como um estudo de como a IA dele funciona, porque no meu PC as decisões travavam o jogo por vários segundos. Ver [Créditos](#créditos) e [o que mudou](#o-que-mudou-em-relação-ao-original).
 >
-> *English: fork of AxNoodle's General AI. The base (ModLoader setup, ghost-match simulation, original move scoring) is theirs. This fork focuses on a per-decision time limit, a payoff-matrix engine, escape DI and modded character support. Against the original engine in mirror matches, the engine behind Medium, Hard and Boss wins 72% of 123 matches in this repository (build 182, no deliberate mistakes); the version currently on the Workshop (1.1.0) predates those fixes and wins ~40%.*
+> *English: fork of AxNoodle's General AI. The base (ModLoader setup, ghost-match simulation, original move scoring) is theirs. This fork focuses on a per-decision time limit, a payoff-matrix engine, escape DI and modded character support. Against the original engine in mirror matches, the engine behind Medium, Hard and Boss wins 72% of 123 matches in this repository (build 182, no deliberate mistakes); the Workshop version (1.1.1, build 190) includes those fixes.*
 
 Mod para o jogo de luta por turnos simultâneos [Your Only Move Is HUSTLE](https://store.steampowered.com/app/2212330/) (Godot 3.5). Uma IA controla um dos lados contra você e funciona com qualquer personagem, inclusive os de mod: ela lê os botões de golpe do próprio jogo e não tem nada escrito por personagem.
 
@@ -58,7 +58,7 @@ O único teste com efeito claro piorou a IA: analisar 6 golpes por decisão em v
 | Hard vence Medium | 16/20 |
 | Boss vence Hard | 13/20 |
 | Tempo por decisão no Hard (mediana / p95) | 0,9 s / 2,4 s |
-| Motor do Hard (sem o erro de propósito) contra a IA original, em espelho | 72% de vitórias (123 partidas, build 182 deste repositório); na 1.1.0 da Workshop, ~40% (140 partidas) |
+| Motor do Hard (sem o erro de propósito) contra a IA original, em espelho | 72% de vitórias (123 partidas, build 182); a versão antiga 1.1.0 ficava em ~40% (140 partidas) |
 
 A IA original não tem prazo: passa de 3 s em ~20% das decisões e chega a 13 s.
 
@@ -156,7 +156,7 @@ Os relatórios ficam em `tools/analysis/`. Uma lição medida aqui: braços de 2
 - **Toda diferença entre a cópia fantasma e o jogo real cega a IA.** Variável que só o `copy_to` do personagem copia, nó criado com `call_deferred`, `data` com formato diferente do painel: cada um apareceu como golpe que "nunca dá dano" ou como crash só na simulação. **Quarenta e um casos já consertados** (Stand do Diavolo, som criado com atraso, formato do `data` do Delta, bonecos velhos do Alonso, super cobrado duas vezes, Wizard que flutuava em toda simulação depois da primeira...), listados em `docs/ESTADO_ATUAL.md` §89.4, §97.6 e §98. O ghost é reaproveitado entre simulações para não travar o jogo, então tudo que o `copy_to` não leva fica velho nele. E o contrário também: golpe de mod escreve em `Global.current_game`, que é a partida real mesmo dentro da simulação (um golpe do Beast somava 3,3 s ao relógio cada vez que a IA pensava nele).
 - **O jogo desliga os mods sozinho depois de uma abertura interrompida** (`modded.json`: `lastLaunchOk`, depois `modsEnabled: false`). Matar um lote no meio fazia todo lote seguinte travar sem mods; o rodador agora regrava o arquivo antes e durante cada abertura, para uma parada no meio também não deixar o jogo do dono do PC sem mods.
 
-- **Godot 3 já chama `_ready`, `_process` e `_physics_process` do script base.** Chamar `._ready()` numa extensão roda o do jogo duas vezes. A versão 1.1.0 fazia isso, gravava log numa pasta de desenvolvimento (`D:/dev/...`) e mexia na partida online. Corrigido no código para a 1.1.1, ainda não publicada (apontado por um dev de mod), com `tools/tests/test_clientside.py` para não voltar.
+- **Godot 3 já chama `_ready`, `_process` e `_physics_process` do script base.** Chamar `._ready()` numa extensão roda o do jogo duas vezes. A versão 1.1.0 fazia isso, gravava log numa pasta de desenvolvimento (`D:/dev/...`) e mexia na partida online. Corrigido na 1.1.1, publicada em 2026-12-29 (apontado por um dev de mod), com `tools/tests/test_clientside.py` para não voltar.
 - **Teste automático também erra.** A varredura golpe por golpe (`tools/batch/sweep.py`) deu crash falso até passar posição como inteiro, montar o painel do golpe como a IA monta e testar só golpe visível no menu. Um personagem vanilla na lista serve de controle: se ele crasha, o problema é o teste.
 
 ## Instalar
@@ -191,6 +191,6 @@ A primeira versão foi publicada sem pedir permissão ao AxNoodle, e o crédito 
 | DI | sempre na direção contrária ao oponente | simula 3 direções e escolhe a que leva menos dano |
 | Personagens de mod | lê o painel, mas a simulação podia divergir do jogo real | correções de divergência da partida fantasma (builds 108-113) |
 | Dificuldade | filtra quais tipos de golpe cada nível pode usar | Easy sem simulação; Medium/Hard erram de propósito (31% / 15%); Boss sem erros |
-| Força | — | vence 72% de 123 partidas espelhadas contra a IA original (build 182 deste repositório, sem o erro de propósito; por personagem, de 36% com o Ninja a 95% com o Mutant). A 1.1.0 da Workshop vence ~40% |
+| Força | — | vence 72% de 123 partidas espelhadas contra a IA original (build 182, sem o erro de propósito; por personagem, de 36% com o Ninja a 95% com o Mutant). A versão antiga 1.1.0 vencia ~40%. A Workshop está na 1.1.1 (build 190) |
 
 **Código gerado com IA:** a maior parte do código deste projeto foi escrita com a ajuda de um assistente de programação de IA (Claude) e verificada em centenas de partidas automáticas. A página da Steam Workshop traz o mesmo aviso e a etiqueta "Contains AI Code".
