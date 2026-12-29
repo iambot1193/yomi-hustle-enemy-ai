@@ -5,7 +5,7 @@ extends "res://game.gd"
 # ser um literal inline no print() la embaixo (_ready), nao so a const abaixo
 # -- ja tentou usar so a const e so comentario acima e os dois quebraram o
 # grep (pegou o texto errado). Atualize a string nos dois lugares junto.
-const _BUILD_TAG = "190-final"
+const _BUILD_TAG = "191-online"
 
 # ponytail: estatisticas de uso de golpe por partida (autoplay). Usa os sinais
 # reais que o vanilla ja dispara (on_parry/on_block/on_player_acted, conectados
@@ -42,7 +42,7 @@ var _observer = null
 # (call_multilevel): o do res://game.gd ja roda antes deste. Chamar ._ready() ou
 # ._process() aqui rodava o do jogo 2x (apontado por dev de mod, 2026-12-10).
 func _ready():
-	print("EnemyAI: build 190-final")
+	print("EnemyAI: build 191-online")
 	# partida online: o mod nao mexe em nada (sem IA, sem Observer, sem log)
 	if _ai_online():
 		return
@@ -63,7 +63,7 @@ func _ready():
 			connect("player_actionable", self, "_ai_on_game_won", [-1], CONNECT_ONESHOT)
 		# antes dos AIControllers: a ordem de connect em player_actionable e a
 		# ordem de chamada, e o snapshot do turno tem que sair antes da decisao.
-		# Observer grava em pasta de dev (D:/dev/...): so no lote ou com o
+		# Observer so grava com pasta de dev configurada (_ai_dev_dir): lote ou o
 		# arquivo-flag user://enemyai_dev.flag. No PC de quem baixou o mod, nada.
 		if _ai_dev_logs():
 			_observer = preload("res://EnemyAI/Observer.gd").new()
@@ -200,7 +200,7 @@ func _ai_on_game_won(winner):
 		_ai_batch_ev({"ev": "replay_end", "t": current_tick, "winner": winner, "hp": [p1.hp, p2.hp]})
 		if Global.has_meta("ai_batch") and (ps or Global.get_meta("ai_batch").get("opts", {}).has("replay")):
 			var cfg = Global.get_meta("ai_batch")
-			_append_jsonl(cfg.get("results", _BATCH_RESULTS_FILE), {"match_id": cfg.get("match_id"),
+			_append_jsonl(cfg.get("results", "user://batch_results.jsonl"), {"match_id": cfg.get("match_id"),
 				"build": _BUILD_TAG, "p1": cfg.p1, "p2": cfg.p2, "winner": winner, "hp": {"p1": p1.hp, "p2": p2.hp},
 				"tick": current_tick, "seats": {}, "match_s": (OS.get_ticks_msec() - cfg.boot_ms) / 1000.0, "total_s": OS.get_ticks_msec() / 1000.0})
 		if Global.has_meta("ai_batch"):
@@ -235,7 +235,7 @@ func _ai_on_game_won(winner):
 		var cfg = Global.get_meta("ai_batch")
 		if cfg.has("events"):
 			_append_jsonl(cfg.events, {"ev": "match_end", "t": current_tick, "winner": winner})
-		_append_jsonl(cfg.get("results", _BATCH_RESULTS_FILE), {
+		_append_jsonl(cfg.get("results", "user://batch_results.jsonl"), {
 			"match_id": cfg.get("match_id"),
 			"build": _BUILD_TAG, "p1": cfg.p1, "p2": cfg.p2, "winner": winner,
 			"hp": {"p1": p1.hp, "p2": p2.hp}, "tick": current_tick,
@@ -570,17 +570,12 @@ func _all_moves(pid):
 
 # ponytail: junta os dados num arquivo unico, um objeto JSON por linha (JSONL
 # -- facil de ler com Python/Excel depois, sem precisar caçar no godot.log
-# nem perder dado se a sessao crashar em seguida). Caminho absoluto no
-# projeto (jogo roda sem sandbox de browser, path arbitrario funciona) --
-# ajuste _STATS_FILE se mover o projeto de pasta.
-const _STATS_FILE = "D:/dev/yomi hustle/enemyai_stats.jsonl"
-
-const _BATCH_RESULTS_FILE = "D:/dev/yomi hustle/batch_results.jsonl"
+# nem perder dado se a sessao crashar em seguida). Vai pra _ai_dev_dir().
 
 func _append_stats_file(match_num):
 	if not _ai_dev_logs():
 		return
-	_append_jsonl(_STATS_FILE, {
+	_append_jsonl(_ai_dev_dir() + "/enemyai_stats.jsonl", {
 		"match": match_num,
 		"build": _BUILD_TAG,
 		"config": _p2_score_config(),
@@ -689,14 +684,24 @@ func _forgotten_moves(pid):
 	return forgotten
 
 func _ai_online():
-	return Network.multiplayer_active
+	# multiplayer_active tem getter que da false pra quem ASSISTE (Network.gd do jogo):
+	# sem os dois de baixo a IA ligava na partida online assistida (§102)
+	return Network.multiplayer_active or SteamLobby.SPECTATING or Network.relay_spectating
 
-# log de desenvolvimento (Observer, enemyai_stats): lote ou flag no user://
-var _ai_dev_logs_cache = null
+# log de desenvolvimento (Observer, enemyai_stats): a pasta vem de fora do mod, da
+# variavel YOMI_DEV_DIR (lote) ou do texto de user://enemyai_dev.flag. Sem isso, "" = nao grava.
+var _ai_dev_dir_cache = null
+func _ai_dev_dir():
+	if _ai_dev_dir_cache == null:
+		_ai_dev_dir_cache = OS.get_environment("YOMI_DEV_DIR")
+		var f = File.new()
+		if _ai_dev_dir_cache == "" and f.open("user://enemyai_dev.flag", File.READ) == OK:
+			_ai_dev_dir_cache = f.get_as_text().strip_edges()
+			f.close()
+	return _ai_dev_dir_cache
+
 func _ai_dev_logs():
-	if _ai_dev_logs_cache == null:
-		_ai_dev_logs_cache = Global.has_meta("ai_batch") or File.new().file_exists("user://enemyai_dev.flag")
-	return _ai_dev_logs_cache
+	return _ai_dev_dir() != ""
 
 func _ai_option(key, fallback):
 	var m = find_parent("Main")
@@ -2024,7 +2029,7 @@ func _ai_sweep_data(st, f = null):
 
 func _ai_probe_end(cfg, res):
 	print("EnemyAI probe: ", JSON.print(res))
-	_append_jsonl(cfg.get("results", _BATCH_RESULTS_FILE), res)
+	_append_jsonl(cfg.get("results", "user://batch_results.jsonl"), res)
 	get_tree().quit()
 
 # Code for faster deep copy

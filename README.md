@@ -119,7 +119,7 @@ tools/                ferramentas de desenvolvimento, fora do mod publicado (map
   tests/               testes Python da lógica
   media/               record.py (grava partida ou replay em GIF/MP4) e charts.py (gráficos e diagrama SVG)
 docs/index.html        página que toca o vídeo (GitHub Pages)
-docs/ESTADO_ATUAL.md   diário técnico completo (em português, §101 é o mais recente)
+docs/ESTADO_ATUAL.md   diário técnico completo (em português, §102 é o mais recente)
 ```
 
 ## Variante 2v1 / 2v2

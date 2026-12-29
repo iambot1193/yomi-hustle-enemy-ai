@@ -421,7 +421,7 @@ def run_one(run_dir, m, match_id, bl, attempt=1):
         "variant": m.get("variant", "base"),
         "opts": {k: v for k, v in m.items() if k not in QUEUE_KEYS},
     })
-    env = dict(os.environ, YOMI_BATCH=cfg_path)
+    env = dict(os.environ, YOMI_BATCH=cfg_path, YOMI_DEV_DIR=os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")).replace("\\", "/"))
     use_pd = want_procdump(m, attempt, PROCDUMP_POLICY)
     if use_pd and os.path.exists(PROCDUMP):
         cmd = [PROCDUMP, "-accepteula", "-ma", "-e", "-x", dump_dir, EXE]

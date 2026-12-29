@@ -4443,3 +4443,15 @@ sem filtro. Habito do rival (o que ele fez depois do mesmo golpe) acerta 20% em 
 - Rotulos do menu do mod em ingles; a opcao salva e o indice, entao nada muda pra quem ja tem o mod.
 - Decisao do usuario: a pagina nao cita taxa de vitoria contra a IA original; fala de base consolidada e menos crash. **Proxima linha de trabalho: online, com o MultiHustle como suporte** (nada feito ainda; hoje todo override passa direto pro vanilla no online).
 - `modupload` montada com o zip deste build. **1.1.1 publicada na Workshop em 2026-12-29 13:38** (descricao no ar conferida igual a do repositorio). Conferir na pagina se o Mod Options Menu saiu dos "Required items".
+
+## §102 Revisao dos 3 pontos do dev de mod (2026-12-29, build `191-online`, 1.1.2, ainda nao publicada)
+| Ponto | 1.1.0 | 1.1.1 | 191 |
+|---|---|---|---|
+| Log em pasta que nao existe | gravava em toda partida | desligado no PC dos outros, caminho `D:/dev` ainda no codigo | nenhum caminho absoluto no mod; a pasta vem de `YOMI_DEV_DIR` (lote) ou do texto de `user://enemyai_dev.flag` |
+| `._ready()` / `._process()` | rodava 2x | corrigido | igual |
+| Mexe no online | sim | nao em quem joga; **sim em quem assiste** | nao em nenhum dos dois |
+
+- **Causa do furo de quem assiste:** `Network.multiplayer_active` tem getter que devolve false com `SteamLobby.SPECTATING` ou `Network.relay_spectating` (`Network.gd:261` do jogo). A guarda `_ai_online()` agora testa os tres.
+- O mod continua estendendo `game.gd` (e assim que a IA entra na partida). No online cada override repassa direto pro do jogo.
+- Guardas: `test_clientside.py`. **Nao testado:** assistir uma partida online de verdade (precisa de outra pessoa).
+- Prova no jogo: 4 lutas contra humano simulado (`out/20261229-134817`, dificuldades Easy, Hard e Boss), 4/4 sem crash, log de desenvolvimento gravado na pasta que o rodador passou.

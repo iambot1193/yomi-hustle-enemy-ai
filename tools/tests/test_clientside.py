@@ -1,6 +1,6 @@
 """Os 3 pontos levantados por dev de mod (2026-12-10) nao podem voltar:
 
-1. log em pasta de dev (D:/dev/...) so com _ai_dev_logs() (lote ou flag user://);
+1. log em pasta de dev (D:/dev/...) so com _ai_dev_logs(); a pasta vem de fora do mod;
 2. sem ._ready() / ._process() / ._physics_process(): Godot 3 ja chama o do script
    base (call_multilevel), chamar de novo roda o do jogo 2x;
 3. online (Network.multiplayer_active) o game.gd passa direto pro vanilla: sem IA,
@@ -53,6 +53,13 @@ def main():
     # 1. log de dev so com flag
     assert "if _ai_dev_logs():" in r and r.index("if _ai_dev_logs():") < r.index("Observer.gd"), "Observer so em modo dev"
     assert "if not _ai_dev_logs():" in body_of(g, "_append_stats_file"), "stats so em modo dev"
+    # quem assiste online tambem e online: o getter de multiplayer_active da false pra espectador
+    on = body_of(g, "_ai_online")
+    for x in ("Network.multiplayer_active", "SteamLobby.SPECTATING", "Network.relay_spectating"):
+        assert x in on, "_ai_online sem " + x
+    # nenhum caminho absoluto dentro do mod
+    for gd in (MODS / "EnemyAI").glob("*.gd"):
+        assert not re.search(r"[A-Za-z]:[/\\\\](?!/)", code(gd.read_text(encoding="utf-8"))), gd.name + " com caminho absoluto"
     print("test_clientside: OK")
 
 

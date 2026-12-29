@@ -1,7 +1,7 @@
 extends Node
 
 # Observador de partida -- docs/OBSERVADOR_PLANO.md. Um jsonl por partida em
-# OUT_DIR, um evento por linha, pra ler turno a turno o que aconteceu (estado
+# <pasta de dev>/observer (game._ai_dev_dir), um evento por linha, pra ler turno a turno o que aconteceu (estado
 # dos dois na decisao, jogada, o que a IA previa, desfecho). So LEITURA: nada
 # aqui escreve em lutador/jogo -- qualquer escrita vira desync no replay.
 #
@@ -9,7 +9,6 @@ extends Node
 # undo/simulate_one_tick/_ai_on_game_won) + sinal player_actionable conectado
 # aqui. Conectado ANTES dos AIControllers (game.gd._ready) pra o snapshot do
 # turno sair antes da decisao mexer em queued_action.
-const OUT_DIR = "D:/dev/yomi hustle/observer"
 
 var game = null
 var path = ""
@@ -32,9 +31,10 @@ func _ready():
 	if game.is_ghost or ReplayManager.playback:
 		return
 	enabled = true
-	Directory.new().make_dir_recursive(OUT_DIR)
+	var out_dir = game._ai_dev_dir() + "/observer"
+	Directory.new().make_dir_recursive(out_dir)
 	var t = OS.get_datetime()
-	path = OUT_DIR + "/%04d-%02d-%02d_%02d-%02d-%02d.jsonl" % [t.year, t.month, t.day, t.hour, t.minute, t.second]
+	path = out_dir + "/%04d-%02d-%02d_%02d-%02d-%02d.jsonl" % [t.year, t.month, t.day, t.hour, t.minute, t.second]
 	game.connect("player_actionable", self, "_on_turn")
 
 # ponytail: `playback` checado a cada evento, nao so no _ready -- undo e
