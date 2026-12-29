@@ -171,7 +171,7 @@ Os relatórios ficam em `tools/analysis/`. Uma lição medida aqui: braços de 2
 
 ## Em desenvolvimento
 
-- **2v2 (próximo objetivo):** hoje o mod só funciona offline, em 1v1. O plano é usar o MultiHustle, de uGuardian, como base, e isso depende da permissão dele. Com ela: primeiro 2v2 offline com IAs, depois 2v2 online com 2 jogadores contra 2 bots.
+- **2v2 (próximo objetivo):** hoje o mod só funciona offline, em 1v1. O plano é usar o MultiHustle, de uGuardian, como base, se ele permitir; se não, procurar outro caminho para o 2v2. Nos dois casos: primeiro 2v2 offline com IAs, depois 2v2 online com 2 jogadores contra 2 bots.
 - **Brilho da jogada da IA:** fazer brilhar, no painel, os botões que a IA escolheu, antes da animação do turno. Há um protótipo no código (`game.gd`, `ai_reveal_arm`: aura colorida no personagem + letreiro com golpe, mira e DI), desligado e fora do menu.
 
 ## Créditos
