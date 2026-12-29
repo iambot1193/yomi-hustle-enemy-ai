@@ -5,7 +5,7 @@ extends "res://game.gd"
 # ser um literal inline no print() la embaixo (_ready), nao so a const abaixo
 # -- ja tentou usar so a const e so comentario acima e os dois quebraram o
 # grep (pegou o texto errado). Atualize a string nos dois lugares junto.
-const _BUILD_TAG = "152-copia"
+const _BUILD_TAG = "190-final"
 
 # ponytail: estatisticas de uso de golpe por partida (autoplay). Usa os sinais
 # reais que o vanilla ja dispara (on_parry/on_block/on_player_acted, conectados
@@ -42,13 +42,16 @@ var _observer = null
 # (call_multilevel): o do res://game.gd ja roda antes deste. Chamar ._ready() ou
 # ._process() aqui rodava o do jogo 2x (apontado por dev de mod, 2026-12-10).
 func _ready():
-	print("EnemyAI: build 152-copia")
+	print("EnemyAI: build 190-final")
 	# partida online: o mod nao mexe em nada (sem IA, sem Observer, sem log)
 	if _ai_online():
 		return
 	if Global.has_meta("ai_batch"):
 		ai_obj_reuse = Global.get_meta("ai_batch").get("opts", {}).get("obj_reuse", true)
 		_fid_every = int(Global.get_meta("ai_batch").get("opts", {}).get("fid", 0))
+		_fid_audit_every = int(Global.get_meta("ai_batch").get("opts", {}).get("copy_audit", 0))
+		if _fid_every > 0 and Global.has_meta("ai_pre_replay"):
+			Engine.iterations_per_second = 480 # prova em replay: ninguem assiste
 	if not is_ghost:
 		connect("game_won", self, "_ai_on_game_won")
 		# modo lote: o rodador usa este evento pra saber que o boot deu certo
@@ -711,8 +714,23 @@ func _ai_option(key, fallback):
 # com nulo no ghost e mata o processo (dump 2026-12-10: Diavolo.OnAirGrab ->
 # get_kc() nulo, kingCrimsonID so vai no Diavolo.copy_to; ESTADO §47.3).
 # Custo: a 1a copia do turno e cara com mod; as outras pulam estado intocado (_ai_slim_states).
-func ai_copy_to_ghost(ghost, fast, char_vars):
+# Golpe de mod le e escreve em Global.current_game de dentro da sim. No vanilla isso e a partida
+# real: cada sim do Raging Beast Throw somava 200 ticks no relogio dela (sweep, 159). Na copia e
+# na sim da IA a partida e o proprio ghost. ghost_game dele fica nulo de proposito: o TimeSkip do
+# Diavolo pega o ghost por la e chama simulate_one_tick() em chamada adiada, fora da nossa sim
+# (antes pegava o ghost da previsao do jogador).
+func ai_copy_to_ghost(ghost, fast):
+	var real = Global.current_game
+	Global.current_game = ghost
+	var mode = _ai_copy_to_ghost(ghost, fast)
+	Global.current_game = real
+	return mode
+
+func _ai_copy_to_ghost(ghost, fast):
 	ghost.ghost_hidden = true # sim da IA nao aparece na tela
+	ghost.ai_trace = ai_trace
+	ghost.time = time
+	ghost.max_char_distance = max_char_distance
 	for pair in [[p1, ghost.p1], [p2, ghost.p2]]:
 		_ai_reset_ghost_vars(pair[0], pair[1])
 		_ai_sync_history(pair[0], pair[1])
@@ -722,8 +740,9 @@ func ai_copy_to_ghost(ghost, fast, char_vars):
 	ghost.ai_full_tick = current_tick
 	var pool = _ai_take_objects(ghost) if slim and ai_obj_reuse else {}
 	if fast and not ai_has_mod_char():
-		ghost.ai_char_vars = char_vars
 		fast_copy_to(ghost, pool)
+		_ai_copy_char_vars(p1, ghost.p1) # juke_startup_ticks do Mutant ficava da sim passada
+		_ai_copy_char_vars(p2, ghost.p2)
 		return "fast"
 	var _t = OS.get_ticks_usec()
 	var maps = [p1.state_machine.states_map, p2.state_machine.states_map]
@@ -763,22 +782,48 @@ func ai_copy_to_ghost(ghost, fast, char_vars):
 # no quadro segura a vitima onde o agarrao ANTERIOR segurou: na sim, 72 px fora (Simon, fid do 150).
 # Sim que acaba no tick do acerto deixava o hitlag dele pra sim seguinte (4,8 ticks parados).
 # Lidas todas as 70 var do BaseChar fora de state_variables: as outras sao tela, conquista ou menu.
-const _AI_LOOSE = ["throw_pos_x", "throw_pos_y", "busy_interrupt", "buffered_global_hitlag"]
+const _AI_LOOSE = ["throw_pos_x", "throw_pos_y", "busy_interrupt", "buffered_global_hitlag", "previous_input", "HOLD_RESTARTS"]
 
 func _ai_resync_fighters(ghost):
 	for pair in [[p1, ghost.p1], [p2, ghost.p2]]:
 		_ai_sync_machine(pair[0], pair[1])
 		pair[0]._copy_state_variables_to(pair[1])
 		for n in _AI_LOOSE:
-			pair[1].set(n, pair[0].get(n))
-		var od = pair[0].get_data().object_data
-		pair[1].set_vel(od.vel_x, od.vel_y)
-		pair[1].update_data()
+			var v = pair[0].get(n)
+			pair[1].set(n, v.duplicate(true) if v is Array or v is Dictionary else v)
+		_ai_sync_cache(pair[0], pair[1])
+
+# get_pos/get_vel leem um cache que so o tick renova: apanhou no fim do tick, e o 1o tick do turno ainda
+# le a posicao e a velocidade de antes. A simulacao tem que ler o mesmo valor velho.
+func _ai_sync_cache(from, to):
+	# O corpo inteiro de novo (posicao, velocidade): o _enter que a copia roda num lutador mexe no outro (ClashLoop do
+	# Delta poe a posicao, StickyBombThrow zera a velocidade). Direto no corpo, porque o set_vel e do mod: o da
+	# Temptress multiplica por 1,25 no dash, o do Seigen ignora.
+	if is_instance_valid(from.chara) and is_instance_valid(to.chara):
+		from.chara.copy_to(to.chara)
+	if from.data is Dictionary:
+		to.data = from.data.duplicate(true)
+		to.obj_data = to.data["object_data"]
+	# Largura muda em luta (Plaything da Temptress) e o copy_to do objeto nao leva; e a copia dos golpes do historico
+	# reaplica no ghost a caixa de um que ja acabou (Simon levantava com a caixa de deitado).
+	for box in ["hurtbox", "collision_box"]:
+		from.get(box).copy_to(to.get(box))
+		for v in ["pos_x", "pos_y", "facing"]: # como o ultimo tick deixou (objeto preso no teto: 51 px)
+			to.get(box).set(v, from.get(box).get(v))
+	# Forma nova troca os quadros (Vessel desperta, Undyne, Miko) ou o proprio no do sprite (mecha do Simon), e o
+	# agarrao acha a vitima pelo quadro: 1 despertar simulado e toda sim seguinte a deixava 22 px fora.
+	if is_instance_valid(from.sprite):
+		to.sprite = to.get_node(from.get_path_to(from.sprite))
+		for v in ["frames", "animation", "frame"]:
+			to.sprite.set(v, from.sprite.get(v))
 
 # §97: o copy_to vanilla recopia TODOS os estados do lutador (200+ em personagem de mod): 95 ms
 # por simulacao, 73% do prazo da IA. Durante a copia, o mapa do lutador REAL troca os estados
 # iguais aos do ghost por um que nao faz nada; o do ghost fica inteiro (_enter/_exit consultam).
 # Igual = mesmo tick de inicio e de execucao: entrar no estado, no real ou na sim, muda os dois.
+# Lista de cancelamento um golpe pode mudar em OUTRO (Raiment da Ascender mexe em todos, Guillotine da
+# Calamity no pouso) e a IA consulta na sim: esses so entram no _ai_touched, que leva as listas; recopiar
+# todos custaria a copia completa a cada Raiment simulado. Objeto de campo nao tem a lista (null).
 # Devolve os mapas de verdade, pra por de volta.
 class StateStub:
 	func copy_to(_state):
@@ -791,24 +836,39 @@ class StateStub:
 # simulacao que acabava antes deixava o ghost rapido em todas as seguintes. Varridos o vanilla
 # e 55 zips de mod: nenhum outro estado parado e escrito com efeito na luta.
 const _AI_TOUCHED = {"DashForward": "dash_speed", "Jump": "x_modifier", "DoubleJump": "x_modifier"}
+var _ai_watch = {} # cena do lutador -> {estado: variavel}: os de cima e quem tem got_hit
+
+# Apanhar avisa TODOS os golpes (o CharState liga o sinal), e o GRAVEDIGGER do Gyre (atordoa 999, vira 25) e o
+# ConjureWeapon do Wizard guardam isso parados.
+func _ai_watched(f):
+	if not _ai_watch.has(f.filename):
+		var w = _AI_TOUCHED.duplicate()
+		for n in f.state_machine.states_map:
+			if f.state_machine.states_map[n].get("got_hit") != null:
+				w[n] = "got_hit"
+		_ai_watch[f.filename] = w
+	return _ai_watch[f.filename]
 
 var ai_full_tick = -1 # no ghost: tick do jogo real na ultima copia completa
 var _ai_state_stub = StateStub.new()
 var _ai_touched = {} # lutador ou objeto do ghost -> estados mexidos; o _ai_sync_machine gasta
 
+func _ai_same_ticks(a, b):
+	return a.start_tick == b.start_tick and a.current_real_tick == b.current_real_tick and a.exit_tick == b.exit_tick
+
 func _ai_slim_map(from, to):
 	var sm = from.state_machine
 	var there = to.state_machine.states_map
 	var map = {}
+	var watch = _ai_watched(from)
 	_ai_touched[to] = []
 	for n in sm.states_map:
 		var a = sm.states_map[n]
 		var b = there.get(n)
-		var same = b != null and a != sm.state and b != to.state_machine.state and a.start_tick == b.start_tick \
-			and a.current_real_tick == b.current_real_tick and a.exit_tick == b.exit_tick \
-			and not (n in _AI_TOUCHED and a.get(_AI_TOUCHED[n]) != b.get(_AI_TOUCHED[n]))
+		var same = b != null and a != sm.state and b != to.state_machine.state and _ai_same_ticks(a, b) \
+			and not (n in watch and a.get(watch[n]) != b.get(watch[n]))
 		map[n] = _ai_state_stub if same else a
-		if not same:
+		if not same or a.get("interrupt_into") != b.get("interrupt_into"):
 			_ai_touched[to].append(n)
 	return map
 
@@ -834,21 +894,48 @@ func _ai_reset_ghost_vars(from, to):
 # recusar o golpe e cair em outro estado, porque ve variavel da sim passada: Seigen grimblade com
 # cooldown > 0 devolve "Wait", o ghost ficava parado e a IA nao via a espada vindo (§97). Aqui o
 # certo entra sem _enter, e o errado recebe de volta o que a copia escreveu nele.
+# _AI_LISTS: listas de cancelamento que o golpe muda em jogo (parry e AerialMovement, tiro do Cowboy
+# troca 8 categorias). O property_list nao leva lista: valia a da simulacao anterior.
+const _AI_LISTS = ["interrupt_into", "interrupt_from", "interrupt_exceptions", "hit_cancel_into",
+	"hit_cancel_exceptions", "busy_interrupt_into", "allowed_stances", "interrupt_frames"]
+
 func _ai_sync_machine(from, to):
 	var a = from.current_state()
 	var sm = to.state_machine
-	var wrong = sm.state
-	if wrong.name != a.name:
+	if sm.state.name != a.name:
 		sm._change_state(a.name, a.copy_data(), false, false)
-		for st in [from.state_machine.states_map[wrong.name], a]:
-			st.copy_to(sm.states_map[st.name])
-			st.copy_hurtbox_states(sm.states_map[st.name])
-		_ai_copy_char_vars(from.state_machine.states_map[wrong.name], wrong)
-		sm.state.current_tick = a.current_tick
+	# O golpe atual vai sempre de novo: o _enter que a copia roda num lutador escreve no golpe do OUTRO, ja copiado
+	# (GehennaSuper do Unbridled soma 4 no hitstun do oponente: preso 4 quadros a mais em toda sim).
+	a.copy_to(sm.state)
+	a.copy_hurtbox_states(sm.state)
+	# Estado em que o ghost entrou durante a copia, depois de o _ai_slim_map comparar: o errado acima, e o que a
+	# saida do golpe simulado poe no OUTRO lutador (agarrao da Temptress solta a vitima em Fall). Vai de novo.
+	var late = []
+	for y in sm.states_stack:
+		var x = from.state_machine.states_map[y.name]
+		if not _ai_same_ticks(x, y):
+			x.copy_to(y)
+			x.copy_hurtbox_states(y)
+			late.append(y.name)
 	# O que o property_list do estado nao leva, dos estados mexidos; sem lista (copia completa,
 	# objeto novo), de todos. So agora, com os objetos do ghost ja no lugar.
-	for n in _ai_touched.get(to, from.state_machine.states_map):
-		_ai_copy_char_vars(from.state_machine.states_map[n], sm.states_map.get(n))
+	for n in late + _ai_touched.get(to, from.state_machine.states_map.keys()):
+		var x = from.state_machine.states_map[n]
+		var y = sm.states_map.get(n)
+		if y == null:
+			continue
+		_ai_copy_char_vars(x, y)
+		y.data = x.copy_data() # o copy_state nativo passa a mesma lista: a sim escreveria na da partida real
+		y.current_tick = x.current_tick # Landing le o do estado anterior
+		for v in _AI_LISTS:
+			var list = x.get(v)
+			if list is Array:
+				y.set(v, list.duplicate())
+		# Caixas dos membros so andam no tick do estado, que a pausa de impacto segura: a sim
+		# colidia onde a sim anterior as deixou.
+		for i in range(x.limb_hurtboxes.size()):
+			for v in ["pos_x", "pos_y", "facing"]:
+				y.limb_hurtboxes[i].set(v, x.limb_hurtboxes[i].get(v))
 	_ai_touched.erase(to)
 	_ai_sync_history(from, to)
 	sm.states_stack.append(sm.state)
@@ -921,7 +1008,13 @@ func _ai_copy_objects(ghost, pool):
 			x = load(o.filename).instance()
 			x.set_meta("ai_nodes", _ai_node_ids(x, []))
 		x.obj_name = o.obj_name
+		x.id = o.id # on_object_spawned escolhe o dono pelo id: sem isto era o oponente, e o acerto em combo saia com dano de 1o
+		# o fix_ghost_objects do main.gd faz isto no ghost do jogo. Sem isto o estado que o objeto ja
+		# usou na luta nao rodava mais os _frame_N dele na simulacao (boneco do Alonso, stand, drone)
+		x.is_ghost = true
 		ghost.on_object_spawned(x)
+		# rebatido, o objeto troca de id e o dono fica o antigo (Sooz RudeBuster, Chara Reflect)
+		x.fighter_owner = ghost.get_player(o.fighter_owner.id) if o.fighter_owner else null
 		o.copy_to(x)
 		o.state_machine.states_map = full
 		made.append([o, x])
@@ -936,58 +1029,102 @@ func _ai_copy_objects(ghost, pool):
 	for pair in made:
 		var o = pair[0]
 		var x = pair[1]
+		if typeof(o.creator) == TYPE_STRING: # rebatido, o RudeBuster guarda so o nome; o copy_to poe o no do dono antigo
+			x.creator = o.creator
+		var born = o.spawn_data # o copy_to poe o dado do golpe atual; a poca do Bloodhound le o do nascimento
+		x.spawn_data = born.duplicate(true) if born is Array or born is Dictionary else born
 		_ai_sync_machine(o, x)
 		o._copy_state_variables_to(x)
 		_ai_copy_char_vars(o, x)
 		for i in range(o.hitboxes.size()):
 			if not o.hitboxes[i].active: # o vanilla so copia as ativas
 				o.hitboxes[i].copy_to(x.hitboxes[i])
+		_ai_sync_cache(o, x)
 
 # Prova final da copia (lote, opts.fid: N): a cada N turnos roda no ghost da IA as jogadas que os
 # dois lados mandaram de verdade e compara, tick a tick, com o que o jogo fez depois. Evento "fid":
-# d = 1o tick com vida, estado ou posicao diferente (-1 = igual ate a jogada seguinte), sim e real =
-# o que cada um tinha nele. Unica medida que pega golpe no meio, objeto em campo e mod juntos.
+# d = 1o tick com vida, estado, posicao, barra, burst ou combo diferente (-1 = igual ate a jogada seguinte), sim e
+# real = o que cada um tinha nele. Unica medida que pega golpe no meio, objeto em campo e mod juntos.
 var _fid_every = 0
 var _fid_n = 0
+var _sweep_sig = {} # testador: partida real antes da copia (_ai_leak)
+var _sweep_stale = {} # testador, sweep_audit: campos ja anotados
+var _fid_audit_every = 0 # opts.copy_audit, em replay (com IA quem audita e o AIController)
 var _fid = null
+var _fid_step = null # opts.fid_audit: ghost andando junto com o jogo neste turno, auditado a cada tick
+
+# Jogada de f neste turno: na fila (ao vivo) ou no replay, que so enfileira dentro do tick.
+func _ai_fid_queue(f):
+	if ReplayManager.playback:
+		return ReplayManager.frames[f.id].get(current_tick + 1, {}).duplicate(true)
+	return {} if f.queued_action == null else {"action": f.queued_action, "data": f.queued_data, "extra": f.queued_extra}.duplicate(true)
+
+# Jogo -> ghost, com a jogada dos dois lados na fila. Devolve as jogadas.
+func _ai_fid_load(ghost):
+	ai_copy_to_ghost(ghost, true)
+	var act = []
+	for pair in [[p1, ghost.p1], [p2, ghost.p2]]:
+		var q = _ai_fid_queue(pair[0])
+		pair[1].queued_action = q.get("action")
+		pair[1].queued_data = q.get("data")
+		pair[1].queued_extra = q.get("extra")
+		act += [q.get("action"), str(q.get("data")), pair[0].current_state().state_name]
+	return act
 
 func _ai_fid_sig(g):
 	var out = []
 	for f in [g.p1, g.p2]:
 		var pos = f.get_pos()
-		out += [f.hp, f.current_state().state_name, pos.x, pos.y]
+		out += [f.hp, f.current_state().state_name, pos.x, pos.y, f.super_meter, f.supers_available, f.burst_meter,
+			f.bursts_available, f.combo_count, f.air_movements_left, f.feints, f.penalty]
 	return out
 
 func _ai_fid_turn():
 	if _fid != null:
-		var rec = {"ev": "fid", "t": _fid.t, "act": _fid.act, "n": int(min(_fid.sim.size(), _fid.real.size())), "d": -1}
-		for i in range(rec.n):
-			if str(_fid.sim[i]) != str(_fid.real[i]):
-				rec.d = i
-				rec.sim = _fid.sim[i]
-				rec.real = _fid.real[i]
-				break
+		var rec = {"ev": "fid", "t": _fid.t, "act": _fid.act, "n": int(min(60, _fid.real.size())), "d": -1}
+		for k in range(_fid.sims.size()):
+			for i in range(min(rec.n, _fid.sims[k].size())):
+				if rec.d < 0 and str(_fid.sims[k][i]) != str(_fid.real[i]):
+					rec.d = i
+					rec.copy = k
+					rec.sim = _fid.sims[k][i]
+					rec.real = _fid.real[i]
 		_ai_batch_ev(rec)
 		_fid = null
+	_fid_step = null
 	_fid_n += 1
 	var ghost = null
 	for c in get_children():
+		if _ai_is_replay and ghost == null and c.has_method("setup_ghost_game") and c.ghost_viewport == null:
+			c.ghost_viewport = c._new_ghost_viewport() # replay: ninguem decide, ninguem criou o ghost
+			c.setup_ghost_game()
 		if is_instance_valid(c.get("ghost_game")):
 			ghost = c.ghost_game
-	if ghost == null or _fid_n % _fid_every != 0:
+	var audit = current_tick == int(Global.get_meta("ai_batch").get("opts", {}).get("fid_audit", -1))
+	if ghost == null or (_fid_n % _fid_every != 0 and not audit):
 		return
 	ReplayManager.resimulating = true
-	ai_copy_to_ghost(ghost, true, false)
-	var act = []
-	for pair in [[p1, ghost.p1], [p2, ghost.p2]]:
-		pair[1].queued_action = pair[0].queued_action
-		pair[1].queued_data = pair[0].queued_data
-		pair[1].queued_extra = pair[0].queued_extra
-		act += [pair[0].queued_action, str(pair[0].queued_data), pair[0].current_state().state_name]
-	_fid = {"t": current_tick, "act": act, "sim": [], "real": []}
-	for _i in range(60):
-		ghost.simulate_one_tick()
-		_fid.sim.append(_ai_fid_sig(ghost))
+	_fid = {"t": current_tick, "act": [], "sims": [], "real": []}
+	var turn = 60 # replay: ate a proxima jogada gravada
+	if _ai_is_replay:
+		for f in [p1, p2]:
+			for k in ReplayManager.frames[f.id]:
+				if k > current_tick + 1:
+					turn = int(min(turn, k - current_tick - 1))
+	# replay: 2 vezes, porque a 1a copia do turno e a completa e a IA vive das seguintes
+	for _r in range(2 if _ai_is_replay else 1):
+		_fid.act = _ai_fid_load(ghost)
+		if _r == 1 and _fid_audit_every > 0 and _fid_n % _fid_audit_every == 0: # ~1,4 s cada
+			_ai_batch_ev({"ev": "copy_audit", "t": current_tick, "diff": ai_copy_audit(ghost)})
+		var sim = []
+		for _i in range(60 if _r == 0 else turn): # a 1a vai alem do turno: suja o ghost pra 2a
+			ghost.simulate_one_tick()
+			sim.append(_ai_fid_sig(ghost))
+		_fid.sims.append(sim)
+	if audit:
+		_ai_fid_load(ghost)
+		_fid_step = ghost
+		_ai_batch_ev({"ev": "fid_audit", "t": current_tick, "diff": ai_copy_audit(ghost)})
 	ReplayManager.resimulating = false
 
 # Auditoria da copia (lote, opts.copy_audit): o que saiu diferente do real logo depois de
@@ -1005,7 +1142,7 @@ func ai_copy_audit(ghost):
 	for pair in pairs:
 		var a = pair[0]
 		var b = pair[1]
-		var pre = str(a.id) + "." if a in [p1, p2] else a.filename.get_file().get_basename() + "."
+		var pre = str(a.id) + "." if a in [p1, p2] else "%s#%s." % [a.filename.get_file().get_basename(), a.obj_name]
 		var sa = a.current_state()
 		var sb = b.current_state()
 		var da = a.get_data().object_data # get_pos/get_vel leem o cache do ultimo update_data
@@ -1019,31 +1156,112 @@ func ai_copy_audit(ghost):
 		for n in a.state_variables:
 			va[n] = a.get(n)
 			vb[n] = b.get(n)
-		for p in a.get_script().get_script_property_list():
-			if typeof(a.get(p.name)) in [TYPE_BOOL, TYPE_INT, TYPE_REAL, TYPE_STRING]:
-				va[p.name] = a.get(p.name)
-				vb[p.name] = b.get(p.name)
+		va["_sorteio"] = [a.logic_rng.state, a.logic_rng_static.state]
+		vb["_sorteio"] = [b.logic_rng.state, b.logic_rng_static.state]
+		va["_dono"] = a.fighter_owner.id if a.fighter_owner else 0
+		vb["_dono"] = b.fighter_owner.id if b.fighter_owner else 0
+		va["_criador"] = a.creator.obj_name if typeof(a.creator) == TYPE_OBJECT and is_instance_valid(a.creator) and not a.creator.disabled else ""
+		vb["_criador"] = b.creator.obj_name if typeof(b.creator) == TYPE_OBJECT and is_instance_valid(b.creator) and not b.creator.disabled else ""
+		if _ai_plain(sa.data):
+			va["_dado"] = sa.data
+			vb["_dado"] = sb.data
+		for n in _ai_script_vars(b):
+			var r = b.get(n)
+			if r is Node and r.is_inside_tree() and is_a_parent_of(r):
+				out[pre + n + " -> jogo real"] = [str(r.name), ""]
+		_ai_audit_vars(a, b, "", va, vb)
 		for i in range(a.hitboxes.size()):
 			va["_hb%d" % i] = [a.hitboxes[i].active, a.hitboxes[i].tick if a.hitboxes[i].active else 0, a.hitboxes[i].hit_objects]
 			vb["_hb%d" % i] = [b.hitboxes[i].active, b.hitboxes[i].tick if b.hitboxes[i].active else 0, b.hitboxes[i].hit_objects]
-			for p in a.hitboxes[i].get_script().get_script_property_list():
-				if typeof(a.hitboxes[i].get(p.name)) in [TYPE_BOOL, TYPE_INT, TYPE_REAL, TYPE_STRING]:
-					va["_hb%d.%s" % [i, p.name]] = a.hitboxes[i].get(p.name)
-					vb["_hb%d.%s" % [i, p.name]] = b.hitboxes[i].get(p.name)
+			_ai_audit_vars(a.hitboxes[i], b.hitboxes[i], "_hb%d." % i, va, vb)
+		for box in ["hurtbox", "collision_box"]:
+			va["_" + box] = _ai_box(a.get(box), true)
+			vb["_" + box] = _ai_box(b.get(box), true)
+		va["_sprite"] = _ai_sprite_sig(a.sprite)
+		vb["_sprite"] = _ai_sprite_sig(b.sprite)
 		for name in a.state_machine.states_map:
 			var x = a.state_machine.states_map[name]
 			var y = b.state_machine.states_map.get(name)
 			if y == null or x.get_script() == null:
 				continue
-			for p in x.get_script().get_script_property_list():
-				var v = x.get(p.name)
-				if typeof(v) in [TYPE_BOOL, TYPE_INT, TYPE_REAL, TYPE_STRING]:
-					va[str(name) + "." + p.name] = v
-					vb[str(name) + "." + p.name] = y.get(p.name)
+			for i in range(x.limb_hurtboxes.size()):
+				va["%s._membro%d" % [name, i]] = _ai_box(x.limb_hurtboxes[i], false)
+				vb["%s._membro%d" % [name, i]] = _ai_box(y.limb_hurtboxes[i], false)
+			_ai_audit_vars(x, y, str(name) + ".", va, vb)
 		for k in va:
 			if str(va[k]) != str(vb[k]):
 				out[pre + k] = [str(va[k]), str(vb[k])]
+			elif _ai_shared(va[k], vb[k]):
+				out[pre + k + " -> mesma lista"] = [str(va[k]), ""]
 	return out
+
+# So vai pra comparacao por texto o que nao e igual de cara: sao ~30 mil variaveis por auditoria.
+func _ai_audit_vars(a, b, pre, va, vb):
+	for n in _ai_script_vars(a):
+		var v = a.get(n)
+		if _ai_plain(v):
+			var w = b.get(n)
+			if not (typeof(v) in _AI_PLAIN and typeof(v) == typeof(w) and v == w):
+				va[pre + n] = v
+				vb[pre + n] = w
+
+var _ai_var_names = {} # script -> nomes: pedir a lista toda vez custa mais que comparar
+
+func _ai_script_vars(o):
+	var sc = o.get_script()
+	if not _ai_var_names.has(sc):
+		_ai_var_names[sc] = []
+		for p in sc.get_script_property_list():
+			_ai_var_names[sc].append(p.name)
+	return _ai_var_names[sc]
+
+# Lista/dicionario por referencia: a sim escreve no do jogo real. O == do Godot 3 compara
+# referencia em Dictionary e conteudo em Array (por isso o append).
+func _ai_shared(v, w):
+	if v is Dictionary:
+		return v == w
+	if not v is Array:
+		return false
+	v.append(null)
+	var same = w.size() == v.size()
+	v.pop_back()
+	return same
+
+# Simular nao pode mexer na partida real: golpe de mod escreve em Global.current_game de dentro da
+# sim (Raging Beast Throw soma 200 ticks no relogio). O testador le antes da copia e depois da sim.
+var _sweep_props = [] # [objeto, variavel, nome no relatorio]: montar a lista custa mais que ler
+
+func _ai_real_sig():
+	if _sweep_props.empty():
+		for o in [self, p1, p2]:
+			for n in _ai_script_vars(o):
+				if n[0] != "_" and not (o == self and n.begins_with("ai_")):
+					_sweep_props.append([o, n, ("jogo." if o == self else str(o.id) + ".") + n])
+	var out = {}
+	for q in _sweep_props:
+		var v = q[0].get(q[1])
+		if _ai_plain(v):
+			out[q[2]] = str(v)
+	return out
+
+func _ai_leak():
+	var out = {}
+	var sig = _ai_real_sig()
+	for k in sig:
+		if sig[k] != _sweep_sig.get(k):
+			out[k] = [_sweep_sig.get(k), sig[k]]
+	return out
+
+const _AI_PLAIN = [TYPE_BOOL, TYPE_INT, TYPE_REAL, TYPE_STRING]
+
+func _ai_plain(v):
+	return typeof(v) in _AI_PLAIN or ((v is Array or v is Dictionary) and not _ai_has_object(v))
+
+func _ai_sprite_sig(s):
+	return [s.name, s.get("frames"), s.get("animation"), s.get("frame")] if is_instance_valid(s) else []
+
+func _ai_box(b, size):
+	return [b.pos_x, b.pos_y, b.facing] + ([b.x, b.y, b.width, b.height] if size else [])
 
 # Nao chamar o last_x_states() do vanilla: ele usa Array.reverse(), que so existe no Godot 4, e no
 # release metodo inexistente em tipo basico mata o processo (5 lutas de 5, build 149).
@@ -1099,11 +1317,10 @@ func _ai_probe_airgrab(cfg):
 	ghost.ghost_freeze = false
 	# probe_old: comportamento de antes do build 115 (fast_copy_to sempre), controle do A/B
 	if cfg.get("opts", {}).get("probe_old", false):
-		ghost.ai_char_vars = false
 		fast_copy_to(ghost)
 		res["copy"] = "fast_old"
 	else:
-		res["copy"] = ai_copy_to_ghost(ghost, true, false)
+		res["copy"] = ai_copy_to_ghost(ghost, true)
 	res["kc_in_ghost"] = ghost.p1.get("kingCrimsonID") != null
 	var hp0 = ghost.p2.hp
 	_ai_batch_ev({"ev": "probe", "step": "sim", "copy": res.copy, "kc_in_ghost": res.kc_in_ghost})
@@ -1134,7 +1351,7 @@ func _ai_probe_airgrab(cfg):
 #   sweep_var    lista de miras (indice "v" do evento); vazio = ver _ai_sweep_pick
 #   sweep_aims   true = todas as miras em toda posicao
 #   sweep_copy   "auto" (o da IA) | "fast" (fast_copy_to sempre = antes do build 115) | "full"
-#   sweep_audit  true = anota em "stale" o que ficou diferente do real depois de cada copia
+#   sweep_audit  true = anota em "stale" o que ficou diferente do real depois da copia (copy_report.py)
 #   sweep_all    true = testa golpe escondido no menu tambem (padrao: so o que a IA veria)
 # Estados e angulos: grupo -> [y do P1, y do P2, distancias]. P1 a esquerda do P2; distancia
 # negativa = do outro lado. A mira 0 (a que mais aponta pro P2) para na 1a posicao que acerta
@@ -1324,7 +1541,12 @@ func _ai_sweep(cfg):
 					ghost = self
 				var r = {"ev": "sweep_ok", "i": i, "move": mv, "pos": pos.label, "v": v, "copy": copy, "data": str(data).left(200)}
 				if opts.get("sweep_audit", false) and not real:
-					r["stale"] = ai_copy_audit(ghost).keys()
+					r["stale"] = {} # so a 1a vez de cada campo: quem sujou foi a simulacao anterior
+					var left = ai_copy_audit(ghost)
+					for k in left:
+						if not _sweep_stale.has(k):
+							_sweep_stale[k] = true
+							r.stale[k] = left[k]
 				var e = ghost.p1
 				# set(): campo ausente nao vira erro de script (que abortaria a varredura)
 				e.set("supers_available", 9)
@@ -1433,6 +1655,8 @@ func _ai_sweep_sim(ghost, mv, data, extra, ticks, r):
 	r["diag"] = diag
 	r["next"] = _ai_sweep_new(reach, base)
 	r["self"] = reach.has(mv)
+	if ghost != self:
+		r["leak"] = _ai_leak()
 
 # Auditoria do kit (tools/analysis/kit_audit.py): o personagem inteiro, nao so o
 # que tem botao. Todo estado da state_machine com tipo/ar/barras/menu e as
@@ -1567,7 +1791,7 @@ func _ai_sweep_chain(pairs, start, ab, ghost, copy_mode, extra, positions, ticks
 			_ai_batch_ev({"ev": "sweep_ok", "i": i, "move": label, "pos": pos.label, "copy": copy, "hit": hit,
 				"chain": {"freed": inj_t >= 0, "entered": entered, "dmg_a": (hp0 - hp_b) if hp_b >= 0 else hp0 - o.hp,
 					"dmg_b": (hp_b - o.hp) if hp_b >= 0 else 0, "inj_t": inj_t, "trace": trace if force else null},
-				"ticks": sim_t, "hit_t": hit_t})
+				"ticks": sim_t, "hit_t": hit_t, "leak": _ai_leak()})
 			if hit:
 				n_hit += 1
 				hit_alt[pos.grp] = true
@@ -1747,11 +1971,11 @@ func _ai_sweep_flip(v):
 	return {"x": 50, "y": -50}
 
 func _ai_sweep_copy(ghost, mode):
+	_sweep_sig = _ai_real_sig()
 	if mode == "fast":
-		ghost.ai_char_vars = false
 		fast_copy_to(ghost)
 		return "fast_forced"
-	return ai_copy_to_ghost(ghost, mode != "full", false)
+	return ai_copy_to_ghost(ghost, mode != "full")
 
 # mesmo filtro da IA (_candidate_buttons_for): botao visivel depois de atualizar o
 # menu pra posicao atual. Esconde arremesso fora de agarrao, golpe de ar no chao...
@@ -1812,7 +2036,6 @@ func fast_copy_to(game:Game, pool = {}):
 	# vanilla copy_to sincroniza; sem isso o ghost reusado carregava o tick da
 	# ultima simulacao (cresce sem parar entre avaliacoes).
 	game.current_tick = current_tick
-	game.set("ai_trace", ai_trace)
 	ai_tr("copia: lutadores")
 	var _t_all = OS.get_ticks_usec()
 	var _t = _t_all
@@ -1829,9 +2052,6 @@ func fast_copy_to(game:Game, pool = {}):
 	_t = OS.get_ticks_usec()
 	fighter_fast_copy(p1, game.p1)
 	fighter_fast_copy(p2, game.p2)
-	if game.get("ai_char_vars"):
-		_ai_copy_char_vars(p1, game.p1)
-		_ai_copy_char_vars(p2, game.p2)
 	_ai_ready_audio(game.p1)
 	_ai_ready_audio(game.p2)
 	_ai_prof("fighters", _t)
@@ -2032,9 +2252,20 @@ func simulate_one_tick():
 	if ai_trace != "":
 		ai_tr(("ghost " if is_ghost else "REAL ") + str(current_tick) + " " + _ai_tr_state())
 	_ai_fix_objs_map_nulls()
-	if _fid_every > 0 and not is_ghost and (p1.queued_action != null or p2.queued_action != null):
+	if _fid_every > 0 and not is_ghost and not (_ai_fid_queue(p1).empty() and _ai_fid_queue(p2).empty()):
 		_ai_fid_turn()
-	.simulate_one_tick()
+	if ghost_hidden:
+		var real = Global.current_game
+		Global.current_game = self # ver ai_copy_to_ghost
+		.simulate_one_tick()
+		Global.current_game = real
+	else:
+		.simulate_one_tick()
+	if _fid_step != null:
+		ReplayManager.resimulating = true
+		_fid_step.simulate_one_tick()
+		ReplayManager.resimulating = false
+		_ai_batch_ev({"ev": "fid_audit", "t": current_tick, "diff": ai_copy_audit(_fid_step)})
 	if _fid != null:
 		_fid.real.append(_ai_fid_sig(self))
 	ai_tr("fim do tick")
@@ -2065,7 +2296,6 @@ func undo(cut = true):
 # Lista em cache por cena (a mesma .gd serve a cenas com extra_state_variables diferentes, 10
 # casos em mods); estado nao tem cena, vai por script.
 var _ai_char_var_cache = {}
-var ai_char_vars = false
 
 func _ai_char_var_names(f):
 	var st = f is ObjectState
@@ -2225,7 +2455,7 @@ func fighter_fast_copy(copy_from:Fighter, copy_target:Fighter):
 	#Initial here takes 0.001s
 	_ai_prof("f_vars", _t)
 	_t = OS.get_ticks_usec()
-	copy_target.change_state(current_state.state_name, current_state.data)
+	copy_target.change_state(current_state.state_name, current_state.copy_data())
 
 	# ponytail (2026-10-30): vanilla copia as variaveis de TODOS os states
 	# (ObjectState.copy_to -> native.copy_state); o loop abaixo foi comentado e

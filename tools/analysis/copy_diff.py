@@ -2,11 +2,11 @@
 mesmo resultado (acerto, dano, duracao, bloqueio, cancelamentos). Serve pra provar que uma
 copia nova do ghost e fiel (ESTADO_ATUAL §97).
 
-    python tools/batch/sweep.py --audit --copy full Undyne Chara        # copia do vanilla
-    python tools/batch/sweep.py --audit Undyne Chara                    # copia da IA
+    python tools/batch/sweep.py --copy full Undyne Chara        # copia do vanilla
+    python tools/batch/sweep.py Undyne Chara                    # copia da IA
     python tools/analysis/copy_diff.py tools/batch/out/sweep-A tools/batch/out/sweep-B
 
-"sobra" = campo que a copia B deixou diferente do real e a A nao (so com --audit).
+Defeito que as duas copias tem nao aparece aqui: pra isso, sweep.py --audit e copy_report.py.
 """
 import collections
 import statistics
@@ -18,19 +18,17 @@ FIELDS = ("hit", "dmg", "dmg_me", "hit_t", "ticks", "blk", "self", "next")
 
 
 def load(d):
-    """{personagem: {(golpe, posicao, mira): resultado}}, {personagem: [ms de cada sim]},
-    {personagem: {campo diferente do real: vezes}}"""
-    res, ms, stale = collections.defaultdict(dict), collections.defaultdict(list), collections.defaultdict(collections.Counter)
+    """{personagem: {(golpe, posicao, mira): resultado}}, {personagem: [ms de cada sim]}"""
+    res, ms = collections.defaultdict(dict), collections.defaultdict(list)
     for ch, f in per_char(d):
         prev = {}
         for e in events(f):
             if e.get("ev") == "sweep_ok" and not e.get("skip"):
                 res[ch][(e["move"], e["pos"], e.get("data"))] = {k: sorted(e[k]) if k == "next" else e.get(k) for k in FIELDS}
-                stale[ch].update(e.get("stale", []))
                 if prev.get("ev") == "sweep":
                     ms[ch].append(e["ms"] - prev["ms"])
             prev = e
-    return res, ms, stale
+    return res, ms
 
 
 def diff(a, b):
@@ -43,16 +41,13 @@ def diff(a, b):
 
 
 def main(da, db):
-    (ra, ma, sa), (rb, mb, sb) = load(da), load(db)
+    (ra, ma), (rb, mb) = load(da), load(db)
     for ch in sorted(set(ra) & set(rb)):
         both = set(ra[ch]) & set(rb[ch])
         d = diff(ra[ch], rb[ch])
         print("%-20s jogadas %4d (so A %d, so B %d) | diferentes %d (%.1f%%) | ms/sim %.0f -> %.0f" % (
             ch, len(both), len(ra[ch]) - len(both), len(rb[ch]) - len(both), len(d), 100.0 * len(d) / max(len(both), 1),
             statistics.median(ma[ch]), statistics.median(mb[ch])))
-        left = {k: n for k, n in sb[ch].items() if k not in sa[ch]}
-        if left:
-            print("    sobra %d campos: %s" % (len(left), ", ".join("%s %dx" % x for x in sorted(left.items(), key=lambda x: -x[1])[:8])))
         moves = collections.defaultdict(list)
         for (mv, pos, _), f in d:
             moves[mv].append((pos, f))

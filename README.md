@@ -2,7 +2,7 @@
 
 > **Fork do [General AI - ALL CHARACTERS OPPONENT](https://steamcommunity.com/sharedfiles/filedetails/?id=3577160476), de AxNoodle.** A ideia e a base são dele: carregamento pelo ModLoader, partida fantasma para simular e a avaliação de golpes original, que continua dentro deste mod. Começou como um estudo de como a IA dele funciona, porque no meu PC as decisões travavam o jogo por vários segundos. Ver [Créditos](#créditos) e [o que mudou](#o-que-mudou-em-relação-ao-original).
 >
-> *English: fork of AxNoodle's General AI. The base (ModLoader setup, ghost-match simulation, original move scoring) is theirs. This fork focuses on a per-decision time limit, a payoff-matrix engine, escape DI and modded character support. It is not stronger than the original (Hard wins ~40% in 140 mirror matches).*
+> *English: fork of AxNoodle's General AI. The base (ModLoader setup, ghost-match simulation, original move scoring) is theirs. This fork focuses on a per-decision time limit, a payoff-matrix engine, escape DI and modded character support. Against the original engine in mirror matches, the engine behind Medium, Hard and Boss wins 72% of 123 matches in this repository (build 182, no deliberate mistakes); the version currently on the Workshop (1.1.0) predates those fixes and wins ~40%.*
 
 Mod para o jogo de luta por turnos simultâneos [Your Only Move Is HUSTLE](https://store.steampowered.com/app/2212330/) (Godot 3.5). Uma IA controla um dos lados contra você e funciona com qualquer personagem, inclusive os de mod: ela lê os botões de golpe do próprio jogo e não tem nada escrito por personagem.
 
@@ -31,6 +31,7 @@ A cada turno a IA:
 2. **Refina** esses 3 com todas as variantes (direção, alvo, opções do painel) e faz o mesmo para o oponente (fase 2).
 3. **Monta a matriz de resultados** (nossos 3 × os 3 dele), resolve o equilíbrio por *regret matching* e sorteia pela estratégia mista. Prever um golpe só e responder a ele deixava a IA fácil de explorar.
 4. **Estende** a melhor linha de quem fica livre enquanto o outro está preso em animação (extensão seletiva).
+5. **Lembra durante a luta:** golpe que custou caro perde nota quando a mesma situação (os dois lutadores no mesmo estado) se repete.
 
 Tudo dentro de um prazo por decisão: 1,5 s em Easy, Medium e Hard, e até 6 s no Boss.
 
@@ -57,7 +58,7 @@ O único teste com efeito claro piorou a IA: analisar 6 golpes por decisão em v
 | Hard vence Medium | 16/20 |
 | Boss vence Hard | 13/20 |
 | Tempo por decisão no Hard (mediana / p95) | 0,9 s / 2,4 s |
-| Hard contra a IA original do Workshop, em espelho | ~40% de vitórias (140 partidas) |
+| Motor do Hard (sem o erro de propósito) contra a IA original, em espelho | 72% de vitórias (123 partidas, build 182 deste repositório); na 1.1.0 da Workshop, ~40% (140 partidas) |
 
 A IA original não tem prazo: passa de 3 s em ~20% das decisões e chega a 13 s.
 
@@ -69,7 +70,7 @@ Quase tudo o que aparecia como "cego" era a simulação diferente do jogo real, 
 
 | Problema | Exemplo | Correção (genérica) |
 |---|---|---|
-| A cópia não levava variáveis próprias do personagem | Diavolo: o Stand não recebia os comandos na simulação | copia toda variável declarada abaixo de `BaseChar.gd` (`char_vars`) |
+| A cópia não levava variáveis próprias do personagem | Diavolo: o Stand não recebia os comandos na simulação | copia toda variável declarada abaixo de `BaseChar.gd` |
 | Objeto já em campo agindo depois que o dono fica livre | Stand termina o soco depois do fim da simulação | continua a simulação enquanto ele age (`obj_tail`) |
 | Golpe que liga um modo e destrava outros | Vessel JJS: `Awakening` libera o kit do Sukuna | bônus quando 3+ golpes de dano passam a ficar disponíveis (`unlock_min`); kit usado 25 → 45 de 68 |
 | Som do golpe só é criado no frame seguinte | Calamity crashava ao simular `DashForward` | prepara o áudio da cópia na hora |
@@ -77,7 +78,7 @@ Quase tudo o que aparecia como "cego" era a simulação diferente do jogo real, 
 
 Mais duas correções valem sempre: golpe de desistência nunca é escolhido (a Hope desistia no 1º turno com "No Escape (FORFEIT)", que zera a própria vida depois do fim da simulação), e listas com nós do jogo real não entram na cópia.
 
-As correções de som, `data` e desistência valem sempre. As três primeiras da tabela ficaram **desligadas**: em 55 pares espelhados contra a v4, `char_vars` + `obj_tail` empataram (pair score 0,518 ± 0,037) e `unlock_min` perdeu (~0,45). Crash dentro do código do próprio mod (Simon, Alonso x Alonso) fica fora do escopo.
+As correções de variáveis próprias, som, `data` e desistência valem sempre. `obj_tail` e `unlock_min` ficaram **desligadas**: em 55 pares espelhados contra a v4, copiar as variáveis + `obj_tail` empatou (pair score 0,518 ± 0,037) e `unlock_min` perdeu (~0,45). Crash dentro do código do próprio mod (Simon, Alonso x Alonso, `WitchHunt` da Temptress) fica fora do escopo.
 
 **Uso do kit na versão publicada** (17 personagens de mod, 2 partidas cada; [relatório golpe a golpe](docs/golpes_kit_publicado_2026-12-10.md)):
 
@@ -118,7 +119,7 @@ tools/                ferramentas de desenvolvimento, fora do mod publicado (map
   tests/               testes Python da lógica
   media/               record.py (grava partida ou replay em GIF/MP4) e charts.py (gráficos e diagrama SVG)
 docs/index.html        página que toca o vídeo (GitHub Pages)
-docs/ESTADO_ATUAL.md   diário técnico completo (em português, §97 é o mais recente)
+docs/ESTADO_ATUAL.md   diário técnico completo (em português, §100 é o mais recente)
 ```
 
 ## Variante 2v1 / 2v2
@@ -139,9 +140,11 @@ docs/ESTADO_ATUAL.md   diário técnico completo (em português, §97 é o mais 
 
 Para gravar: `python tools/media/record.py tools/batch/queues/queue_video1_boss.json saida.mp4 --tail 12 --caption "texto"` roda a fila, copia a janela do jogo com `PrintWindow` (funciona com ela coberta) e, quando a partida acaba, salva os últimos segundos sem os quadros parados. MP4 usa o ffmpeg do pacote `imageio-ffmpeg`.
 
-Toda partida em lote também vira um replay do jogo. `tools/analysis/show_rank.py <pasta>` ordena as partidas pela mais bonita de assistir, e `python tools/media/record.py luta.replay saida.mp4 --live --fps 30 --tail 90` grava o replay escolhido em velocidade real.
+Toda partida em lote grava também o replay dela (`luta.replay`, na pasta da partida). `tools/analysis/show_rank.py <pasta>` ordena as partidas pela mais bonita de assistir, e `python tools/media/record.py luta.replay saida.mp4 --live --fps 30 --tail 90` grava o replay escolhido em velocidade real.
 
 Mod de personagem recém-baixado: `python tools/batch/sweep.py --new --full` testa o kit inteiro dele, cada golpe em onze situações (longe, no ar, na parede, contra defesa, contra ataque...), e diz se um crash é do mod ou nosso.
+
+Prova da cópia fantasma: `python tools/batch/fid_replays.py --jobs 3` toca lutas já gravadas, sem IA, e em cada turno faz as mesmas jogadas na cópia e compara com o que aconteceu de verdade (vida, posição, golpe, combo, barra). Última rodada (build 170, 34 personagens, 1.786 turnos contando luta ao vivo): 1 diferente, o salto no tempo do Diavolo, que o mod roda fora da simulação.
 
 Os relatórios ficam em `tools/analysis/`. Uma lição medida aqui: braços de 20 partidas deram ganhos falsos duas vezes, por isso as comparações usam 40 ou mais por braço.
 
@@ -150,8 +153,8 @@ Os relatórios ficam em `tools/analysis/`. Uma lição medida aqui: braços de 2
 - **Godot 3.5 em release:** chamar método em `null` não gera erro de script, mata o processo. `tools/dump/dump_gdstack.py` recupera a pilha GDScript de um dump completo do Windows e achou crashes que o log não mostrava (o log se perde quando o jogo fecha de repente).
 - **Opções salvas em JSON voltam como float.** `2 - id % 2` com `2.0` é operador inválido. No release o resultado vira `null` sem aviso, e a IA não achava o próprio painel. Os testes em lote nunca pegaram isso porque usam inteiros: lote verde não prova o modo contra humano. Pelo mesmo motivo o Easy contra humano rodava a IA completa até o build 133.
 
-- **Toda diferença entre a cópia fantasma e o jogo real cega a IA.** Variável que só o `copy_to` do personagem copia, nó criado com `call_deferred`, `data` com formato diferente do painel: cada um apareceu como golpe que "nunca dá dano" ou como crash só na simulação. **Vinte e três casos já consertados** (Stand do Diavolo, som criado com atraso, formato do `data` do Delta, bonecos velhos do Alonso, super cobrado duas vezes, Wizard que flutuava em toda simulação depois da primeira...), listados em `docs/ESTADO_ATUAL.md` §89.4 e §97.6. O ghost é reaproveitado entre simulações para não travar o jogo, então tudo que o `copy_to` não leva fica velho nele.
-- **O jogo desliga os mods sozinho depois de uma abertura interrompida** (`modded.json`: `lastLaunchOk`, depois `modsEnabled: false`). Matar um lote no meio fazia todo lote seguinte travar sem mods; o rodador agora regrava o arquivo antes de cada abertura.
+- **Toda diferença entre a cópia fantasma e o jogo real cega a IA.** Variável que só o `copy_to` do personagem copia, nó criado com `call_deferred`, `data` com formato diferente do painel: cada um apareceu como golpe que "nunca dá dano" ou como crash só na simulação. **Quarenta e um casos já consertados** (Stand do Diavolo, som criado com atraso, formato do `data` do Delta, bonecos velhos do Alonso, super cobrado duas vezes, Wizard que flutuava em toda simulação depois da primeira...), listados em `docs/ESTADO_ATUAL.md` §89.4, §97.6 e §98. O ghost é reaproveitado entre simulações para não travar o jogo, então tudo que o `copy_to` não leva fica velho nele. E o contrário também: golpe de mod escreve em `Global.current_game`, que é a partida real mesmo dentro da simulação (um golpe do Beast somava 3,3 s ao relógio cada vez que a IA pensava nele).
+- **O jogo desliga os mods sozinho depois de uma abertura interrompida** (`modded.json`: `lastLaunchOk`, depois `modsEnabled: false`). Matar um lote no meio fazia todo lote seguinte travar sem mods; o rodador agora regrava o arquivo antes e durante cada abertura, para uma parada no meio também não deixar o jogo do dono do PC sem mods.
 
 - **Godot 3 já chama `_ready`, `_process` e `_physics_process` do script base.** Chamar `._ready()` numa extensão roda o do jogo duas vezes. A versão 1.1.0 fazia isso, gravava log numa pasta de desenvolvimento (`D:/dev/...`) e mexia na partida online. Corrigido no código para a 1.1.1, ainda não publicada (apontado por um dev de mod), com `tools/tests/test_clientside.py` para não voltar.
 - **Teste automático também erra.** A varredura golpe por golpe (`tools/batch/sweep.py`) deu crash falso até passar posição como inteiro, montar o painel do golpe como a IA monta e testar só golpe visível no menu. Um personagem vanilla na lista serve de controle: se ele crasha, o problema é o teste.
@@ -187,6 +190,6 @@ A primeira versão foi publicada sem pedir permissão ao AxNoodle, e o crédito 
 | DI | sempre na direção contrária ao oponente | simula 3 direções e escolhe a que leva menos dano |
 | Personagens de mod | lê o painel, mas a simulação podia divergir do jogo real | correções de divergência da partida fantasma (builds 108-113) |
 | Dificuldade | filtra quais tipos de golpe cada nível pode usar | Easy sem simulação; Medium/Hard erram de propósito (31% / 15%); Boss sem erros |
-| Força | — | **não é mais forte:** Hard vence ~40% contra a IA original em 140 partidas espelhadas |
+| Força | — | vence 72% de 123 partidas espelhadas contra a IA original (build 182 deste repositório, sem o erro de propósito; por personagem, de 36% com o Ninja a 95% com o Mutant). A 1.1.0 da Workshop vence ~40% |
 
 **Código gerado com IA:** a maior parte do código deste projeto foi escrita com a ajuda de um assistente de programação de IA (Claude) e verificada em centenas de partidas automáticas. A página da Steam Workshop traz o mesmo aviso e a etiqueta "Contains AI Code".

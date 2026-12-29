@@ -57,14 +57,14 @@ def ghost_copy():
     assert not re.search(r"objs_map\[.*\] = null", f), "vanilla nao preenche mais objs_map com null; a chave pode ser de objeto vivo"
     r = body_of(GAME, "_ai_resync_fighters")
     assert f.index("fighter_fast_copy(p2, game.p2)") < f.index("_ai_resync_fighters(game)") and \
-        r.index("_copy_state_variables_to(") < r.index(".set_vel("), \
-        "depois dos 2 change_state: variaveis e velocidade reais de novo (_enter mexe nos dois lados)"
+        r.index("_copy_state_variables_to(") < r.index("_ai_sync_cache(pair[0], pair[1])"), \
+        "depois dos 2 change_state: variaveis e corpo reais de novo (_enter mexe nos dois lados)"
     v = body_of(GAME, "_ai_copy_char_vars")
     assert "dst.set(n, null)" in v and "dst.get(n) is Object" not in v, \
         "copy_to vanilla libera os objetos do ghost: referencia da sim anterior nao pode ficar"
     assert "ghost_game.prediction_enabled = true" in body_of(AI, "setup_ghost_game")
     assert "return .start_game(" in body_of(GAME, "start_game"), "main.gd testa o retorno"
-    c = body_of(GAME, "ai_copy_to_ghost")
+    c = body_of(GAME, "_ai_copy_to_ghost")
     assert c.index("_ai_reset_ghost_vars(") < c.index("fast_copy_to(ghost, pool)"), \
         "get_block_data para quando ghost_blocked_melee_attack != -1: valor da sim anterior = timing errado"
     g = body_of(GAME, "_ai_reset_ghost_vars")

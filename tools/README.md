@@ -72,7 +72,14 @@ match takes by hand.
    replay didn't open.
 5. Matches run in a `ThreadPoolExecutor` with `--jobs N` workers. Launches are spaced by `LAUNCH_GAP_S`,
    because the game's ModLoader disables all mods after a launch that didn't finish booting
-   (`modded.json: lastLaunchOk`), and launching too many at once trips it.
+   (`modded.json: lastLaunchOk`), and launching too many at once trips it. The runner rewrites that flag while a game boots, so killing a batch
+   doesn't leave your own next launch without mods.
+6. The PC stays usable: a game only opens if 3.5 GB of RAM (and 2 GB of commit) would still be free, `--jobs` is just the
+   ceiling. Once booted, each game drops to below-normal priority and gives back the RAM only the boot needed (a fight runs
+   at full speed with 0.1 to 0.4 GB).
+7. **Light profile:** when the queue has only the game's own characters, the games run with their own `%APPDATA%`
+   (`tools/batch/out/perfil`) and every Workshop mod off. Same fight, decision by decision, with a third of the RAM and half
+   the commit, and your own profile (`modded.json`, logs, replays) isn't touched.
 
 ### run_batch.py
 
@@ -95,15 +102,18 @@ Queue format:
 
 | Option | Meaning |
 |---|---|
-| `seat1` / `seat2` | per-seat AI config: `engine` (`crua`/`v3`/`v4`), `difficulty` 0-3, `max_ms` (decision deadline), and weight overrides (`char_vars`, `obj_tail`, `proj_tail`, `w: {CONST: value}`...) |
+| `seat1` / `seat2` | per-seat AI config: `engine` (`crua`/`v3`/`v4`), `difficulty` 0-3, `max_ms` (decision deadline; `crua` has none and ignores it), and weight overrides (`obj_tail`, `proj_tail`, `w: {CONST: value}`...) |
 | `seed` | fixed fight RNG seed, so the same queue replays the same fight |
-| `vclock` | virtual decision clock: the deadline counts simulations instead of milliseconds, so results don't depend on PC load (needed for A/A reproducibility) |
+| `vclock` | virtual decision clock: the deadline counts simulations instead of milliseconds, so results don't depend on PC load (needed for A/A reproducibility). Calibrated in build 171 on an idle PC (10 ms per simulation + 0.8 ms per tick); before that it charged 1.65x, so **virtual results from before 171 don't compare with newer ones** |
+| `crua_fresh: true` | `crua` refreshes both button panels before deciding. **Always set it when `crua` is the reference**: without it `crua` as P1 decides with last turn's menus and plays weaker (20.8 instead of 27.6 damage per combo decision), so the same `v4` won 0.56 as P2 and 0.29 as P1 |
 | `no_turn_ui` | skip the turn UI animation (faster) |
 | `log_p1`, `log_v4`, `log_sv`, `log_obj`, `log_avail`, `log_juke` | extra event fields for specific reports in `analysis/` |
-| `fid: N` | every N turns, plays in the ghost the moves both sides really sent and compares it, tick by tick, with what the match then did. **The final proof of the ghost copy: must be 100% equal** |
+| `fid: N` | every N turns, plays in the ghost the moves both sides really sent and compares it, tick by tick, with what the match then did. **The final proof of the ghost copy: must be 100% equal.** Also works inside `replay`, with no AI (see `fid_replays.py`) |
+| `fid_audit: <tick>` | on that turn the ghost walks in step with the match and `copy_audit` runs at every tick: shows what was already different before the mismatch reached the health bar. Use with `replay` and `fid: 9999` (~40 s) |
 | `copy_check` | runs every simulation three times (fresh objects, then reused ones) and logs both scores: proves object reuse didn't change a result (blind to a fighter variable that leaks). `obj_reuse: false` turns the reuse off |
-| `copy_audit: N` | every N decisions, compares the ghost with the real match field by field right after the copy: says which field leaked (slow: about 1 s each) |
+| `copy_audit: N` | every N decisions, compares the ghost with the real match field by field right after the copy: says which field leaked, and which list both sides share (`-> mesma lista`) (about 0.2 s each) |
 | `replay` | plays a saved `.replay` with no AI and closes the game at the end |
+| `follow: true` | with `replay`: the AI takes over at the last recorded turn. **Relives a crash that happened inside a simulation** (`culpa: sim`): point `replay` at the dead match's `luta.replay`, give the seat `max_ms: 40000` so it tries every move, then add `trace_from: 1`; the last line of `trace.txt` is what was running (~25 s per try, 4 out of 4 on the first one it was used for) |
 | `probe`, `sweep_*` | special test modes, used by `sweep.py` (below) |
 
 Output: `tools/batch/out/<run>/<match_id>/` (`events.jsonl`, `result.jsonl`, `batch.json`, `luta.replay`) and per run
@@ -123,6 +133,21 @@ python tools/batch/make_queue.py ab --mirror --seeds 10 --out q.json      # no -
 `ab` makes **pairs**: same matchup and seed, the option on one side and then the other, so a result is a pair
 score instead of a noisy win rate (`analysis/ab_report.py`). Lesson learned the hard way: 20-match arms produced
 fake gains twice; comparisons here use 40+ pairs and an A/A control.
+
+### spsa.py: tuning the evaluation weights
+
+A weight is worth about as much as the luck of one fight, so small steps get lost in the noise. The screening moves
+**every weight at once between two values**, in an orthogonal design (no weight ever moves together with another), always
+against the raw original engine. Every fight then says something about every weight:
+
+```
+python tools/batch/spsa.py --screen 80 > q.json             # 80 combinations + the opposite of each = 320 fights
+python tools/batch/run_batch.py q.json --jobs 10 --procdump never
+python tools/batch/spsa.py --fit tools/batch/out/<run>      # effect of each weight in HP per pair, with its error (also reads a partial run)
+```
+
+Move only what clearly beats the error, then check the new set against the old one on fresh seeds. Without `--screen`/`--fit` it runs the
+older SPSA loop (small random steps, ESTADO §91).
 
 ### sweep.py: every move of every character
 
@@ -188,21 +213,40 @@ results per situation, attacks that never connected, aims left untested).
 - `ghost`: only crashes in the ghost, so the ghost copy differs from the real game, **our bug** (see the table below);
 - `mod`: crashes on the live match too, a bug in the character mod itself, which isn't ours to fix; note it and drop the character from batch queues.
 
-Other flags: `--jobs`, `--gap` (seconds between launches), `--copy auto|fast|full`, `--audit` (compare the ghost with
-the real match field by field after each copy), `--all` (also test moves the menu hides), `--opponent`, `--dumps`
-(full dump on every crash, slow, ~1.5 GB each). A launch waits while there is no memory for one more game.
+**Does thinking change the match?** The live match is read before each copy and again after the simulation. A `VAZOU` line
+means simulating that move wrote into the live match (a character mod writing to `Global.current_game`): expected none.
+
+Other flags: `--jobs`, `--gap` (seconds between launches), `--copy auto|fast|full`, `--audit` (below), `--all` (also test moves the menu hides), `--opponent`, `--dumps`
+(full dump on every crash, slow, ~1.5 GB each). A launch waits until there is memory for one more game (~3 GB reserved each with 40 mods) and 3.5 GB left for everything else.
 
 **Proving a change in the ghost copy**: sweep with the vanilla copy and with ours, then compare. Same move, same
 situation, same result, or the copy is wrong (two runs of the same copy differ in 0 of 444 simulations):
 
 ```
-python tools/batch/sweep.py --audit --copy full Undyne Chara
-python tools/batch/sweep.py --audit Undyne Chara
+python tools/batch/sweep.py --copy full Undyne Chara
+python tools/batch/sweep.py Undyne Chara
 python tools/analysis/copy_diff.py tools/batch/out/sweep-A tools/batch/out/sweep-B
 ```
 
-The sweep always starts from two idle fighters, so it can't see a variable that leaks from one simulation to the
-next. For that, run real fights with `fid: 1` (and `copy_audit: 3` to name the field), then:
+A flaw both copies share doesn't show there. `--audit` compares the ghost with the match field by field after each
+simulated move, and names the move that left something the next copy didn't clean (expected: no field listed):
+
+```
+python tools/batch/sweep.py --audit Undyne Chara
+python tools/analysis/copy_report.py tools/batch/out/sweep-C
+```
+
+The sweep always starts from two idle fighters; a real fight is copied mid-move. The cheap way to prove that replays fights already recorded in `batch/out` (every batch match saves
+`luta.replay`), with no AI: about 45 s a fight, and the same mismatch comes back at the same tick:
+
+```
+python tools/batch/fid_replays.py --jobs 3      # 20 fights, every character seen so far; --max 99 = every pair
+```
+
+Expected: `0 diferentes`. Two known exceptions, both the mod's own doing: Diavolo moves that call `TimeSkip`
+(`NeutralBurst`, `TimeSkip*`, and `AirGrabCommand` or `GrabCounter` when they catch), which runs in deferred calls, outside a synchronous simulation; and Miko's super meter when a
+combo ends (the bonus is behind `!is_ghost`), nothing else different. After that, a few live fights with `fid: 1`, where the ghost
+carries thousands of the AI's own simulations (add `copy_audit: 1` to name the field), then:
 
 ```
 python tools/analysis/copy_report.py            # newest run, or pass its folder
@@ -237,9 +281,21 @@ stale or null in the ghost:
 | 134 | sim matched the real turn only 95.4% of the time | `_enter` run by the copy changes both fighters | re-sync state vars and velocity after both copies (100%) |
 | 134 | ghost ticking on its own | `_process`/`_physics_process` left on (2,400-6,600 ticks a match) | turned off |
 | 134 | AI blind with Prediction off | ghost inherited `prediction_enabled = false` | ghost always predicts |
-| 141-152 | twelve leaks: Wizard always hovering, super charged twice, Seigen's damage reduction, `WallSlam` side... | the game's `copy_to` assumes a brand new ghost: a field it doesn't write keeps the value of the previous simulation | write every one of them back (`_ai_reset_ghost_vars`, `_ai_sync_machine`, `_ai_copy_char_vars`); 2,045 turns checked with `fid`, one small mismatch still open (Wizard's orb, 7 HP) |
+| 141-152 | twelve leaks: Wizard always hovering, super charged twice, Seigen's damage reduction, `WallSlam` side... | the game's `copy_to` assumes a brand new ghost: a field it doesn't write keeps the value of the previous simulation | write every one of them back (`_ai_reset_ghost_vars`, `_ai_sync_machine`, `_ai_copy_char_vars`); checked with `fid` |
+| 154 | projectile hits in a combo dealt first-hit damage | the ghost's copy of a projectile in flight was owned by the opponent (`fighter_owner` looked up before `id` was set; the game's own ghost has this bug) | copy `id` before, and the owner itself after (a reflected projectile changes `id` but not owner) |
+| 157 | **puppets, stands and drones lost their timed code** | field objects in the ghost weren't marked `is_ghost`, so a state already used in the match skipped its `_frame_N` functions, and `if not is_ghost` code ran inside simulations | mark them, like the game's `fix_ghost_objects` does |
+| 156-158 | Temptress 1 px/tick too fast in a dash; cancel lists and cached position from the previous simulation | mods override `set_vel`; the state's `property_list` skips lists; `get_pos()` reads a cache only the tick renews | write to the body, copy the lists and the cache |
+| 159 | **the AI's thinking changed the live match**: each simulated Raging Beast Grab added 200 ticks to its clock | character mods write to `Global.current_game`, which is the live match even inside a simulation | during our copy and our simulations `Global.current_game` is the ghost |
+| 163 | throws placed the victim 22 px off once the AI had simulated a transformation | the new form's `sprite.frames` stayed in the ghost, and `ThrowState` looks the victim's position up by the current frame | copy the sprite node, frames, animation and frame |
+| 165 | after a simulated throw, the victim's `Fall` kept the tick it was entered on in the previous simulation | leaving the throw during the copy drops the other fighter into `Fall`, after the copy had already judged that state unchanged | after copying, check again every state the ghost went through |
+| 166 | the AI saw cancels that didn't exist, or missed ones that did (Ascender `Raiment`, Calamity `Guillotine`) | a move edits another move's `interrupt_into`; the edited one never ran, so its ticks looked unchanged | re-sync the cancel lists of every state whose `interrupt_into` differs, without copying the whole state |
+| 167 | Simon got up in the simulation with the lying-down hurtbox (22x4 instead of 12x14); a deflected `RudeBuster` still belonged to its old owner | copying the moves of the history re-applies the hurtbox of one that already ended; `creator` becomes a plain name after a deflect, and the copy put the old owner's node there | copy the hurtbox last; keep the name |
+| 169 | after one simulated hit, Gyre's `GRAVEDIGGER` lost its 999 hitstun; Mutant's juke delay and an object's birth data came from the previous simulation | every idle move hears `got_hit` and two of them store it; vanilla characters' own variables were only copied behind an option that was off; the copy overwrote `spawn_data` | watch `got_hit` like the other idle-written variables; always copy the character's own variables; keep `spawn_data` |
+| 170 | with Unbridled, the AI saw the opponent stuck 4 frames longer than in the match | copying a fighter runs its move's `_enter`, and `GehennaSuper` adds 4 to the **opponent's** hitstun, already copied by then | copy both current moves and both bodies again, last |
+| 182 | in combos the AI thought a stunned opponent could act from the first tick (95% of combo simulations), so true combos looked unsafe and every hit looked late | every turn the game sets `state_interruptable` on both fighters, and only `on_action_selected` clears it; the simulation queues the action directly | `_sim_turn_taken` clears it on both before the first tick (`test_sim_turn.py`) |
+| 190 | the opponent's real move was missing from the prediction far more often when it shared a name with one of our last 3 moves (78% vs 48%) | the penalty for repeating **our own** moves compared only the move name, and the same score predicts the opponent | the penalty first checks whose move is being scored (`ours`, `test_trap.py`) |
 
-Full table in `docs/ESTADO_ATUAL.md` §89.4 and §97.6.
+Full table in `docs/ESTADO_ATUAL.md` §89.4, §97.6 and §98.
 
 ### Shell helpers
 
@@ -306,7 +362,9 @@ They lock in fixes that are easy to undo by accident. Examples:
   already calls every level); dev logs only in dev mode; every `game.gd` override passes straight to vanilla online.
 - `test_mod_char_copy.py`: character mods use the game's own ghost copy, minus the states nobody touched.
 - `test_sweep.py`: the sweep's culprit detection.
-- `test_ghost_copy.py`, `test_ghost_objs_map_nulls.py`: ghost copy fidelity.
+- `test_ghost_copy.py`, `test_ghost_objs_map_nulls.py`: ghost copy fidelity. `test_fid_replays.py`: which recorded fights get replayed.
+- `test_sim_turn.py`, `test_opp_hatches.py`: every simulation starts with both fighters' turn taken; the opponent's predicted menu skips burst escapes that almost never come.
+- `test_trap.py`: a move punished in the same situation loses that HP in its score; our repetition penalty never touches the opponent's moves.
 - `test_run_batch.py`: runner bookkeeping.
 - `test_vanilla_api.py`: **run it after every game update.** Reads the scripts of the installed game and fails if the
   mod uses a method or field that no longer exists there, or overrides a `game.gd` method with a different signature.
@@ -324,8 +382,8 @@ without any behavior change: when that happens, point the test at the new name i
 - `record.py <queue> <out.gif|.mp4> [--tail 14] [--caption "text"]`: runs a one-match queue and records the
   end of the match. Uses `PrintWindow`, so it works with the game window covered.
 - `record.py <match.replay> <out.mp4> --live --fps 30 --tail 90`: plays a saved replay and records it at real speed,
-  impact freezes included. No sound. Every batch match leaves a replay in `%APPDATA%/YourOnlyMoveIsHUSTLE/replay/`
-  (`enemyai_<date>.replay`), and `analysis/show_rank.py` says which one is worth recording.
+  impact freezes included. No sound. Every batch match leaves `luta.replay` in its own folder, and `analysis/show_rank.py`
+  says which one is worth recording. To see one in the game's Replays menu, copy it to `%APPDATA%/YourOnlyMoveIsHUSTLE/replay/`.
 - `charts.py`: draws the README charts (SVG, stdlib only) from numbers in the design log.
 
 ---

@@ -5,14 +5,13 @@
 Nota = soma de 6 partes de 0 a 1 (cada uma sai na linha): combo mais longo, golpes diferentes,
 supers, trocas de lideranca, final apertado e ritmo (dano por segundo). So vale partida que
 terminou; nocaute conta como final completo.
-Mostra tambem o .replay que o jogo gravou, pra abrir no menu Replays ou no media/record.py.
+Mostra tambem o luta.replay da partida: media/record.py grava o video; copiado pra pasta replay do
+jogo (%APPDATA%/YourOnlyMoveIsHUSTLE/replay) aparece no menu Replays.
 """
 import glob
 import json
 import os
 import sys
-
-REPLAYS = os.path.join(os.environ.get("APPDATA", ""), "YourOnlyMoveIsHUSTLE", "replay")
 
 
 def rate(dec, menus, hp_end, ticks):
@@ -33,12 +32,6 @@ def rate(dec, menus, hp_end, ticks):
     }
 
 
-def replay_of(end_time):
-    """O jogo grava enemyai_<data>.replay no fim da luta: o mais perto do result.jsonl."""
-    near = [(abs(os.path.getmtime(f) - end_time), f) for f in glob.glob(os.path.join(REPLAYS, "enemyai_*.replay"))]
-    return min(near)[1] if near and min(near)[0] < 5 else None
-
-
 def main(runs):
     out = []
     for d in (os.path.dirname(f) for r in runs for f in glob.glob(os.path.join(r, "*", "result.jsonl"))):
@@ -48,11 +41,11 @@ def main(runs):
         if not dec:
             continue
         r = rate(dec, {e["seat"]: e["menu"] for e in ev if e["ev"] == "menu"}, [res["hp"]["p1"], res["hp"]["p2"]], res["tick"])
-        out.append((sum(r.values()), res, r, replay_of(os.path.getmtime(os.path.join(d, "result.jsonl"))), d))
-    for n, res, r, rep, d in sorted(out, key=lambda x: -x[0]):
+        out.append((sum(r.values()), res, r, d))
+    for n, res, r, d in sorted(out, key=lambda x: -x[0]):
         print("%.2f %-10s %s x %s | hp %d x %d, %d s | %s | %s" % (
             n, res["match_id"], res["p1"], res["p2"], res["hp"]["p1"], res["hp"]["p2"], res["tick"] / 60,
-            " ".join("%s %.1f" % kv for kv in r.items()), rep and os.path.basename(rep)))
+            " ".join("%s %.1f" % kv for kv in r.items()), os.path.join(d, "luta.replay")))
 
 
 if __name__ == "__main__":

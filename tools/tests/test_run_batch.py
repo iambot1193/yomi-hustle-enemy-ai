@@ -1,7 +1,10 @@
 """Regras do rodador em lote (tools/batch/run_batch.py): classificacao, watchdog,
 lista negra. python tools/tests/test_run_batch.py"""
+import json
 import os
 import sys
+import tempfile
+import zipfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "batch"))
 import run_batch as rb
@@ -19,9 +22,35 @@ assert rb.watchdog(500, True, rb.IDLE_TIMEOUT_S + 1) == "hang"
 assert rb.watchdog(rb.MATCH_TIMEOUT_S + 1, True, 0) == "timeout"
 
 # RAM: cabe mais um jogo so com folga; o que abriu ha pouco ainda nao gastou o dele
-assert rb.ram_ok(rb.GAME_MB + 1300, []) and not rb.ram_ok(rb.GAME_MB + 1299, [])
-assert not rb.ram_ok(rb.GAME_MB + 1300, [5]) and rb.ram_ok(rb.GAME_MB + 1300, [60])
-assert 0 < rb.free_mb() < 2 ** 22
+assert rb.ram_ok(1, []) and not rb.ram_ok(0.9, [])
+assert not rb.ram_ok(1, [5]) and rb.ram_ok(1, [60]) and rb.ram_ok(2, [5])
+assert rb.SPARE_RAM_MB >= 3000, "o usuario usa o PC durante o lote"
+assert -5 < rb.free_slots() < 1000
+
+# marca de abertura interrompida nunca fica pra tras: o jogo do usuario abriria sem mods
+with tempfile.TemporaryDirectory() as d:
+    rb.MODDED_JSON = os.path.join(d, "modded.json")
+    for left in ('{"modsEnabled": true, "lastLaunchOk": false}', '{"modsEnabled": false, "lastLaunchOk": true}', "", None):
+        if left is not None:
+            with open(rb.MODDED_JSON, "w") as f:
+                f.write(left)
+        rb.mods_on()
+        assert rb.read_json(rb.MODDED_JSON, None) == {"modsEnabled": True, "lastLaunchOk": True}, left
+        os.remove(rb.MODDED_JSON)
+
+# perfil leve: mod com virgula sobrando no _metadata (o Godot aceita) tambem e desligado; o perfil do usuario nao e tocado
+with tempfile.TemporaryDirectory() as d:
+    appdata, rb.GAME_DIR, rb.OUT = os.environ["APPDATA"], d + "/common/jogo", d + "/out"
+    rb.MODDED_JSON = d + "/user/modded.json"
+    for p in (rb.GAME_DIR, d + "/workshop/content/2212330/1", d + "/user"):
+        os.makedirs(p)
+    with zipfile.ZipFile(d + "/workshop/content/2212330/1/a.zip", "w") as z:
+        z.writestr("A/_metadata", '{"name": "Pesado", "friendly_name": "Outro", "requires": [""],}')
+    rb.light_profile()
+    home = os.path.join(os.environ["APPDATA"], "YourOnlyMoveIsHUSTLE")
+    assert rb.read_json(home + "/lists/mods/_current_state.ymhlist", None) == {"data": {"inactive": ["Pesado"]}}
+    assert os.path.dirname(rb.MODDED_JSON) == home and os.listdir(d + "/user") == []
+    os.environ["APPDATA"] = appdata
 
 key, raw = rb.culprit_from_inflight(["", "res://ninja/Ninja.tscn|Shuriken|vs Continue\n"])
 assert key == "res://ninja/Ninja.tscn|Shuriken", key

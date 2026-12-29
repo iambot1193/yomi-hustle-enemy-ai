@@ -49,14 +49,15 @@ def main():
     else:
         raise AssertionError("posicao inexistente passou")
 
-    rep = {"ok": 0, "hits": 0, "skips": 0, "groups": {}, "tested": {}, "aims": {}}
+    rep = {"ok": 0, "hits": 0, "skips": 0, "groups": {}, "tested": {}, "aims": {}, "leaks": {}}
     sweep.coverage([ev("sweep_ok", 0, "A", "data", skip=True, n=3),
                     ev("sweep_ok", 0, "A", "chao10", v=0, data="d0", hit=True, blk=-1),
                     ev("sweep_ok", 0, "A", "chao10", v=1, data="d1", hit=False, blk=-1),
-                    ev("sweep_ok", 0, "A", "esq25", v=2, data="espelhada", hit=False, blk=-1),
+                    ev("sweep_ok", 0, "A", "esq25", v=2, data="espelhada", hit=False, blk=-1, leak={"jogo.time": ["3719", "3919"]}),
                     ev("sweep_ok", 0, "A", "defende25", v=0, data="d0", hit=False, blk=4)], rep)
     assert (rep["ok"], rep["hits"], rep["skips"]) == (4, 1, 1), rep
     assert rep["groups"] == {"chao": [2, 1, 0], "esq": [1, 0, 0], "defende": [1, 0, 1]}, rep
+    assert rep["leaks"] == {"jogo.time": [1, "A", ["3719", "3919"]]}, rep  # simular A mudou o relogio da partida real
     assert rep["tested"] == {"A": True} and rep["aims"]["A"] == [3, {"d0", "d1"}], rep
 
     with tempfile.TemporaryDirectory() as tmp:

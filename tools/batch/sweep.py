@@ -110,6 +110,8 @@ def coverage(evs, rep):
         g[1] += bool(e.get("hit"))
         g[2] += e.get("blk", -1) > -1  # bloqueio com dano residual conta nos dois
         rep["ok"] += 1
+        for k, v in e.get("leak", {}).items():
+            rep["leaks"].setdefault(k, [0, e["move"], v])[0] += 1
         rep["hits"] += bool(e.get("hit"))
         rep["tested"][e["move"]] = rep["tested"].get(e["move"], False) or bool(e.get("hit"))
         if e["move"] in rep["aims"] and not e["pos"].startswith("esq"):  # la a mira vem espelhada
@@ -132,7 +134,7 @@ def blame(run_dir, m, mid, c, bl):
 
 def sweep_char(run_dir, char, a, bl, xkey=None):
     rep = {"char": char, "xkey": xkey, "crashes": [], "ok": 0, "hits": 0, "skips": 0, "n": None, "launches": 0, "error": None,
-           "groups": {}, "tested": {}, "aims": {},
+           "groups": {}, "tested": {}, "aims": {}, "leaks": {},
            "base": not (a.only or a.chain or a.ctx or a.unlock or a.extra or a.real) and (not a.pos or set(expand_pos(positions())) <= set(a.pos))}
     start, kit = 0, {}
     while rep["launches"] < MAX_RELAUNCH:
@@ -195,6 +197,8 @@ def sweep_char(run_dir, char, a, bl, xkey=None):
     print("FIM %s%s: %s golpes, %d sims ok, %d pulados, %d golpes acertaram, %d crash(es)%s" % (
         char, "" if xkey is None else " [%s]" % (xkey or "padrao"), rep["n"], rep["ok"], rep["skips"], len(rep["hit_moves"]), len(rep["crashes"]),
         "" if not rep["error"] else " | " + rep["error"]), flush=True)
+    for k, (n, move, v) in sorted(rep["leaks"].items()):
+        print("VAZOU %s: simular %s mudou %s da partida real, %s (%d sims)" % (char, move, k, " > ".join(map(str, v))[:120], n), flush=True)
     return rep
 
 
@@ -277,7 +281,7 @@ def main():
     ap.add_argument("--only", action="append", default=[], help="so este golpe (repete)")
     ap.add_argument("--pos", action="append", default=[], help="so esta posicao (chao25, ar300...) ou grupo (anti, canto...); repete")
     ap.add_argument("--var", action="append", type=int, default=[], help="so esta mira (indice v do evento); repete")
-    ap.add_argument("--audit", action="store_true", help="confere campo a campo cada copia do ghost (analysis/copy_diff.py)")
+    ap.add_argument("--audit", action="store_true", help="confere campo a campo cada copia do ghost (le com analysis/copy_report.py)")
     ap.add_argument("--aims", action="store_true", help="todas as miras em toda posicao (lento)")
     ap.add_argument("--copy", default="auto", choices=["auto", "fast", "full"])
     ap.add_argument("--all", action="store_true", help="testa golpe escondido no menu tambem")

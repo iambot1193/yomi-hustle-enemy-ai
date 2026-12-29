@@ -23,10 +23,13 @@ import glob
 import json
 import math
 import os
+import re
+import shutil
 import subprocess
 import sys
 import threading
 import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = r"D:\dev\yomi hustle"
@@ -47,7 +50,12 @@ MAX_ATTEMPTS = 2        # tentativas por confronto; o mesmo culpado 2x vai pra l
 KEEP_DUMPS = 2          # mesmo numero do deploy.ps1 (~1.6 GB cada)
 POLL_S = 2
 LAUNCH_GAP_S = 15
-GAME_MB = 2200  # RAM de um jogo aberto (medido em 2026-12-23 com 40 mods)
+# Medido em 2026-12-23 com 41 mods: pico de 1,9 GB de RAM na abertura (depois run_one devolve a sobra) e 2,6 GB reservados.
+GAME_RAM_MB, GAME_COMMIT_MB = 1900, 3000
+VANILLA = {"Cowboy", "Ninja", "Robot", "Wizard", "Mutant"}
+# Sempre livre pro resto do PC. RAM: com 1300 e outro jogo aberto sobrou 1 GB e o lote foi morto (§98). Commit pede menos:
+# acima de 90% do limite o Windows cresce o pagefile sozinho, e a conta passa a ver mais vaga.
+SPARE_RAM_MB, SPARE_COMMIT_MB = 3500, 2000
 PROCDUMP_POLICY = "retry"
 
 
@@ -330,16 +338,52 @@ def say(*a):
         print(*a, flush=True)
 
 
-def free_mb():
-    s = (ctypes.c_ulonglong * 8)(64)  # MEMORYSTATUSEX: tamanho, total, livre...
+def free_slots():
+    """Quantos jogos ainda cabem, pelo que aperta primeiro: RAM ou commit."""
+    s = (ctypes.c_ulonglong * 8)(64)  # MEMORYSTATUSEX: tamanho, RAM total e livre, commit total e livre...
     ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s))
-    return s[2] >> 20
+    return min(((s[2] >> 20) - SPARE_RAM_MB) / GAME_RAM_MB, ((s[4] >> 20) - SPARE_COMMIT_MB) / GAME_COMMIT_MB)
 
 
-def ram_ok(free, ages):
+def ram_ok(slots, ages):
     """Cabe mais um jogo? ages = segundos desde cada abertura; a RAM do que abriu ha pouco
-    ainda nao aparece na conta, entao fica reservada."""
-    return free - GAME_MB * sum(1 for t in ages if t < 25) >= GAME_MB + 1300
+    ainda nao aparece na conta, entao ele ocupa uma vaga."""
+    return slots - sum(1 for t in ages if t < 25) >= 1
+
+
+def mods_on():
+    """Portao de crash do ModLoader (jogo de 2026-12-08): abertura que nao termina o boot deixa lastLaunchOk false,
+    e a proxima abre SEM mods e grava modsEnabled false: lote inteiro em boot_hang (§87) e, pior, o usuario sem mods.
+    O jogo le o arquivo no 1o segundo e grava false logo depois: chamado tambem durante o boot, matar o lote nao
+    deixa a marca pra tras (§98)."""
+    ok = {"modsEnabled": True, "lastLaunchOk": True}
+    if read_json(MODDED_JSON, None) != ok:
+        try:
+            write_json(MODDED_JSON, ok)
+        except OSError:
+            pass  # o jogo esta gravando agora: a proxima volta do run_one conserta
+
+
+def light_profile():
+    """Fila so com personagem do jogo: perfil (%APPDATA%) proprio do lote, com todo mod da Workshop desligado (um deles troca
+    o Wizard e pesa 1,1 GB por jogo). O perfil do usuario (modded.json, logs, replays) nem e tocado."""
+    global MODDED_JSON, GAME_RAM_MB, GAME_COMMIT_MB
+    off = []
+    for p in glob.glob(os.path.join(GAME_DIR, "..", "..", "workshop", "content", "2212330", "*", "*.zip")):
+        with zipfile.ZipFile(p) as z:
+            for n in z.namelist():
+                if n.endswith("_metadata"):  # regex: o JSON do Godot aceita virgula sobrando, o do Python nao
+                    off += re.findall(r'"name"\s*:\s*"([^"]*)"', z.read(n).decode("utf-8", "replace"))
+    user = os.path.dirname(MODDED_JSON)
+    home = os.path.join(OUT, "perfil", "YourOnlyMoveIsHUSTLE")
+    os.makedirs(os.path.join(home, "lists", "mods"), exist_ok=True)
+    for n in ("playerdata.json", "render_compat.cfg"):  # opcoes do jogo, e o teste de video ja feito
+        if os.path.exists(os.path.join(user, n)):
+            shutil.copy(os.path.join(user, n), home)
+    write_json(os.path.join(home, "lists", "mods", "_current_state.ymhlist"), {"data": {"inactive": off}})
+    os.environ["APPDATA"] = os.path.dirname(home)
+    MODDED_JSON = os.path.join(home, "modded.json")
+    GAME_RAM_MB, GAME_COMMIT_MB = 700, 1500  # medido: pico de 605 e 1342
 
 
 def launch_gate():
@@ -349,19 +393,14 @@ def launch_gate():
         wait = _launches[-1] + LAUNCH_GAP_S - time.time()
         if wait > 0:
             time.sleep(wait)
-        # com 40 mods cada jogo come ~2,2 GB: 6 juntos deixaram 0,8 GB livres (§96)
-        for i in range(200):  # ate 10 min; depois abre assim mesmo
-            if ram_ok(free_mb(), [time.time() - t for t in _launches]):
-                break
-            if i == 0:
-                say("RAM: %d MB livres, esperando um jogo fechar" % free_mb())
+        i = 0
+        while not ram_ok(free_slots(), [time.time() - t for t in _launches]):  # espera o quanto for: nunca abre sem folga
+            if i % 200 == 0:
+                say("RAM: cabem %.1f jogos, esperando liberar" % free_slots())
+            i += 1
             time.sleep(3)
         _launches.append(time.time())
-        # Portao de crash do ModLoader (jogo de 2026-12-08): abertura que nao termina
-        # o boot (lote mata em timeout; jogo paralelo ainda carregando) deixa
-        # lastLaunchOk false, e a proxima abre SEM mods e grava modsEnabled false --
-        # todo lote seguinte vira boot_hang (§87). O lote sempre quer mods ligados.
-        write_json(MODDED_JSON, {"modsEnabled": True, "lastLaunchOk": True})
+        mods_on()
 
 
 def run_one(run_dir, m, match_id, bl, attempt=1):
@@ -393,10 +432,19 @@ def run_one(run_dir, m, match_id, bl, attempt=1):
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     t0 = time.time()
     kill_reason = None
+    low = False
     # procdump -x espera o jogo terminar, entao poll() do procdump = vida do jogo
     while proc.poll() is None:
         elapsed = time.time() - t0
         started = os.path.exists(events)
+        if not started:
+            mods_on()
+        elif not low:  # quem usa o PC vem antes; so agora porque o jogo sobe a propria prioridade ao abrir
+            low = True
+            h = ctypes.c_void_p(int(proc._handle))
+            ctypes.windll.kernel32.SetPriorityClass(h, subprocess.BELOW_NORMAL_PRIORITY_CLASS)
+            # devolve a RAM que so a abertura usou: a luta roda igual com 0,1 a 0,4 GB
+            ctypes.windll.kernel32.SetProcessWorkingSetSize(h, ctypes.c_size_t(-1), ctypes.c_size_t(-1))
         idle = time.time() - os.path.getmtime(events) if started else 0
         # com procdump o jogo abre ~2x mais devagar
         kill_reason = watchdog(elapsed if started or not use_pd else elapsed / 2, started, idle)
@@ -495,6 +543,9 @@ def main():
     bl = read_json(BLACKLIST, {"counts": {}, "list": []})
     work = [m for _ in range(queue.get("repeat", 1)) for m in queue["matches"]]
     say("BATCH START", run_dir, len(work), "confrontos,", args.jobs, "em paralelo, procdump", PROCDUMP_POLICY)
+    if {m[p] for m in work for p in ("p1", "p2")} <= VANILLA:
+        light_profile()
+        say("PERFIL leve: mods da Workshop desligados")
     # §77: lista negra = golpe que nunca e simulado. Ja escondeu o Brandish por
     # semanas (§64) -- sempre impressa e gravada no resumo.
     say("BLACKLIST", json.dumps(bl.get("list", [])),

@@ -33,7 +33,7 @@ def main():
     g = body_of(game, "ai_has_mod_char")
     assert 'begins_with("res://characters/")' in g, "vanilla = cena em res://characters/"
     assert "p1" in g and "p2" in g, "checa os dois lados"
-    c = body_of(game, "ai_copy_to_ghost")
+    c = body_of(game, "_ai_copy_to_ghost")
     i = c.index("if fast and not ai_has_mod_char():")
     j = c.index("fast_copy_to(ghost, pool)")
     k = c.index("\tcopy_to(ghost)")
@@ -42,9 +42,10 @@ def main():
     assert c.index("_ai_slim_map(p2, ghost.p2)") < k < c.index("p2.state_machine.states_map = maps[1]") < a, "mapa de verdade volta"
     assert c.index("objects = []") < k < c.index("objects = field") < c.index("clean_objects()") < a, "lista de objetos do jogo real volta"
     m = body_of(game, "_ai_slim_map")
-    assert "start_tick" in m and "current_real_tick" in m and "exit_tick" in m and "a != sm.state" in m, "o que conta como mexido"
+    assert "_ai_same_ticks(a, b)" in m and "a != sm.state" in m and \
+        'if not same or a.get("interrupt_into") != b.get("interrupt_into"):' in m, "o que conta como mexido"
     s = body_of(AI.read_text(encoding="utf-8"), "setup_ghost_game")
-    assert "game.ai_copy_to_ghost(ghost_game, experimental_speedup, CHAR_VARS > 0)" in s, "IA usa o mesmo ponto"
+    assert "game.ai_copy_to_ghost(ghost_game, experimental_speedup)" in s, "IA usa o mesmo ponto"
     assert "fast_copy_to" not in s and ".copy_to(" not in s, "nenhuma copia por fora"
     print("test_mod_char_copy: OK")
 

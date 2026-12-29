@@ -66,7 +66,9 @@ func _batch_boot(path):
 	# opts.replay = caminho de um .replay: so toca a luta gravada, sem IA, e fecha no fim
 	# (video: tools/media/record.py). O meta e o do modo Full (§63): Game de replay.
 	if cfg.get("opts", {}).has("replay"):
-		Global.set_meta("ai_pre_replay", true)
+		# opts.follow: a IA assume no ultimo turno gravado (revive a luta de um crash de simulacao, com trace_from)
+		if not cfg.opts.get("follow"):
+			Global.set_meta("ai_pre_replay", true)
 		css.hide() # senao a escolha de personagem cobre a luta
 		main._on_loaded_replay(ReplayManager.load_replay(cfg.opts.replay))
 		return

@@ -187,8 +187,9 @@ func end(winner):
 	# do on_tick -- sem isto a linha do tempo termina sem o ultimo hp.
 	_scan()
 	# ponytail: salva o .replay pela API do proprio jogo (so store_var em
-	# user://replay/) -- o nome casa com o jsonl pra achar um pelo outro.
-	var replay = ReplayManager.save_replay(game.match_data, "enemyai_" + path.get_file().get_basename())
+	# user://replay/) -- o nome casa com o jsonl pra achar um pelo outro. No lote nao: a luta ja
+	# fica em luta.replay na pasta da partida, e cada rodada enchia o menu Replays do jogo.
+	var replay = "luta.replay" if Global.has_meta("ai_batch") else ReplayManager.save_replay(game.match_data, "enemyai_" + path.get_file().get_basename())
 	_emit({"ev": "match_end", "t": game.current_tick, "winner": winner,
 		"hp": {"1": game.p1.hp, "2": game.p2.hp},
 		"acts": {"1": _acts[1], "2": _acts[2]},

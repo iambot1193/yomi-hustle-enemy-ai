@@ -7,8 +7,14 @@ Pesos em escala log: valor = padrao * exp(x). DAMAGE_WEIGHT_DEALT fica fixo (anc
 
   python tools/batch/spsa.py --rounds 22 --pairs 6 --jobs 6
 Estado em tools/batch/out/spsa_state.json (retoma de onde parou se existir).
+
+Varredura (§99), melhor que o SPSA quando o ruido e maior que o passo: cada peso so em 2 valores (RANGE), todos
+mexidos juntos, contra a crua. Toda partida informa sobre todos os pesos; --fit diz o efeito de cada um com o erro.
+  python tools/batch/spsa.py --screen 80 > fila.json      (80 combinacoes e o oposto de cada uma = 320 partidas)
+  python tools/batch/run_batch.py fila.json --jobs 7 --procdump never
+  python tools/batch/spsa.py --fit <pasta do lote> [outra ...]   (le tambem lote parcial)
 """
-import argparse, json, math, os, random, re, subprocess, sys, time
+import argparse, glob, json, math, os, random, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "out", "spsa_state.json")  # --state troca
@@ -27,6 +33,20 @@ PARAMS = {
     "V4_OPP_MENU_SHARE": (0.4, 0.1, 0.9, False),
     "EXT_W": (1.0, 0.25, 4, False),
 }
+# --screen, (baixo, alto): do chute a mao (ate o 129) ao do SPSA (131), com folga dos 2 lados
+RANGE = {
+    "DAMAGE_WEIGHT_TAKEN": (2.0, 6.0),
+    "FRAME_ADVANTAGE_MODIFIER_V3": (3, 8),
+    "APPROACH_NUDGE": (1.3, 5.2),
+    "PUNISH_BONUS": (10.0, 28.0),
+    "COMBO_PROXIMITY_WEIGHT": (9.0, 36.0),
+    "ESCAPE_WEIGHT": (9.0, 30.0),
+    "BURST_RANGE_RISK_WEIGHT": (6.0, 20.0),
+    "V4_OPP_MENU_SHARE": (0.25, 0.55),
+    "EXT_W": (0.3, 1.2),
+    "PUNISH_RISK_WEIGHT": (0.5, 2.0),
+    "APPROACH_RISK_WEIGHT": (0.5, 2.0),
+}
 HP_SCALE = 1000.0
 
 
@@ -40,6 +60,55 @@ def values(x, d=None, c=0.0):
 
 def seat(w):
     return {"engine": "v4", "difficulty": 2, "w": w}
+
+
+def opponent(engine):
+    return {"engine": engine, "difficulty": 2}
+
+
+def versus(ch, sd, pid, w, opp):
+    """2 partidas, lados trocados, de w contra opp. holder = lado de w."""
+    return [{"p1": ch, "p2": ch, "seed": sd, "pair": pid, "holder": h, "variant": "holder_p%d" % h,
+             "seat1": seat(w) if h == 1 else opponent(opp), "seat2": opponent(opp) if h == 1 else seat(w),
+             # crua_fresh: sem ela a crua no P1 joga com o menu do turno anterior e a v4 no P2 ganha de graca (§99)
+             "vclock": True, "crua_fresh": True, "log_sv": False, "no_turn_ui": True} for h in (1, 2)]
+
+
+def screen(n, base_seed):
+    """Matriz de Hadamard: em 16 combinacoes por personagem (n = 80) nenhum peso anda junto com outro (ate 15 pesos)."""
+    out = []
+    for j in range(n):
+        d = {p: bin(j // len(CHARS) & f).count("1") % 2 for f, p in enumerate(RANGE, 1)}
+        for sg in (0, 1):
+            w = {p: RANGE[p][d[p] ^ sg] for p in RANGE}
+            out += versus(CHARS[j % len(CHARS)], base_seed + j, "s%d%s" % (j, "+-"[sg]), w, "crua")
+    return out
+
+
+def fit(dirs):
+    import numpy as np
+    X, hp, win, ch = [], [], [], []
+    for p in sorted(q for d in dirs for q in glob.glob(os.path.join(d, "*", "result.jsonl"))):
+        b = json.load(open(os.path.join(os.path.dirname(p), "batch.json"), encoding="utf-8"))
+        r = json.loads(open(p, encoding="utf-8").readline())["hp"]
+        h = 1 if "w" in b["opts"]["seat1"] else 2
+        w = b["opts"]["seat%d" % h]["w"]
+        dif = r["p%d" % h] - r["p%d" % (3 - h)]
+        X.append([1 if w[k] == RANGE[k][1] else -1 for k in RANGE] + [int(b["p1"] == c) for c in CHARS])
+        hp.append(2 * dif)
+        win.append((dif > 0) + 0.5 * (dif == 0))
+    X = np.array(X, float)
+    inv = np.linalg.pinv(X.T @ X)
+    print("%d partidas; v4 vence %.3f; HP/par %+.0f" % (len(hp), np.mean(win), np.mean(hp)))
+    print("%-28s %13s %8s %8s %6s %8s %6s" % ("peso", "baixo..alto", "HP/par", "+-", "z", "vitoria", "z"))
+    res = []
+    for y in (np.array(hp, float), np.array(win, float)):
+        beta = inv @ X.T @ y
+        s2 = ((y - X @ beta) ** 2).sum() / (len(y) - len(beta))
+        res.append((2 * beta, 2 * np.sqrt(s2 * np.diag(inv))))
+    for i, k in enumerate(RANGE):
+        (e, se), (v, sv) = [(r[0][i], r[1][i]) for r in res]
+        print("%-28s %13s %+8.0f %8.0f %+6.1f %+8.3f %+6.1f" % (k, "%g..%g" % RANGE[k], e, se, e / se, v, v / sv))
 
 
 def run_queue(matches, jobs, tag):
@@ -66,9 +135,16 @@ def main():
     ap.add_argument("--opp", default="", help="crua = theta+ e theta- jogam cada um contra a crua (4 partidas por Delta)")
     ap.add_argument("--state", default=STATE)
     ap.add_argument("--init-from", default="", help="estado de outro SPSA: comeca do x final dele")
+    ap.add_argument("--screen", type=int, default=0, help="escreve na saida a fila da varredura com N sorteios")
+    ap.add_argument("--fit", nargs="+", help="pastas do lote da varredura: efeito de cada peso")
     a = ap.parse_args()
+    if a.screen:
+        return print(json.dumps({"matches": screen(a.screen, a.base_seed)}, indent=1))
+    if a.fit:
+        return fit(a.fit)
     STATE_P = a.state
-    x0 = json.load(open(a.init_from, encoding="utf-8"))["x"] if a.init_from else {k: 0.0 for k in PARAMS}
+    x0 = json.load(open(a.init_from, encoding="utf-8"))["x"] if a.init_from else {}
+    x0 = {k: x0.get(k, 0.0) for k in PARAMS}
     st = json.load(open(STATE_P, encoding="utf-8")) if os.path.exists(STATE_P) else \
         {"x": dict(x0), "round": 0, "log": [], "opp": a.opp}
     rng = random.Random(12345 + st["round"])
@@ -83,12 +159,7 @@ def main():
             pid = "r%d-%d" % (k, j); deltas[pid] = d
             wp, wm = values(st["x"], d, a.c), values(st["x"], d, -a.c)
             if a.opp:  # holder = lado theta; sinal: "+" ou "-" no pair
-                for sg, w in (("+", wp), ("-", wm)):
-                    for h in (1, 2):
-                        o = {"engine": a.opp, "difficulty": 2}
-                        matches.append({"p1": ch, "p2": ch, "seed": sd, "pair": pid + sg, "holder": h,
-                                        "variant": "holder_p%d" % h, "seat1": seat(w) if h == 1 else o,
-                                        "seat2": o if h == 1 else seat(w)})
+                matches += versus(ch, sd, pid + "+", wp, a.opp) + versus(ch, sd, pid + "-", wm, a.opp)
                 continue
             for h in (1, 2):
                 matches.append({"p1": ch, "p2": ch, "seed": sd, "pair": pid, "holder": h, "variant": "holder_p%d" % h,

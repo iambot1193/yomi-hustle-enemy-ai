@@ -1,6 +1,6 @@
 # Estado atual — mod EnemyLocalCoop (YOMI Hustle)
 
-Atualizado em 2026-12-23. **Retomar pelo §97, "Ponto de parada"** (testador de ataques refeito, 14 mods novos, build `152-copia`: copia do ghost ~3x mais rapida com personagem de mod, 12 defeitos de ghost reaproveitado consertados; 2.045 turnos comparados com o jogo em 34 personagens, 1 divergencia aberta). Antes: §96 (avaliacao geral, build `136-easy`: a atualizacao do jogo de 12-21 tinha quebrado o parry de novo; Easy ficava parado em parry), §95 (auditoria geral, build `134-audit`; a 1.1.0 publicada tem os bugs dele), §94 (builds 130-133), §88 (`EnemyAI` 1.1.0 publicado na Steam Workshop, item 3853844733). Visão geral pública: `README.md` na raiz.
+Atualizado em 2026-12-24. **Retomar pelo §100, "Ponto de parada"** (build `190-final`: a jogada prevista do rival deixou de perder nota pela NOSSA repeticao, e golpe punido na mesma situacao nao se repete). Antes: §99 (build `182-final`: rival atordoado valia como livre na simulacao e a IA jogava contra uma fuga que nao vinha; consertados os dois, a v4 passou a vencer o motor original). Antes: §98 (build `170-atual`: copia do ghost provada em replay, sem IA, e mais 17 defeitos genericos consertados; um deles fazia o raciocinio da IA mexer na partida de verdade). Antes: §97 (testador de ataques refeito, 14 mods novos, build `152-copia`: copia do ghost ~3x mais rapida com personagem de mod, 12 defeitos de ghost reaproveitado), §96 (avaliacao geral, build `136-easy`: a atualizacao do jogo de 12-21 tinha quebrado o parry de novo; Easy ficava parado em parry), §95 (auditoria geral, build `134-audit`; a 1.1.0 publicada tem os bugs dele), §94 (builds 130-133), §88 (`EnemyAI` 1.1.0 publicado na Steam Workshop, item 3853844733). Visão geral pública: `README.md` na raiz.
 Build do `EnemyLocalCoop`: **`simtick-autopause`** (registrado em 2026-08-03, não reconferido depois).
 
 > **Seções 14 e 24-27 são de um mod diferente** — `EnemyAI` vanilla (autoplay do
@@ -3595,7 +3595,7 @@ Antes de publicar na Workshop: `python tools/tests/test_clientside.py` + suite t
 | 11 | 134 | ghost andando sozinho | `_process`/`_physics_process` ligados no ghost | 2.439 a 6.582 ticks por partida entre decisoes | desligados em `setup_ghost_game` (§95) |
 | 12 | 134 | Prediction desligado | ghost herdava `prediction_enabled` false do menu vanilla | IA cega com a opcao desligada | ghost liga sempre (§95) |
 
-**Casos 13 a 24 (builds 141-152): §97.6.** O reaproveitamento de objetos, que aqui era 99,7% fiel e ficava desligado, foi refeito no 145 e esta ligado (§97.5).
+**Casos 13 a 24 (builds 141-152): §97.6. Casos 25 a 41 (153-170): §98.** O reaproveitamento de objetos, que aqui era 99,7% fiel e ficava desligado, foi refeito no 145 e esta ligado (§97.5).
 
 **Teste que pega essa classe:** `tools/batch/sweep.py` (todo golpe de todo personagem, 8 posicoes, ghost reaproveitado igual a IA) + `--real` pra separar nosso de alheio. Rodar antes de publicar, sempre que mexer na copia do ghost.
 
@@ -3890,7 +3890,7 @@ direita, oponente parado, uma mira por golpe, 10 jogos sem olhar RAM, e crash se
 - **`--full`:** cinco camadas em sequencia, cada uma so com o que faltou: golpe sozinho, cadeia A > B, estado forcado,
   contexto de batalha, recurso/postura liberados. Sai `auditoria.md`.
 - **Culpa do crash:** repete na hora na partida real. `ghost` = defeito nosso; `mod` = do personagem.
-- **RAM:** com 40 mods cada jogo come 2,2 GB (um chegou a 3,2); 6 jogos deixaram 783 MB. O rodador espera caber.
+- **RAM:** com 40 mods cada jogo come 2,2 GB (um chegou a 3,2); 6 jogos deixaram 783 MB. O rodador espera caber. (Medido direito no §98.6: 0,6 a 0,9 GB de RAM, 2,6 a 3,4 GB reservados.)
 - **`copy_diff.py` (novo):** compara duas varreduras jogada por jogada. Prova de copia do ghost fiel.
 - `unlock_map.py` errava o zip do personagem (nome repetido com o vanilla), nao lia arquivo CRLF, nao seguia
   `extends`, lia `if X < 3: return false` ao contrario e punha barra 1 onde a condicao pedia "pelo menos 1". Corrigido
@@ -4040,24 +4040,398 @@ os dois lados mandaram de verdade e compara, tick a tick, vida, estado e posicao
 
 ### Aberto
 - Selo/sangue/objeto em campo no testador; estagio do painel extra fora do `--full`; dano de `followup_state` (hit-grab).
-- **Divergencia do orbe do Wizard:** `20261223-144319` 1-1 (Mutant x Wizard Boss), tick 568, `OrbUntether` com 2 acertos: a
-  simulacao tirou 136, o jogo 129; posicao e estado iguais. A luta esta em `1-1/luta.replay`. Causa nao procurada.
+- ~~Divergencia do orbe do Wizard~~ (`20261223-144319` 1-1, tick 568, simulacao 136 x jogo 129): era o dono do projetil, §98.
 - Diavolo no Hard contra a Undyne aleatoria: 119 x 1450 (136), 526 x 769 (143), 888 x 1150 (150), 886 x 564 (152). Melhorou com
   a copia rapida e fiel, mas varia muito de luta pra luta (`Wait` de 5% a 21%): precisa de mais partidas pra dizer algo.
 - Pesos (theta_c) afinados com o parry quebrado: SPSA de novo ou v4 x crua, 4 a 5 h cada. Workshop segue na 1.1.0.
 
-### Ponto de parada (2026-12-23, pedido do usuario: guardar e continuar depois)
-- **Instalado = fonte:** `EnemyAI` build `152-copia`. Commitado so no PC, sem push: 10 commits ainda nao enviados.
+Ponto de parada: o do §98.
+
+## §98 Prova da copia em replay e o que ela achou (2026-12-23, builds `153-fidreplay` a `170-atual`)
+
+Continuacao do §97: a divergencia do orbe do Wizard virou 16 defeitos de copia e 1 de vazamento pra partida real, todos genericos.
+
+### 1. Prova sem IA (`tools/batch/fid_replays.py`)
+- `opts.fid` agora funciona dentro de `opts.replay`: ninguem decide, o jogo toca a luta gravada a 480 ticks/s e em cada turno o
+  ghost joga as mesmas jogadas, depois de uma copia completa e de uma parcial. ~45 s por luta em vez de ~220 s, e deterministico: a
+  mesma divergencia volta no mesmo tick.
+- `python tools/batch/fid_replays.py --jobs 3`: 20 lutas ja gravadas em `out/`, uma por par, primeiro as que trazem personagem
+  ainda nao visto (as 18 primeiras cobrem os 34). `--max 99` = todos os pares, `--char X` = so um personagem.
+- `opts.fid_audit: <tick>`: no turno que divergiu, o ghost anda junto com o jogo e a auditoria roda a cada tick. Diz o que
+  estava diferente antes do erro aparecer na vida. Com `fid: 9999` e o tick, uma luta de ~40 s.
+- A auditoria comparava so numero e texto. Agora entra lista e dicionario sem objeto, caixas de dano e de colisao, caixas dos
+  membros, dono, criador, `data` do estado atual e o gerador de sorteio. Doze dos dezesseis defeitos so apareceram assim.
+- O lote nao enche mais o menu Replays do jogo (`Observer.gd`): eram 4.957 `enemyai_*.replay`, 270 MB, desde 12-04. A luta ja fica em
+  `luta.replay` na pasta da partida, e o `show_rank.py` aponta pra ela. Os arquivos velhos continuam la: apagar e decisao do usuario.
+
+### 2. Os defeitos (casos 25 a 31 e 33 a 41)
+1. **Dono do projetil (154, era o orbe):** o objeto criado no ghost pegava o oponente como `fighter_owner`, porque
+   `on_object_spawned` procura o dono pelo `id` e a copia so escrevia o `id` depois. Acerto em combo saia com `damage` em vez
+   de `damage_in_combo`. Vale pra todo projetil ja em voo de todo personagem: 23 caixas do vanilla tem os dois valores
+   diferentes (bala do Cowboy 150/90, orbital do Robot 215/110). O ghost do proprio jogo tem o mesmo erro.
+2. **Objeto sem `is_ghost` (157, o mais grave):** o jogo marca todo objeto do ghost (`main.gd`, `fix_ghost_objects`); a nossa copia so
+   marcava os lutadores. `ObjectState._tick_shared` pula os `_frame_N` ja vistos quando `is_ghost` e falso, e a lista dos vistos
+   nao vai na copia: **estado que o objeto ja usou na luta rodava sem os `_frame_N` na simulacao.** Pega quem reusa estado:
+   bonecos do Alonso, stand do Diavolo, drones, anjo. Ha `_frame_N` em 27 estados de projetil do vanilla e ~170 de mod. Alonso x
+   Wizard, tick 689: no ghost os bonecos andavam duas vezes e acertavam o Wizard, no jogo nao.
+   Segundo efeito: codigo `if not is_ghost` rodava na simulacao. No Archangel, projetil letal simulado podia esconder o HUD do
+   jogo de verdade (`/root/Main/%HudLayer`).
+3. **`set_vel` do mod (156):** a re-sincronia de velocidade chamava o `set_vel` do lutador, e o da Temptress multiplica por 1,25 no
+   dash (4,65 virava 5,82, 1 px por tick); o do Seigen ignora a chamada. Agora escreve direto no `chara`.
+4. **Listas de cancelamento (158):** `interrupt_into`, `interrupt_exceptions`, `hit_cancel_into`, `allowed_stances` mudam em jogo (parry
+   poe e tira `AerialMovement`, o tiro do Cowboy troca 8 categorias, o Beast ganha `Empowered` em 17 golpes) e o `property_list`
+   nao leva lista. Valia a da simulacao anterior; e a IA le isso pra saber o que da pra emendar.
+5. **Cache de posicao e velocidade (158):** `get_pos()` e `get_vel()` leem um cache que so o tick renova. Quem apanha no fim do
+   tick comeca o turno com o valor velho no jogo e com o novo no ghost (Alonso x Wizard: 10 contra 11 px). `_ai_sync_cache` copia
+   o cache como esta.
+6. **Rebatido troca de `id` e nao de dono (158):** `RudeBuster` do Sooz e o `Reflect` do Chara. O dono agora e copiado do dono.
+7. **Caixas dos membros (155) e de colisao (160, 162):** a dos membros so anda no tick do estado, que a pausa de impacto segura; a
+   simulacao colidia onde a anterior as deixou (achado lendo o codigo, nenhuma luta provou diferenca). A largura da de colisao muda
+   em luta (`Plaything` da Temptress, voo do Simon, boneco preso do Alonso) e o `copy_to` do objeto nao leva: 14 no ghost, 12 no jogo.
+   E a posicao das duas vai como o ultimo tick deixou (projetil preso no teto da fase ficava ate 51 px fora).
+8. **Quadros do sprite (163, caso 33):** quem muda de forma troca `sprite.frames` no meio da luta (Vessel desperta, Undyne, Miko, Delta) ou
+   o proprio no `sprite` (mecha do Simon), e no ghost ninguem desfazia: **um despertar simulado valia pra toda simulacao seguinte.** O
+   agarrao acha a posicao da vitima pelo quadro (`ThrowState.update_throw_position`), entao o `CrushingBlow` do Vessel a deixava 22 px
+   fora: 3 divergencias em 4 lutas dele. So aparece com a IA pensando (replay nao simula despertar), por isso o lote final leva
+   lutas ao vivo tambem. `_ai_sync_cache` copia no, `frames`, `animation` e `frame`; a auditoria compara (`_sprite`). Varrido o resto que mora
+   em no e nao em variavel (visivel, escala, grupo, estado criado em luta), vanilla e 55 zips: so som, luz e tela.
+9. **Estado em que o ghost entrou durante a copia (165, caso 34):** o `change_state` da copia faz o golpe simulado sair, e a saida de um
+   agarrao solta o OUTRO lutador em `Fall`. A copia ja tinha comparado o `Fall` dele com o do jogo (igual, entao pulado): ficava com
+   `start_tick`, `same_as_last_state` e `entered_in_air` da simulacao passada. Visto no `TpGrab` da Temptress. `_ai_sync_machine` confere de
+   novo todo estado do historico do ghost depois da copia, o que tambem cobre o caso antigo do `_enter` que recusa (Seigen).
+10. **Golpe que muda a lista de cancelamento de outro (166, caso 35):** `Raiment` da Ascender poe e tira `faystyle_moves` em todos os golpes, e
+   `Guillotine` e `Condemn` da Calamity poem `InstantCancel` no pouso. O golpe mudado nao rodou, entao os ticks diziam "igual". A IA le essa
+   lista dentro da simulacao pra saber o que da pra emendar. `_ai_slim_map` compara `interrupt_into` e manda so as listas desses golpes
+   (recopiar o golpe todo daria uma copia completa, 95 ms, a cada `Raiment` simulado). Durava so ate o fim da mesma decisao, porque a
+   1a copia de cada turno e completa.
+11. **O que so a auditoria de TODO turno mostrou (167 a 169, casos 36 a 40):**
+   - 36: copiar os golpes do historico reaplica a caixa de um que ja acabou. O Simon levantava no ghost com a caixa de deitado (22x4 em
+     vez de 12x14). `_ai_sync_cache` copia a caixa por ultimo.
+   - 37: rebatido, o `RudeBuster` guarda em `creator` so o NOME do novo dono; a copia punha ali o no do antigo, e `get_fighter()` devolvia o
+     lutador errado (13 vezes em 95 turnos de 2 lutas).
+   - 38: `CharState` liga o `got_hit` do lutador em TODOS os golpes. O `GRAVEDIGGER` do Gyre (atordoa 999, vira 25) e o `ConjureWeapon` do
+     Wizard guardam isso parados, sem mexer nos ticks. `_ai_watched` monta uma vez por personagem a lista de golpes a conferir.
+   - 39: variavel propria de personagem do jogo nao ia no caminho rapido (opcao `char_vars`, desligada desde o §87). A opcao saiu, vai sempre;
+     achado: `juke_startup_ticks` do Mutant.
+   - 40: a copia punha em `spawn_data` o dado do golpe atual do objeto; a poca do Bloodhound le o do nascimento no 1o tick.
+12. **O `_enter` que a copia roda num lutador escreve no golpe do OUTRO (170, caso 41):** `GehennaSuper` do Unbridled soma 4 ao `hitstun` do
+   oponente ao entrar. A copia roda esse `_enter` depois de ja ter copiado o oponente: em toda simulacao dele ficava 4 quadros a mais preso (43
+   contra 39). Agora o golpe atual dos dois vai de novo no fim (`_ai_sync_machine`), e o corpo inteiro tambem, nao so a velocidade
+   (`_ai_sync_cache`): o `ClashLoop` do Delta poe a posicao do oponente ao entrar (por leitura). Os 106 `_enter`/`_exit` do vanilla e dos mods que
+   mexem em outro lutador ou objeto foram lidos: o resto ja era ressincronizado, ou e so tela. Custa 0,85 ms por simulacao (~3%).
+- Mesma leva, sem efeito provado: `previous_input` (Mutant), `HOLD_RESTARTS` (crescia 1 item por copia no Cowboy), lado da caixa de dano.
+- Pontos cegos fechados por leitura: nocaute simulado nao deixa `game_finished` no ghost (`Game.tick()` sai antes em `is_ghost`), e das 97 variaveis da
+  partida (`game.gd`) que a auditoria nao compara, as que o tick ou algum golpe le e alguem muda em luta ja vao na copia; `super_freeze_ticks` e
+  `real_tick` nao vao, mas so mexem em pausa de tela e cor.
+- Deixado como esta: `Flight_Connect` do Sky Hunter aponta pro lutador real de proposito (o mod mostra a previsao nele). Nos de
+  enfeite que o mod lista em `extra_state_variables` (halo do Seigen, texto do Ascender) tambem: a previsao do jogo faz igual.
+
+- **Como achar o resto de uma vez:** `sweep.py <personagens> --audit` copia de novo depois de cada golpe simulado e compara campo a campo com a
+  partida real; `copy_report.py <pasta>` lista cada campo que sobrou e depois de qual golpe. ~0,2 s por simulacao, 34 personagens em 18 min.
+  O `copy_diff.py` escondia essa classe: compara copia parcial com completa, e o que as duas esquecem dava igual (coluna `sobra`, apagada).
+
+### 3. Pensar mexia na partida de verdade (caso 32, build 159)
+- Golpe de mod escreve em `Global.current_game` (relogio, congelamento, distancia maxima). No jogo isso e sempre a partida real,
+  **mesmo de dentro da simulacao**. Medido no testador: cada simulacao do `Raging Beast Grab` (Beast Remastered) que conecta soma 200
+  ticks (3,3 s) no relogio da partida real, 13 de 19 simulacoes. A IA simula varias por turno. Nenhuma luta gravada passou
+  do limite por causa disso (acabaram em nocaute); o que se via era o relogio subir.
+- Mesma raiz, por leitura: `Ripline` do Alonso congela o jogo 15 ticks, `MessatsuFinishNEW` da Temptress mexe na distancia maxima entre os
+  lutadores, `ARealAttack` do Chara mexe nos efeitos da tela, e o `Walk` do Miko le o tick da partida, parado durante a simulacao.
+- Conserto de raiz: na copia e na simulacao da IA `Global.current_game` e o proprio ghost (`ai_copy_to_ghost`, `simulate_one_tick`), e o
+  relogio e a distancia maxima vao na copia. A previsao do jogador fica como o jogo faz.
+- **`TimeSkip` do Diavolo:** pega o ghost por `current_game.ghost_game` e chama `simulate_one_tick()` em chamada adiada, fora da nossa
+  simulacao. Antes, com a previsao ligada, isso caia no ghost do jogador. Agora e nulo e o golpe sai cedo: a IA continua sem ver
+  o pulo de quadros (a simulacao dela e sincrona), como antes.
+- **O testador agora acusa isso:** le a partida real antes da copia e depois da simulacao, em toda jogada; linha `VAZOU` no fim do
+  personagem. Antes do conserto: Beast (relogio) e Hope (`game_end_tick`). Depois: nada, e os 240 resultados iguais.
+- A auditoria tambem diz qual lista o ghost e o jogo dividem (`-> mesma lista`). Achou o `data` dos estados: o `copy_state` nativo do jogo
+  o passa por referencia, e `Dash` e 9 estados de mod escrevem nele. Nenhum efeito provado (so regravam o que ja esta la); desde o 162
+  vai copia. O 160 tentou consertar so no `change_state` e o `copy_state` desfazia logo depois: a auditoria pegou.
+- A leitura do vazamento montava a lista de variaveis 2 vezes por simulacao e deixava a varredura 2,5x mais lenta (38 a 48 ms por
+  simulacao viravam 90 a 125). Agora monta uma vez so. A IA nao passa por ai: tempo por simulacao em luta igual ou menor que no 152.
+
+### 4. Um crash de simulacao, e como reviver um
+- No lote do 166, 1 luta em 86 morreu: Cowboy x Temptress, tick 234, IA simulando `WitchHunt` (`culpa: sim`). No do 169, outra, mesmo par e mesmo
+  golpe (tick 570): **2 das 6 lutas ao vivo com a Temptress.** Repetir a luta do zero (10 lutas completas) nao trouxe de volta.
+- **`follow: true`** (opcao nova de lote, com `replay`): toca a `luta.replay` da partida morta e a IA assume no ultimo turno gravado. Com
+  `max_ms: 40000` no assento caiu em 4 de 4, ~24 s cada (na 2a morte, sem isso, 2 de 3); com `trace_from: 1` o `trace.txt` parou no 1o tick do golpe. O rastro da simulacao, que
+  era mudo com personagem de mod, agora grava nos dois caminhos.
+- **Causa, no mod:** `WitchHunt._enter()` devolve `"WitchHuntCombo"` quando `doing_combo()`, e o estado `WitchHuntCombo` usa o mesmo script:
+  devolve a si mesmo sem fim e a pilha estoura. O botao so acende com `combo_count` 0 (`neutral_only`), mas o `doing_combo()` da Temptress
+  tambem vale com o oponente em estado de dano. **Basta o oponente acabar de sair do combo:** combo ja em 0, golpe atual dele ainda e o de dano ate
+  ele agir. Humano que aperta Witch Hunt nessa hora derruba o jogo igual; a IA cai porque simula o kit todo, dela e do oponente. Defeito de mod
+  alheio: anotado, nao consertado (regra do usuario). Conserto do autor: `WitchHuntCombo` com script proprio, ou sem esse `_enter`.
+
+### 5. Resultado (build `170-atual`, o instalado)
+| Prova | Resultado |
+|---|---|
+| Varredura completa com `--audit`, 34 personagens (`sweep-20261223-181957`, build 164): 15.591 copias conferidas campo a campo | 0 crash, 0 `VAZOU`, todo golpe com o resultado da 160; as sobras viraram os casos 34 a 40 |
+| Ninja batendo em cada um dos outros 33, 5 situacoes (`sweep-20261223-183846-vitima`, 165): 5.907 copias | 0 crash, so os casos do Gyre e do Wizard (38) |
+| 5 lutas com quem se transforma, sem e com a correcao do sprite (`20261223-181054` e `-181452`) | 2 turnos diferentes sem, 0 com |
+| Lote do 166 (`20261223-185120`), sem IA: 64 lutas gravadas, 34 personagens, 3.356 turnos; compara barra, burst e combo tambem | 0 diferentes fora do `TimeSkip` (2) e da barra do Miko (4) |
+| Mesmo lote, ao vivo com `fid: 1`: 17 lutas, 24 personagens, 703 turnos | 0 diferentes; 1 luta caiu no crash do item 4 |
+| **169**, varredura com `--audit` dos 5 do jogo, Gyre, Bloodhound e Drake (`sweep-20261223-200132`): 3.687 copias | **0 campos**, 0 crash, 0 `VAZOU`; 3.543 jogadas com o mesmo resultado do 164 |
+| **169**, Ninja batendo em 8 vitimas (`sweep-20261223-200755-vitima`): 1.432 copias | **0 campos**, 0 crash |
+| **169**, lutas gravadas sem IA (`20261223-202559` e `-204308`): 13 lutas, 25 personagens, 828 turnos | 0 diferentes; 1 campo = caso 41, corrigido no 170 |
+| **169**, ao vivo com `fid: 1` (`20261223-201149`, morto pelo sistema na 9a luta, item 6): 9 lutas, 14 personagens, 300 turnos | 0 diferentes fora da barra do Miko (2) |
+| **169**, contra "humano" nas 4 dificuldades (`20261223-202559`): 5 lutas, 201 turnos | 1 diferente = `AirGrabCommand` do Diavolo; IA (P2) venceu Boss, Hard (2) e Medium com folga; no Easy perdeu por 4 de vida (1341 x 1337) |
+| **170** (`20261223-210828`), lutas gravadas sem IA: 22 lutas, 34 personagens, 1476 turnos | 0 diferentes fora do `TimeSkip` (1) e da barra do Miko (0) |
+| **170**, mesma pasta, ao vivo com `fid: 1`: 6 lutas, 11 personagens, 180 turnos | 0 diferentes |
+| **170**, mesma pasta, contra "humano": 4 lutas, 130 turnos | 0 diferentes; Boss 1438 x 485, Hard 1500 x 0, Medium 1239 x 729, Easy 1337 x 1341 (IA primeiro) |
+| **170**, os tres juntos: 1895 auditorias, todo turno | **0 campos** |
+| **170**, varredura com `--audit` de Unbridled, Delta, Cowboy e Mutant (`sweep-20261223-214808`): 1.998 copias | **0 campos**, 0 crash, 0 `VAZOU`; 1.926 jogadas com o mesmo resultado do 164 |
+| Suite estatica / `gdcheck` | 41 de 41 / 0 problemas |
+
+### 6. O rodador atrapalhava o PC do usuario (corrigido em `run_batch.py`)
+- Lote do 169 morto pelo sistema em 9 de 40 lutas, com outro jogo pesado aberto no PC: a trava de memoria abria jogo com 1,3 GB de folga, e depois de
+  10 min de espera abria de qualquer jeito. Medido: cada jogo usa 0,6 a 0,9 GB de RAM, mas **reserva 2,6 a 3,4 GB** (commit), pico nos primeiros
+  20 s. Agora conta os dois (3 GB de commit e 1 GB de RAM por jogo), deixa 3,5 GB livres de cada e espera o quanto for. Com outro jogo pesado aberto da 1 ou 2
+  por vez; `--jobs` virou so o teto.
+- **Lote morto durante uma abertura desligava os mods do usuario:** o jogo grava `lastLaunchOk: false` ao abrir e so volta a `true` no fim do boot
+  (~20 s). `mods_on()` regrava durante o boot: a marca fica 1,3 s em `false`.
+
+### Aberto
+- Selo/sangue/objeto em campo no testador; estagio do painel extra fora do `--full`; dano de `followup_state` (hit-grab).
+- `TimeSkip` do Diavolo: a IA escolhe sem ver o pulo de quadros (item 3). Unica que ainda muda o rumo da simulacao: 2 turnos
+  (`NeutralBurst` e `TimeSkipBurst`), mais 1 contra "humano" (`AirGrabCommand` que pega chama `TimeSkip(60)`; o `GrabCounter` tambem), auditados tick a tick: tudo igual ate o pulo, depois `framesToSkip` anda no jogo e fica parado no
+  ghost. Efeito extra: quem desliga a invencibilidade do pulo e o laco dele, entao na simulacao o Diavolo segue invencivel ate o
+  fim. Pesa pouco: 18 de 716 decisoes dele (2,5%), sem abuso.
+  Resolver pediria regra por personagem, o que nao se faz.
+- Barra do Miko no fim do combo: o mod so paga o bonus `!is_ghost` (`Miko.gd:1495`), entao a simulacao termina com 16 a menos. 4 turnos no
+  lote final, nenhum outro campo diferente. A previsao do jogo faz igual.
+- `hooks` (no de extensao novo do jogo, com `copy_to` proprio): o caminho rapido (dois personagens do jogo) nao chama. Nenhum mod instalado
+  guarda estado ali; se aparecer um, e 1 linha no `fighter_fast_copy`.
+- Diavolo no Hard contra a Undyne aleatoria varia muito de luta pra luta (§97, Aberto): precisa de mais partidas.
+- Pesos (theta_c) afinados com o parry quebrado: SPSA de novo ou v4 x crua, 4 a 5 h cada. Workshop segue na 1.1.0.
+
+### Ponto de parada (2026-12-23)
+- **Instalado = fonte:** `EnemyAI` build `170-atual`. Builds 153 a 170 ainda sem commit; 10 commits locais sem push.
 - **Pra retomar, nesta ordem:**
-  1. O jogo atualizou? `python tools/tests/test_vanilla_api.py` antes de qualquer coisa.
-  2. Mexeu na copia do ghost? `python -u tools/batch/run_batch.py tools/batch/queues/queue_fid.json --jobs 5 --procdump never`
-     (22 lutas, 33 personagens, ~18 min) e `python tools/analysis/copy_report.py`: tem que dar **0 diferentes** (sobra conhecida: o orbe do Wizard, em Aberto).
-  3. Regressao da varredura (~5 min): `sweep.py <5 personagens> --jobs 5 --gap 5`, depois `copy_diff.py` contra a referencia
-     com a copia completa: `sweep-20261223-113720` (Cowboy Mutant Ninja Robot Wizard), `-105419` (Alonso Archangel Chara
-     Diavolo Undyne), `-111012` (Delta Gyre "Sky Hunter" Unbridled "Vessel  JJS"). Esperado: so 3 do Unbridled. **Nao apagar
-     essas 3 pastas de `tools/batch/out`.**
+  1. O jogo atualizou? `buildid` em `steamapps/appmanifest_2212330.acf` diferente de **27629205** = sim. `python tools/tests/test_vanilla_api.py` so
+     ve nome que sumiu; pra ver o que mudou, `pck_extract.py .gd <pasta>` e comparar. A de hoje, 14:22 ("hotfix 1"), mexeu em 15
+     scripts, todos de lobby, rede e chat: luta gravada antes e tocada depois termina igual.
+  2. Mexeu na copia do ghost? `python tools/batch/fid_replays.py --jobs 3` (20 lutas gravadas, 34 personagens, ~8 min; `--max 99` = todos os
+     pares): tem que dar **0 diferentes** (fora golpe do Diavolo que chama `TimeSkip` e a barra do Miko no fim do combo). Divergiu: tocar a luta com `fid: 9999` e `fid_audit: <tick>`.
+  3. Personagem novo ou copia mexida: `sweep.py <personagens> --audit --jobs 5 --gap 4` e `copy_report.py <pasta>`. Esperado: nenhuma linha
+     `VAZOU` e **0 campos**. `--opponent X` audita X como vitima; `--pos` se repete
+     (`--pos chao10 --pos ar10`). As pastas `sweep-20261223-113720`, `-105419` e `-111012` (copia completa, 15 personagens) ainda servem
+     de referencia pro `copy_diff.py`: **nao apagar.**
   4. Caminho contra humano: `queue_aceitacao.json` (12 lutas, ~14 min).
 - **Decisoes do usuario:** push; publicar a versao corrigida na Workshop (la ainda e a 1.1.0, com parry sem timing,
   Grab sem Dash e Easy jogando com o motor completo); refazer os pesos com o parry certo (SPSA ~5 h) ou medir v4 x crua (4 a 5 h).
-- **Proximo passo tecnico sugerido:** divergencia do orbe do Wizard: lutas de Wizard com `fid: 1` e `copy_audit: 1`; a auditoria do
-  turno que divergir diz o campo.
+
+## §99 Pesos da avaliacao refeitos com o parry certo (2026-12-23 e 24, builds `171-relogio` a `182-final`)
+Pedido do usuario: reajustar os pesos, afinados no §91 com o parry e o Grab Dash quebrados (111 a 134).
+
+### 1. O relogio virtual cobrava 1,65x o tempo de verdade
+- Medido em 1 luta sozinha com o PC livre (Cowboy em espelho, `20261223-224051`): a v4 gasta 8,7 ms por simulacao + 0,75 ms por tick, e o `vclock`
+  cobrava 20 + 1,0. Metade das decisoes da v4 parava no prazo virtual com 783 ms reais de media: **todo peso do §91 foi afinado com a IA pensando ~60% do
+  tempo que ela tem contra o usuario.** Agora `VCLOCK_SIM_MS = 10`, `VCLOCK_TICK_MS = 0.8`, `EXT_COST_MS = 90` (era 120).
+- A crua nao tem prazo nenhum (nunca le `MAX_DECISION_MS`): mediana 1,25 s, p90 2,9 s, maximo 4,65 s, 54 simulacoes contra 38 da v4. O `max_ms: 975` que
+  a fila `queue_screen171.json` da pra ela nao faz nada.
+- **Resultado com `vclock` de antes do 171 nao se compara com os novos.** Fora do lote nada muda, so a reserva da extensao (`EXT_COST_MS`).
+
+### 2. Varredura no lugar do SPSA (`spsa.py --screen` / `--fit`)
+- Relido o SPSA contra a crua do §91 (288 lutas): desvio de 956 de HP por par, passo pequeno. So `DAMAGE_WEIGHT_TAKEN` (z 3,0) e `V4_OPP_MENU_SHARE`
+  (z 2,2) sairam do ruido; os outros andaram a esmo (`BURST_COST`, que nao tem efeito nenhum, foi de 40 a 78,8).
+- Agora: 11 pesos, 2 valores cada, todos mexidos juntos em matriz de Hadamard (nenhum anda junto com outro), sempre contra a crua. 80 combinacoes e o oposto de
+  cada uma = 320 lutas; toda luta informa sobre todo peso.
+- Fila: `queues/queue_screen171.json` (sementes 50000 a 50079). Lote `out/20261223-230433`, 320/320 ok, 4 h com 10 jogos (~80 lutas por hora).
+- **Resultado: nenhum peso importa de forma mensuravel nessas faixas.** Os 11 juntos dao chi2 12,9 com 11 graus de liberdade, que e ruido puro; o mais forte
+  foi `PUNISH_BONUS` (+297 +-143 de HP por par, z 2,1), o que se espera por acaso em 11 testes. Ficam os do 131 (theta_c). A v4 fez 0,428 contra a crua (era
+  0,325 no 131): o ganho veio do parry, do Grab e do relogio, nao dos pesos.
+- Contar o que cada lado faz por decisao rendeu mais que mexer em peso: os itens 4 e 5 sairam das mesmas 320 lutas, sem rodar nada novo.
+
+### 3. Rodador: mais jogos ao mesmo tempo com menos peso no PC
+- **Perfil leve** (`light_profile()`), quando a fila so tem personagem do jogo: `%APPDATA%` proprio em `tools/batch/out/perfil` e mods da Workshop desligados pela
+  lista do proprio jogo (`lists/mods/_current_state.ymhlist`). Abertura cai de 1,9 para 0,6 GB de RAM e de 2,6 para 1,3 GB reservados; o maior culpado era um mod
+  de textura do Wizard (1,15 GB por jogo). O perfil do usuario nem e tocado, e a nuvem da Steam so olha a pasta dele.
+- Depois da abertura o jogo desce pra prioridade baixa (ele mesmo sobe pra `AboveNormal` ao abrir, entao pedir no `Popen` nao adianta) e devolve a RAM
+  que so a abertura usou: a luta roda na mesma velocidade com 0,1 a 0,4 GB.
+- 10 jogos de uma vez com 7,7 GB de RAM livres; antes 6 deixavam 3,1.
+
+### 4. A crua no P1 jogava com o menu atrasado: a referencia era mais fraca em metade das lutas
+- A v4 vence 0,29 no P1 e 0,56 no P2 contra a mesma crua (160 lutas cada); v4 x v4 da 0,51. Todo lote v4 x crua desde 08/12 tem o mesmo degrau.
+- Causa: so v3/v4 atualizam os dois paineis antes de decidir (decisao do usuario de 30/10, a crua ficou como era). O P1 decide primeiro, entao a crua no P1 le os
+  botoes do turno anterior; no P2 o painel ja foi atualizado pela v4. Batendo em combo ela tira 20,8 por decisao no P1 e 27,5 no P2; com a opcao de lote
+  `crua_fresh: true`, 27,6 no P1.
+- **Usar `crua_fresh` em todo lote com a crua** (`spsa.py` ja poe). Os numeros antigos "v4 x crua" com lados trocados estao inflados: o nivel real da v4 era ~0,29.
+
+### 5. A IA jogava contra uma fuga que nao vinha (`Burst`, `WhiffInstantCancel`)
+- `_phase1_sweep` pula "Continue" de proposito (empatava no sorteio). Certo pro nosso cardapio, errado pro **previsto do rival**: preso, ele so tem no painel a
+  saida de emergencia do sistema, e o cardapio dele saia sempre com ela. Entrou no build 48, quando a previsao deixou de filtrar por dificuldade; a crua filtra
+  por tipo e cai em "Continue". Explica o §85 ("a crua passa 32% das decisoes batendo, a v4 13,7%"), que ficou sem causa.
+- **Rival no nosso combo:** previsto `Burst` em 78% das decisoes, usado em 2 a 4%. As 320 lutas ja tem os dois casos, porque sem burst o codigo assume "Continue":
+
+| batendo em combo | decisoes | dano por decisao | acerta |
+|---|---|---|---|
+| v4, rival com burst (previa `Burst`) | 3882 | **5,6** | 10% |
+| v4, rival sem burst (previa "Continue") | 2275 | **21,3** | 29% |
+| crua | 6802 | 24,2 | 35% |
+
+- **Rival preso no proprio golpe:** previsto `WhiffInstantCancel` sempre que ele tem 75% do medidor de burst, usado em 13%. A IA nem punia o golpe perdido nem se
+  defendia do golpe a caminho:
+
+| rival preso no golpe | decisoes | se defende | dado | tomado | saldo |
+|---|---|---|---|---|---|
+| v4 prevendo que ele cancela | 1306 | 2% | 13,7 | 13,0 | **+0,6** |
+| v4 prevendo que ele segue | 688 | 6% | 29,6 | 5,4 | **+24,2** |
+| crua | 2943 | 14% | 16,6 | 4,4 | +12,2 |
+
+- Hipotese errada antes dessa: o corte da vantagem de quadros quando o golpe fecha menos de 50 px. Testado em 45 lutas pareadas (`FA_HIT` 1 e 2,
+  `out/20261224-031435`): +5 +-134 e +40 +-177 de HP, nada por decisao. Saiu do codigo.
+- DI previsto pro rival usava o nosso vetor (dele pra nos): na simulacao ele voava na nossa direcao ao ser atingido; de verdade voa pra longe.
+- Sem a fuga prevista: **+510 +-197 de HP por luta** (22 lutas pareadas contra a crua, `out/20261224-041407`); previsao certa em combo foi de 4% pra 94%. O conserto do
+  DI sozinho nao ajudou (+235 +-164 em 21 lutas, dentro do ruido).
+
+### 6. A simulacao pulava o passo "o jogador escolheu": rival atordoado valia como livre (build `181-turno`)
+**Causa raiz do combo fraco da v4.**
+- A cada turno o jogo liga `state_interruptable` nos **dois** lutadores (`Game.tick`), e so `BaseChar.on_action_selected` desliga, quando cada um escolhe. A nossa
+  simulacao poe a acao direto na fila e nunca passava por ali. Quem ia de "Continue" (atordoado, ou com um golpe em andamento) valia como livre no tick 1.
+- Rastreado em 5 lutas (3476 simulacoes em combo, `out/20261224-064808`): rival "livre" no tick 1 em **95%** delas, com 13 a 17 ticks de atordoamento pela frente:
+  - vantagem de quadros em combo = 1 menos a duracao do nosso golpe, sempre negativa: os bonus de punicao e de seguir combo nunca entravam;
+  - todo golpe era "tardio" (537 de 554), entao a IA nao separava combo de verdade de golpe que chega depois que o rival soltou;
+  - a extensao (§80) dava um ataque de resposta pra quem estava atordoado.
+- Conserto: `_sim_turn_taken(a, b)` desliga `state_interruptable` e `state_hit_cancellable` dos dois antes do primeiro tick, em `_eval_move_v3_body` e em
+  `_ext_value`; a janela de punicao da extensao usa o hitstun que falta, nao o tamanho da animacao. A crua ficou como e: e a regua. Guardas: `test_sim_turn.py`, e
+  `test_vanilla_api.py` avisa se `on_action_selected` do jogo passar a desligar outra marca.
+- Depois (mesmas 5 lutas): livre no tick 1 em 0,2%; o tick previsto bate com o atordoamento que faltava em 88% (erro de ate 1).
+- Contra a crua justa, na mesma fila: **+898 +-225 de HP por luta** (z 4,0; 82 lutas com o conserto e 8 sem, `out/20261224-070519` e `-074230`).
+- **"Tardio" agora quer dizer alguma coisa.** Golpe que a simulacao promete, com a jogada do rival prevista certa (82 lutas):
+
+| | no tempo: acerta | tardio: acerta |
+|---|---|---|
+| em combo | 84% de 818 | **3% de 177** |
+| no neutro | 92% de 438 | 3% de 89 |
+
+### 7. Pesos que dependiam da conta errada, refeitos em cima do conserto
+Regressao nas mesmas 90 lutas, com personagem e lado descontados (HP por luta):
+
+| opcao | efeito |
+|---|---|
+| `LATE_HIT_WEIGHT` 0 / 0,3 (desconta golpe tardio) | +27 +-160 / +46 +-167 |
+| `FRAME_ADVANTAGE_MODIFIER_V3` 2,5 (era 6) | +38 +-151 |
+| `MOVE_EVAL_V3` 1 | -220 +-155 |
+| `COMBO_RAW` 2 (nota da crua em combo), `FA_CUT` 2, `CONT_MENU` 2 | +9 +-189, +76 +-187, +119 +-161 |
+
+- **Nenhum saiu do ruido: ficam os valores de antes.** `COMBO_RAW`, `FA_CUT` e `CONT_MENU` sairam do codigo. O desconto do tardio tira mesmo essas escolhas (2,8 pra 0,5
+  por luta em combo), mas o que entra no lugar rende o mesmo.
+- **O §70d (`LATE_HIT_WEIGHT` neutro em dezembro) nao valia:** em combo todo golpe contava como tardio, e o desconto tambem zerava o cardapio previsto do rival.
+  Repetido com a marca errada (45 lutas) deu -390 +-173 de HP: apagava os combos.
+- Metodo que achou os itens 5 e 6: contar, por decisao e por situacao, o previsto contra o real em lutas ja rodadas (`log_v4: true` grava a celula escolhida). 320 lutas
+  mexendo em peso nao mostraram nada; a contagem mostrou os dois defeitos sem rodar luta nova.
+
+### 8. Nivel oficial (build `182-final`)
+- `queues/queue_nivel182.json`: 5 personagens em espelho, 2 lados, sementes novas, contra a crua justa (`crua_fresh`), motor do Hard sem o erro de proposito. A fila tem 80 lutas;
+  parada em 41, com o numero estavel (`out/20261224-081852`): **vence 71% +-7, +382 +-104 de HP por luta.** Antes dos itens 5 e 6: ~0,29 pela mesma regua (item 4).
+- Somando as 82 lutas de A/B com o conserto (opcoes que nao mudaram nada): **72% +-4 em 123 lutas, +321 +-59 de HP.** Lado P1 77%, P2 67%.
+
+| personagem | lutas | vence | HP por luta |
+|---|---|---|---|
+| Mutant | 21 | 95% | +665 +-99 |
+| Robot | 25 | 92% | +704 +-81 |
+| Wizard | 22 | 86% | +544 +-88 |
+| Cowboy | 27 | 59% | +162 +-122 |
+| **Ninja** | 28 | **36%** | **-301 +-120** |
+
+- Vale pra Medium, Hard e Boss (motor v4). Easy usa o motor de frame data e nao mudou.
+- **Aceite (`queue_aceitacao.json`, `out/20261224-085447` e `-090318`): 12/12 sem crash**, 10 contra humano simulado nas 4 dificuldades e 11 personagens de mod. 306
+  comparacoes da copia com a partida, 1 diferente e de proposito do mod: a animacao de morte do Archangel (`Leave`) so toca com `!is_ghost`. Decisao do Hard contra
+  humano: mediana 1,1 a 1,7 s, maximo 2,0 s; Boss, maximo 5,3 s; Easy, 15 ms.
+
+### Aberto
+- **Ninja e o unico em que a v4 ainda perde.** Preso no proprio golpe, no neutro, toma 314 de HP por luta (a crua, 144; a v4 nos outros quatro, 64 a 103). Em 42 de 44
+  dessas vezes o rival so esperou (`Wait`, `BackSway`, `ParryHigh`) e puniu: o cardapio previsto sao os 3 melhores **ataques** dele contra nos parados, entao "ele espera e
+  pune" nunca e testado, e a extensao so mede contra a coluna 0. Proximo passo natural: medir a extensao tambem contra o rival parado. Vale contra humano, que
+  espera e pune. **Feito no §100: essa medida nao rende; o que ficou foi a memoria por situacao.**
+- `MOVE_VARIETY_PENALTY` e `REPEAT_FAIL_PENALTY` leem o **nosso** historico, mas tambem descontam a jogada **prevista do rival** quando o nome e o mesmo (sempre, em espelho).
+  So foi testado junto com `CONT_MENU`, que tendeu a perder; nao mexido. **Medido e consertado no §100.**
+
+### Ponto de parada (2026-12-24)
+- **Instalado = fonte:** `EnemyAI` build `182-final`. Builds 153 a 182 sem commit; 10 commits locais sem push.
+- **Aceite com todos os mods ligados: `--jobs 1`** (~25 min). Com 6, varios jogos de ~2 GB abriram juntos e o Claude Code derrubou o lote por falta de memoria, sem luta pronta.
+- **Pra retomar:** os 4 passos do "Ponto de parada" do §98 continuam valendo. Mexeu na avaliacao: `queue_nivel182.json` da o nivel em ~65 min (80 lutas, 10 jogos); trocar
+  as sementes.
+- **Decisoes do usuario:** commit; push; publicar na Workshop (la ainda e a 1.1.0, com parry sem timing, Grab sem Dash e os dois defeitos de agora).
+
+## §100 "O rival espera e pune": defeito na previsao, memoria por situacao e por que o Ninja perde (2026-12-24, builds `183-cf` a `190-final`)
+Pedido do usuario: melhorar o Ninja antes de salvar, ensinando a IA que o rival pode esperar e punir (item aberto do §99).
+**O que ficou no jogo (`190-final`, sobre o `182-final`): os itens 1 e 2. O resto desta secao e o que foi medido e nao entrou.**
+
+### 1. Defeito: o desconto pela NOSSA repeticao caia tambem na jogada prevista do rival
+- `REPEAT_FAIL_PENALTY` e `MOVE_VARIETY_PENALTY` olhavam so o nome do golpe. A mesma funcao da nota serve pra prever o rival, entao a jogada dele com o nome de um golpe que **nos** acabamos
+  de usar perdia 25 pontos por repeticao nossa (ate 75), mais 50 se esse golpe tinha falhado 2 vezes, e saia das 3 previstas. Era a suspeita aberta no fim do §99. Aparece em espelho e em nomes que todos tem (`DashForward`, `Jump`, `Grab`, `ParryHigh`).
+- Medido em 165 lutas ja gravadas, comparando o mesmo golpe do mesmo personagem: a jogada real dele ficava fora da previsao em **78%** das vezes quando tinha o nome de um dos nossos 3 ultimos
+  golpes, contra **48%** quando nao tinha (788 casos, diferenca +30 +-2 pontos). Atinge 7% a 9% das decisoes do neutro.
+- Conserto: `var ours = id == target_player.id` em `_eval_move_v3_body`, usado nos dois descontos. Mesmo engano na finta: a nota da jogada dele contava as **nossas** fintas (`target_player.feints`).
+  O motor original (`_eval_move`) fica como veio. **Licao: a nota serve pros dois lados; toda memoria nossa dentro dela precisa perguntar de quem e a jogada.**
+
+### 2. Memoria por situacao (`TRAP_W`)
+- Golpe nosso no neutro que custou 50 de HP ou mais em ate 4 decisoes, repetido depois na mesma luta:
+
+| Situacao na repeticao | Vezes | Saldo em 4 decisoes | Rival repete a resposta |
+|---|---|---|---|
+| os dois no mesmo estado de antes, contra a crua (131 lados) | 28 | **-133 +-32** | 62% |
+| os dois no mesmo estado, v4 contra v4 (68 lados) | 8 | **-100 +-39** | 38% |
+| mesma situacao, mas a IA escolheu outro golpe: contra a crua / v4 contra v4 | 74 / 56 | -1 +-21 / +19 +-19 | |
+| rival em outro estado, contra a crua | 387 | +16 +-8 | 7% |
+
+- So a situacao igual importa. O golpe punido guarda o estado dos dois (`_situation`: golpe, nosso estado, estado dele) e o HP que custou; na mesma situacao perde esse HP na nota, sem nenhuma
+  simulacao a mais. Vale o ultimo resultado, entao se desfaz sozinho. E o pedido ao pe da letra: 9 dos 28 casos sao o Ninja pulando com `JumpKick` num rival que espera e pune.
+- E raro (0,1 a 0,5 vez por luta): nao muda a taxa de vitoria, tira a cara de quem cai duas vezes no mesmo truque.
+- Tentada antes e descartada (`188`): guardar a jogada com que ele respondeu e refazer a escolha contra ela, em qualquer situacao. 94% dos casos sao situacao diferente, onde repetir e bom.
+- Guarda dos dois itens: `test_trap.py`. `TRAP_W` 0 desliga a memoria.
+
+### 3. Lutas do `190`
+- Contra a regra do 182, 6 lutas gravadas so ate a metade (`out/20261224-145419`, uma terminou). Servem pra ver se os dois itens fazem o que dizem, nao pra medir forca:
+  - previstas com o nome de um golpe nosso recente: **8,0%** de 699 no lado novo contra 2,1% de 516 no antigo, que era o desconto indevido tirando essas jogadas da lista;
+  - jogada real com nome repetido fora da previsao: 44% de 16 contra 67% de 21 (poucos casos, direcao certa);
+  - memoria: a situacao ja punida voltou 3 vezes no lado novo e o golpe punido nao foi repetido em nenhuma.
+- **Sem A/B de forca.** O efeito esperado e de poucas dezenas de HP por luta. Em espelho o desvio e ~640 de HP por luta: pra ver 100 com 2 erros sao ~160 lutas (~5 h com 5 jogos).
+- Aceite do `190-final`: 12 lutas (5 com personagem do jogo, 7 com personagem de mod; 10 contra humano simulado; `out/20261224-150356` e `-151252`) e 259 turnos simulados conferidos com a luta real, 0 diferentes fora da barra do Miko (1), sem crash.
+
+### 4. Metodo: rastro contrafactual
+- Build de rastro (fora do repositorio): em cada decisao de neutro, depois de escolher, o P2 simula **todos** os golpes dele contra a jogada que o P1 **realmente fez** (o P1 decide
+  antes no mesmo tick), contra as previstas e contra "Continue". Da pra trocar a regra de decisao no papel e somar o HP que cada uma daria, sem rodar luta por regra.
+- 763 decisoes em 34 lutas: `out/20261224-121809` (591, contra a crua), `-125159` e `-125738` (172, com a tabela inteira golpe x golpe, 24 delas contra a v4).
+- Tres limites, todos custaram tempo hoje: mede uma decisao por vez, nao a posicao em que ela deixa a luta; quase tudo e contra a crua, que e previsivel; e o ganho "com o turno
+  seguinte" e circular quando a regra usa a extensao, porque a regua e a mesma simulacao. **O que vale e o dano deste turno contra a jogada real, contra a v4 tambem, e depois luta de verdade.**
+
+### 5. Regra larga: prometia +155 de HP por luta, perdeu (`185c`)
+- 4 golpes nossos sem os filtros da v3, coluna "ele espera" e celula = 75% media da linha + 25% celula, em todo o neutro. No rastro, contra a crua: +155 +-62 de HP por luta.
+- Luta de verdade contra a regra do 182 (`out/20261224-131719`, espelho, 24 lutas): **vence 25%, -240 +-130 de HP por luta.**
+- Com 2 ou 3 previsoes o ataque dela rende quando a previsao acerta e perde quando erra (54% das vezes); a regra atual, que joga pelo pior caso, nao perde. A media confia na previsao:
+  serve contra a crua, nao contra a v4, e provavelmente nem contra gente.
+
+### 6. Rival no meio de um golpe (`186`): sem ganho, nao ficou
+- 19% das decisoes de neutro tem **uma** previsao so: ele esta no meio de um golpe e so tem uma saida. Regra testada so ali: 4 golpes sem os filtros da v3, mais a coluna "ele continua".
+- Rastro contra a crua (144 decisoes): +6,0 +-2,9 de HP por decisao neste turno. As duas regras na mesma posicao contra a v4 (62 decisoes, `-144514`): **-2,4 +-4,3**. Lutas de verdade contra a
+  regra do 182 (12, `-140107` e `-143015`): +0,5 +-5,3 por decisao, -62 +-180 de HP por luta. O ganho era contra a crua.
+
+### 7. Por que o Ninja perde da crua (34% de 29 lutas em espelho no §99, -312 +-118 de HP)
+- Ele abre a defesa tanto quanto o rival (7,3 contra 6,8 vezes por luta), mas cada abertura rende 136 de HP contra 186. Os combos dos dois lados empatam; a diferenca e toda no neutro.
+- De perto a v4 joga `GroundedPunch` ou `GroundedKick`; em 60 de 118 vezes a crua responde `BackSway`, que recua, e o golpe passa no vazio. Em 56 dessas 60 ela pune com `PalmStrike`:
+  -179 de HP pra nos, +15 pra ela, **339 de HP por luta**.
+- A mista do soco sai 99% porque ele ganha das 3 previstas (`GroundedSweep`, `NunChukLight`, `GroundedKick`): sao os melhores **ataques** dele contra nos **parados**. O recuo nunca entra. Contra
+  ele o soco da 0 e deixa 220 de HP de troco; `DropKick`, que ja esta no cardapio, daria 115 e ainda ganha da 1a prevista.
+- Por o recuo na previsao nao resolve de um jeito generico. No papel, nas 172 decisoes com a tabela inteira (HP por luta): melhor movimento dele como 4a coluna -41 +-25, no lugar da 3a -71 +-33,
+  melhor resposta dele ao nosso golpe -21 +-40, melhor defesa dele +26 +-17.
+
+### 8. Tentado e sem ganho (nao repetir sem dado novo)
+Com 2 ou 3 previsoes (619 decisoes), nada sai do ruido em cima do 3 x 3: 4, 5, 6 ou 8 golpes; media no lugar do pior caso; coluna "ele espera" (**-4,4 +-2,2** de HP por decisao, com qualquer peso);
+as jogadas que ele mais usou na luta como colunas, com ou sem peso pela frequencia; "Continue" como golpe nosso; peso da extensao 0,6 ou 1; extensao tambem contra "ele espera"; cardapio dele
+sem filtro. Habito do rival (o que ele fez depois do mesmo golpe) acerta 20% em replay de gente.
+- Gente espera mais que a IA original: em 29 replays humano x humano, 33% das escolhas simultaneas sao "Continue" (de 14 a 66% por jogador); a crua, 15%. A coluna "ele espera" renderia +14 de HP por
+  decisao contra quem **sempre** espera e perde contra quem nao espera: com 33% empata.
+
+### Aberto
+- **O Ninja continua perdendo da crua em espelho.** A causa e a do item 7 (soco perto, ele recua e pune) e a memoria so evita a segunda vez, na mesma situacao. Colocar o recuo dele na previsao
+  nao ajudou o Ninja no papel (-1 +-1 de HP por luta) e custou HP no total (-41 +-25).
+- **Pista pro Boss (6 s):** por na tabela a melhor resposta do rival ao NOSSO golpe. Empata contra as jogadas reais, mas no pior caso (rival que responde certo sempre) sao +562 +-85 de HP por luta
+  no papel, em 172 decisoes. Custa ~25 simulacoes a mais, que nao cabem em 1,5 s. Contra gente que aprende o padrao da IA e o que mais promete; falta testar em luta.
+- **Notas em duas escalas:** 28% das linhas do nosso cardapio (movimento sem direcao e `Wait`) ainda trazem a nota da crua (`MOVE_EVAL_V3` 0). O A/B de ligar foi -220 +-155 no §99.
+
+### Ponto de parada (2026-12-24)
+- **Instalado = fonte:** `EnemyAI` build `190-final`. Builds 153 a 190 commitados e enviados ao GitHub em 2026-12-29, junto dos 10 commits locais que faltavam (45 testes Python ok).
+- **Pra retomar:** os passos do "Ponto de parada" do §98 e do §99 continuam valendo. Pra comparar com o 182 sem trocar o build: `"w": {"TRAP_W": 0}` desliga a memoria; a guarda `ours` nao tem chave.
+- **Decisao do usuario:** publicar na Workshop (la ainda e a 1.1.0, com parry sem timing, Grab sem Dash e os dois defeitos consertados no 182).

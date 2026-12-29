@@ -86,7 +86,6 @@ export var OBJ_TAIL_TICKS = 0
 # mesma categoria (chao/ar); >= UNLOCK_MIN novos = bonus igual ao de setup.
 # 0 = desligado. Pedido: IA ver/escolher todo o kit, generico.
 export var UNLOCK_MIN = 0
-export var CHAR_VARS = 0  # v5 §87: copia variaveis proprias do personagem pro ghost (game.gd _ai_copy_char_vars)
 # §64 bonus de armar (§60 itens 1-2): o dano de agarrao/setup mora no turno
 # seguinte, fora do horizonte de 1 jogada. SETUP: maior dano entre golpes que
 # NAO estavam disponiveis antes do candidato e ficam depois (sacar arma ->
@@ -115,10 +114,12 @@ export var MAX_DECISION_MS = 1500
 const BOSS_DECISION_MS = 6000
 # §77 relogio virtual (opt de lote "vclock", modo teste deterministico): os prazos
 # da decisao contam sims + ticks de ghost em vez de ms de relogio -- mesma semente
-# = mesmas decisoes, com ou sem carga na CPU. Custo calibrado em maquina livre
-# (§77: ~20 ms/sim + ~1 ms/tick); com 4 jogos em paralelo a sim real custa ~2x.
-export var VCLOCK_SIM_MS = 20.0
-export var VCLOCK_TICK_MS = 1.0
+# = mesmas decisoes, com ou sem carga na CPU. Custo medido no build 170 com o PC livre, 1 jogo:
+# 8,7 ms/sim + 0,75 ms/tick (§99). O do §77 (20 + 1) cobrava 1,65x o real desde que a copia
+# ficou rapida: no teste a IA pensava ~60% do que pensa no jogo de verdade. Mexeu na
+# velocidade da copia ou da sim: medir de novo.
+export var VCLOCK_SIM_MS = 10.0
+export var VCLOCK_TICK_MS = 0.8
 var _vclock = false
 # §79 valor de estado aprendido (Fase 3.4 do docs/PLANO_FORCA_2026-12-05.md): no fim
 # de cada sim, eval += VALUE_W * V(estado). V = saldo de HP (fracao do maximo, meu -
@@ -155,6 +156,11 @@ export var DAMAGE_WEIGHT_TAKEN = 4.30  # §91 SPSA crua (era 2.0)
 # *20 (ou *2 fora de alcance) sozinho ja superava qualquer dano_pct*2 -- o
 # candidato "fica seguro" sempre vencia o candidato "bate". Reduzido so na v3.
 export var FRAME_ADVANTAGE_MODIFIER_V3 = 6  # §91 SPSA crua (era 4)
+# §99: saidas de emergencia do sistema, que gastam o medidor de burst. Preso, o rival so tem elas no painel, e "Continue"
+# nunca e candidato (_phase1_sweep), entao o cardapio previsto dele saia sempre com elas. De verdade ele usa Burst em 2-4% e
+# WhiffInstantCancel em 13% das vezes que pode: a IA largava o combo e nao punia nem defendia golpe em andamento. Sem elas a
+# lista fica vazia e a previsao cai no "Continue". Lutas pareadas contra a crua: +510 +-197 de HP por luta.
+const OPP_HATCHES = ["Burst", "WhiffInstantCancel"]
 # Desempate fraco pra nao ficar parado quando ninguem alcanca nada ainda
 # (empate em dano). Nunca deve superar DAMAGE_WEIGHT_DEALT*100 (dano minimo
 # real), senao volta a decidir contra um golpe que acerta.
@@ -496,7 +502,7 @@ const SCORE_CONFIG_VARS = [
 	"JUKE_BANK_WEIGHT", "JUKE_REACH_BONUS", "JUKE_PIP_VALUE", "JUKE_DIRS_MAX", "PANEL_VARIANTS_MAX", "PANEL_VARIANT_COST", "RES_COST", "METER_BAR_COST", "BURST_COST",
 	"CONTINUE_PENALTY", "OPENER_STARTUP_RISK_WEIGHT", "ATTACK_MISS_MARGIN",
 	"AIRBORNE_ATTACK_MARGIN_PENALTY", "SPECIAL_HIT_BONUS_WEIGHT",
-	"REPEAT_FAIL_PENALTY", "MOVE_VARIETY_WINDOW", "MOVE_VARIETY_PENALTY",
+	"REPEAT_FAIL_PENALTY", "TRAP_W", "MOVE_VARIETY_WINDOW", "MOVE_VARIETY_PENALTY",
 	"EVAL_JITTER", "ESCAPE_WEIGHT",
 	"BURST_RANGE_RISK_WEIGHT", "PUNISH_RISK_WEIGHT",
 	"APPROACH_RISK_WEIGHT", "APPROACH_RISK_WINDOW",
@@ -531,6 +537,14 @@ var _last_pred = null  # §70 [n, dado, tomado] previsto pra ultima acao real
 # chegava a 2 e nunca era penalizado. Chave e o nome da acao, nao acao+data:
 # variar a data era o suficiente pra escapar da penalidade antiga.
 var _action_fail_count = {}
+# §100: golpe nosso no neutro que custou TRAP_HP ou mais em ate 4 decisoes, guardado com o estado dos dois. Na mesma
+# situacao ele perde esse HP na nota: em 199 lados de luta, repetir ali rendeu -126 por vez (36) e trocar de golpe,
+# +8 (130); com o rival em outro estado, repetir rende +16. Vale o ultimo resultado, entao se desfaz sozinho.
+# 0 = desliga.
+export var TRAP_W = 1.0
+const TRAP_HP = 50
+var _traps = {}        # situacao -> HP que custou
+var _open_move = null  # [situacao, hp nosso, hp dele, decisoes desde entao]
 # ponytail (2026-08-18, pedido do usuario): janela curta das ultimas acoes
 # REAIS (nao ghost), pra MOVE_VARIETY_PENALTY em eval_move_v3. So usado quando
 # optimized -- mesma regra do resto deste bloco.
@@ -878,8 +892,6 @@ func _apply_batch_seat_opts():
 		PROJ_TAIL_TICKS = int(s.proj_tail)
 	if s.has("obj_tail"):
 		OBJ_TAIL_TICKS = int(s.obj_tail)
-	if s.has("char_vars"):
-		CHAR_VARS = int(s.char_vars)
 	if s.has("unlock_min"):
 		UNLOCK_MIN = int(s.unlock_min)
 	if s.has("setup_bonus"):
@@ -2120,6 +2132,12 @@ func make_move():
 				c[i] *= CALIB_DECAY
 			c[0] += _last_pred[1]; c[1] += rd; c[2] += _last_pred[2]; c[3] += rt; c[4] += 1.0
 			_calib[k] = c
+	if _open_move != null:
+		var cost = _open_move[1] - target_player.hp - (_open_move[2] - target_player.opponent.hp)
+		_open_move[3] += 1
+		if cost >= TRAP_HP or _open_move[3] >= 4:
+			_traps[_open_move[0]] = cost if cost >= TRAP_HP else 0
+			_open_move = null
 	if optimized and _last_real_action != null:
 		var last_info = _state_frame_data(target_player.state_machine.get_state(_last_real_action), target_player)
 		if last_info.damage > 0:
@@ -2152,6 +2170,9 @@ func make_move():
 		_tr("painel do oponente")
 		_refresh_buttons(target_player.opponent.id)
 		_tr("painel ok")
+	elif _batch_opt("crua_fresh"):
+		_refresh_buttons(id)
+		_refresh_buttons(target_player.opponent.id)
 	
 	var previous_actionbutton_ids = []
 	if multihustle:
@@ -2330,6 +2351,8 @@ func _finish_move(choice, di, decision_start_ms):
 		_last_pred = _pred_for(str(target_player.id) + "|" + str(queued_action) + "|") if CALIB > 0 else null
 		_last_real_opp_hp = target_player.opponent.hp
 		_last_real_self_hp = target_player.hp
+		if target_player.combo_count + target_player.opponent.combo_count == 0 and not queued_action in ["Continue", "Wait"] + OPP_HATCHES:
+			_open_move = [_situation(queued_action), target_player.hp, target_player.opponent.hp, 0]
 		_recent_real_actions.append(queued_action)
 		if _recent_real_actions.size() > MOVE_VARIETY_WINDOW:
 			_recent_real_actions.pop_front()
@@ -2349,6 +2372,11 @@ func _finish_move(choice, di, decision_start_ms):
 		ticks_at_last_message = game.get_ticks_left()
 		var message = generate_message()
 		target_player.emote(message)
+
+func _situation(action):
+	var me = target_player.current_state()
+	var op = target_player.opponent.current_state()
+	return str(action) + "|" + (me.state_name if me != null else "") + "|" + (op.state_name if op != null else "")
 
 func generate_message():
 	rng.randomize()
@@ -2672,6 +2700,15 @@ func _calib_adjust(action, dealt, taken):
 	var bias = (a[3] - a[2] + CALIB_PRIOR_USES * gb) / (a[4] + CALIB_PRIOR_USES)
 	return [dealt * lerp(1.0, ratio, CALIB), max(0.0, taken + CALIB * bias)]
 
+# §99: a cada turno o jogo liga state_interruptable nos DOIS lutadores (Game.tick) e so on_action_selected desliga, quando cada
+# um escolhe. A sim enfileira a acao direto e pulava esse passo: quem ia de "Continue" (atordoado, ou com um golpe em
+# andamento) valia como livre no tick 1. Em combo isso era 95% das sims: vantagem de quadros errada, todo golpe "tardio", e a
+# extensao deixava o rival atordoado atacar.
+func _sim_turn_taken(a, b):
+	for f in [a, b]:
+		f.state_interruptable = false
+		f.state_hit_cancellable = false
+
 func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opponent_data=null, opponent_extra=null):
 	setup_ghost_game()
 
@@ -2690,6 +2727,7 @@ func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opp
 	evaluee.queued_action = action
 	evaluee.queued_data = data
 	evaluee.queued_extra = extra
+	_sim_turn_taken(evaluee, opponent)
 
 	var opponent_start_hp = opponent.hp
 	var evaluee_start_hp = evaluee.hp
@@ -2839,7 +2877,8 @@ func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opp
 		_batch_event({"ev": "obj_tail", "t": game.current_tick, "a": action, "pre": _pre_states, "now": _obj_states(evaluee), "tail": -1, "rdy": [evaluee_ready_tick, opponent_ready_tick]})
 	var raw_dealt = damage_dealt
 	var raw_taken = damage_taken
-	if LATE_HIT_WEIGHT != 1.0 and first_hit > opponent_ready_tick:
+	# §99: so na NOSSA conta. No cardapio do rival nos somos um "Continue" ja livre no tick 1, e todo golpe dele viraria tardio.
+	if LATE_HIT_WEIGHT != 1.0 and id == target_player.id and first_hit > opponent_ready_tick:
 		damage_dealt *= LATE_HIT_WEIGHT
 	if CALIB > 0 and id == target_player.id and _calib.has("*"):
 		var cr = _calib_adjust(action, damage_dealt, damage_taken)
@@ -2849,13 +2888,14 @@ func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opp
 	var distance_closed = evaluee_opponent_dist_start - evaluee_opponent_dist_end
 
 
+	var ours = id == target_player.id
 	var evaluee_state = evaluee.state_machine.get_state(action)
 	var earliest_hitbox = null
 	var supers = null
 	var feint = false
 	if evaluee_state:
 
-		if target_player.feints > 0 and evaluee_state.can_feint() and frame_advantage < 0:
+		if (target_player if ours else target_player.opponent).feints > 0 and evaluee_state.can_feint() and frame_advantage < 0:
 			feint = true
 			if damage > 0:
 				frame_advantage = 0
@@ -3046,8 +3086,12 @@ func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opp
 	# nao adjacente: ve _action_fail_count e o bookkeeping em make_move().
 	# Um acerto lucrativo zera o contador daquela acao, entao a penalidade se
 	# desfaz sozinha quando o golpe volta a funcionar.
-	if _action_fail_count.get(action, 0) >= 2:
+	# So a NOSSA jogada (§100): sem isso a prevista do rival com o mesmo nome perdia nota pela nossa repeticao, e a
+	# jogada real dele ficava fora da previsao em 78% dessas vezes (48% pro mesmo golpe sem repeticao nossa).
+	if ours and _action_fail_count.get(action, 0) >= 2:
 		eval -= REPEAT_FAIL_PENALTY
+	if ours and not _traps.empty():
+		eval -= TRAP_W * _traps.get(_situation(action), 0)
 
 	# ponytail (2026-08-18, pedido do usuario -- repetiu ataque que nao acertou
 	# mesmo sem o oponente mudar de posicao, tomou o mesmo abridor de combo de
@@ -3062,7 +3106,7 @@ func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opp
 	# por ocorrencia -- repetir 2x seguidas custa o dobro, nao so uma vez.
 	var repeat_count = 0
 	for a in _recent_real_actions:
-		if a == action:
+		if ours and a == action:
 			repeat_count += 1
 	var spawned = (SPAWN_SLOT > 0 or had_obj) and evaluee.hp > 0 and opponent.hp > 0 and _has_live_projectile(evaluee, _pre_objs)
 	if repeat_count > 0 and not (had_obj and spawned):
@@ -3449,11 +3493,11 @@ func setup_ghost_game():
 	# (resync_ms/sims, §49.7) saia zerado com o debug desligado. Custo: 2 leituras
 	# de relogio por simulacao.
 	var _resync_start_ms = OS.get_ticks_msec()
-	game.ai_copy_to_ghost(ghost_game, experimental_speedup, CHAR_VARS > 0)
+	game.ai_copy_to_ghost(ghost_game, experimental_speedup)
 	_resync_ms += OS.get_ticks_msec() - _resync_start_ms
 	_resync_calls += 1
 	# 3a copia da decisao: ghost sujo de uma sim, objeto ja reaproveitado. Le ~30 mil campos
-	# (1,4 s com 200 estados): opts.copy_audit = N audita uma decisao a cada N.
+	# (~0,2 s): opts.copy_audit = N audita uma decisao a cada N.
 	if _resync_calls == 3 and _batch_opt("copy_audit"):
 		_audit_n += 1
 		if _audit_n % int(_batch_cfg()["opts"]["copy_audit"]) != 0:
@@ -3569,6 +3613,8 @@ func _phase1_sweep(extra, id, ctx, limit_by_difficulty, opponent_action, opponen
 		# ou seja, so pelos dois fallbacks (lista vazia / ultimo recurso sob
 		# ameaca), nunca no sorteio.
 		if button.action_name == "Continue":
+			continue
+		if id != target_player.id and button.action_name in OPP_HATCHES:
 			continue
 		var _p1d = _batch_opt("log_p1") and button.is_visible() and id == ai_id
 		var reach_probe_key = ""
@@ -4015,7 +4061,7 @@ func _v4_payoff_matrix(my_moves, opp_moves, extra, seat_id, di, deadline_ms):
 # §80 Fase 4: EXT_W * (turno seguinte simulado) somado na linha inteira de cada candidato
 # nosso, medido contra a jogada mais provavel dele (coluna 0). Todas as linhas ou nenhuma:
 # linha sem extensao ficaria com 0 e o equilibrio penderia so por isso.
-const EXT_COST_MS = 120  # custo medido de uma sim estendida no 88 (~117 ms virtuais), pro prazo
+const EXT_COST_MS = 90  # custo de uma sim estendida (~97 ticks), pro prazo; §99, era 120 no 88
 func _v4_extend(matrix, my_moves, top, opponent_extra, extra, id, deadline_ms):
 	if _clock_ms() + my_moves.size() * EXT_COST_MS > deadline_ms:
 		_decision_info.ext = "prazo"
@@ -4058,6 +4104,7 @@ func _ext_value(action, data, extra, id, opp_action, opp_data, opp_extra, base_d
 	if multihustle:
 		me.opponent = op
 		op.opponent = me
+	_sim_turn_taken(me, op)
 	var hp_me = me.hp
 	var hp_op = op.hp
 	var f = [me, op]
@@ -4083,6 +4130,8 @@ func _ext_value(action, data, extra, id, opp_action, opp_data, opp_extra, base_d
 					and not (EXT_ESCAPE and _busy_escape(b))
 				if b_stuck:
 					var window = 0 if bs.get("endless") else max(0, bs.anim_length - bs.current_tick)
+					if bs.get("is_hurt_state") and bs.get("hitstun") != null:
+						window = max(0, bs.hitstun - bs.current_tick)  # §99: atordoado solta pelo hitstun, nao pelo fim da animacao
 					var pick = _sim_punish_pick(a, real[k], abs(b.get_pos().x - a.get_pos().x), window)
 					if pick != null:
 						a.queued_action = pick[0]
