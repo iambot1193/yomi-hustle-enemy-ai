@@ -171,6 +171,7 @@ Os relatórios ficam em `tools/analysis/`. Uma lição medida aqui: braços de 2
 
 ## Em desenvolvimento
 
+- **Online (próximo objetivo):** levar a IA para partidas online usando o MultiHustle como suporte. Ainda não começou; hoje o mod se desliga sozinho no online.
 - **Brilho da jogada da IA:** fazer brilhar, no painel, os botões que a IA escolheu, antes da animação do turno. Há um protótipo no código (`game.gd`, `ai_reveal_arm`: aura colorida no personagem + letreiro com golpe, mira e DI), desligado e fora do menu.
 
 ## Créditos

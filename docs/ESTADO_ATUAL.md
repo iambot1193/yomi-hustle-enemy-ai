@@ -4441,4 +4441,5 @@ sem filtro. Habito do rival (o que ele fez depois do mesmo golpe) acerta 20% em 
 - **Mod Options ja vem no jogo desde a 1.11.0**, no mesmo caminho `res://SoupModOptions/`. O mod avulso da Workshop nao e mais requisito.
 - Prova: `queue_aceitacao.json` com o avulso desligado (`out/20261229-105418`): 12/12 sem crash, 10 contra humano simulado, nenhum erro de no `ModOptions` ausente no log. A tela do menu nao foi olhada.
 - Rotulos do menu do mod em ingles; a opcao salva e o indice, entao nada muda pra quem ja tem o mod.
+- Decisao do usuario: a pagina nao cita taxa de vitoria contra a IA original; fala de base consolidada e menos crash. **Proxima linha de trabalho: online, com o MultiHustle como suporte** (nada feito ainda; hoje todo override passa direto pro vanilla no online).
 - `modupload` montada com o zip deste build. **Falta o usuario:** enviar pelo jogo, tirar o Mod Options Menu dos "Required items" e colar as notas da versao. Ate la a Workshop segue na 1.1.0.
