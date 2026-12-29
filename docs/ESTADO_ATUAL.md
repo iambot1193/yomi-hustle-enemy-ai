@@ -4435,3 +4435,10 @@ sem filtro. Habito do rival (o que ele fez depois do mesmo golpe) acerta 20% em 
 - **Instalado = fonte:** `EnemyAI` build `190-final`. Builds 153 a 190 commitados e enviados ao GitHub em 2026-12-29, junto dos 10 commits locais que faltavam (45 testes Python ok).
 - **Pra retomar:** os passos do "Ponto de parada" do §98 e do §99 continuam valendo. Pra comparar com o 182 sem trocar o build: `"w": {"TRAP_W": 0}` desliga a memoria; a guarda `ours` nao tem chave.
 - **Decisao do usuario:** publicar na Workshop (la ainda e a 1.1.0, com parry sem timing, Grab sem Dash e os dois defeitos consertados no 182).
+
+## §101 Pacote da 1.1.1 pra Workshop (2026-12-29, build `190-final`)
+- Textos novos em `docs/workshop/`: `description.bbcode` (tambem dentro do `workshop_data.json`) e `changelog_1.1.1.bbcode`. Base: paginas do General AI, YOMIH AI, Speed Fix Fork e Expert AI.
+- **Mod Options ja vem no jogo desde a 1.11.0**, no mesmo caminho `res://SoupModOptions/`. O mod avulso da Workshop nao e mais requisito.
+- Prova: `queue_aceitacao.json` com o avulso desligado (`out/20261229-105418`): 12/12 sem crash, 10 contra humano simulado, nenhum erro de no `ModOptions` ausente no log. A tela do menu nao foi olhada.
+- Rotulos do menu do mod em ingles; a opcao salva e o indice, entao nada muda pra quem ja tem o mod.
+- `modupload` montada com o zip deste build. **Falta o usuario:** enviar pelo jogo, tirar o Mod Options Menu dos "Required items" e colar as notas da versao. Ate la a Workshop segue na 1.1.0.

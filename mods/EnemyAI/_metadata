@@ -1,7 +1,7 @@
 {
   "author": "iambot1193 (fork of AxNoodle's General AI)",
   "client_side": true,
-  "description": "Enemy AI opponent for 1v1 (Easy/Medium/Hard/Boss). Works with modded characters. Needs Mod Options Menu.",
+  "description": "Enemy AI opponent for 1v1 (Easy/Medium/Hard/Boss). Works with modded characters. Settings in Mod Options.",
   "friendly_name": "Enemy AI",
   "id": "yomi_enemy_ai_custom",
   "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=3853844733",

@@ -119,7 +119,7 @@ tools/                ferramentas de desenvolvimento, fora do mod publicado (map
   tests/               testes Python da lógica
   media/               record.py (grava partida ou replay em GIF/MP4) e charts.py (gráficos e diagrama SVG)
 docs/index.html        página que toca o vídeo (GitHub Pages)
-docs/ESTADO_ATUAL.md   diário técnico completo (em português, §100 é o mais recente)
+docs/ESTADO_ATUAL.md   diário técnico completo (em português, §101 é o mais recente)
 ```
 
 ## Variante 2v1 / 2v2
@@ -161,11 +161,11 @@ Os relatórios ficam em `tools/analysis/`. Uma lição medida aqui: braços de 2
 
 ## Instalar
 
-**Pela Steam Workshop:** assine o [Enemy AI](https://steamcommunity.com/sharedfiles/filedetails/?id=3853844733) e o [Mod Options Menu](https://steamcommunity.com/sharedfiles/filedetails/?id=2931722541), abra Mod Options > AI Opponent Options, escolha o lado da IA e a dificuldade, e jogue em Singleplayer. Para enviar uma versão nova: `tools/build/deploy.ps1 EnemyAI`, copie o zip para `%APPDATA%/YourOnlyMoveIsHUSTLE/modupload/` (junto do `preview.png` e do `workshop_data.json`) e use o enviador de mods do próprio jogo.
+**Pela Steam Workshop:** assine o [Enemy AI](https://steamcommunity.com/sharedfiles/filedetails/?id=3853844733) (o Mod Options já vem no jogo desde a versão 1.11.0), abra Mod Options > AI Opponent Options, escolha o lado da IA e a dificuldade, e jogue em Singleplayer. Para enviar uma versão nova: `tools/build/deploy.ps1 EnemyAI`, copie o zip para `%APPDATA%/YourOnlyMoveIsHUSTLE/modupload/` (junto do `preview.png` e do `workshop_data.json`) e use o enviador de mods do próprio jogo.
 
 **Pelo código:**
 
-1. Instale o [SoupModOptions](https://steamcommunity.com/sharedfiles/filedetails/?id=2931722541) (menu de opções).
+1. Use o jogo na versão 1.11.0 ou mais nova (o menu Mod Options já vem nele).
 2. Rode `tools/build/deploy.ps1 EnemyAI`, ou zipe a pasta `mods/EnemyAI` (a pasta, não o conteúdo) e copie para `<pasta do jogo>/mods/`.
 3. No jogo, abra Mod Options > AI Opponent Options, escolha o lado da IA e a dificuldade, e jogue em Singleplayer.
 

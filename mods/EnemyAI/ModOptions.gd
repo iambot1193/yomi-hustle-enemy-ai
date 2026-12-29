@@ -2,12 +2,12 @@ extends "res://SoupModOptions/ModOptions.gd"
 
 func _ready():
 	var my_menu = generate_menu("_EnemyAIOptions", "AI Opponent Options")
-	var player_dropdown = my_menu.add_dropdown_menu("target_player", "IA controla", 2)
-	player_dropdown.add_item("Desligada")
+	var player_dropdown = my_menu.add_dropdown_menu("target_player", "AI controls", 2)
+	player_dropdown.add_item("Off")
 	player_dropdown.add_item("Player 1")
 	player_dropdown.add_item("Player 2")
-	_add_difficulty_dropdown(my_menu, "difficulty", "Dificuldade", 1)
-	my_menu.add_label("lbl_diff", "Easy: sem simulacao. Medium e Hard: erram de proposito as vezes (Medium mais). Boss: sem erro e pensa ate ~6 s por turno.")
+	_add_difficulty_dropdown(my_menu, "difficulty", "Difficulty", 1)
+	my_menu.add_label("lbl_diff", "Easy: no simulation. Medium and Hard: make mistakes on purpose (Medium more often). Boss: no mistakes, thinks up to ~6 s per turn.")
 	# EM DESENVOLVIMENTO (2026-12-10): revelacao da jogada da IA. Pedido real = brilhar
 	# no painel os botoes que a IA escolheu; o prototipo (aura + letreiro, game.gd
 	# ai_reveal_arm) fica desligado e fora do menu ate isso ser feito.
