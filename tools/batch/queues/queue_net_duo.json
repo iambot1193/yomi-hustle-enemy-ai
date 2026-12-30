@@ -1,0 +1,45 @@
+{
+ "repeat": 1,
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "net2v2-host",
+   "net": "host",
+   "net_duo": [
+    "Robot",
+    "Wizard"
+   ],
+   "human_ms": 300,
+   "seed": 11,
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "net2v2-join",
+   "net": "join",
+   "net_duo": [
+    "Robot",
+    "Wizard"
+   ],
+   "human_ms": 300,
+   "seed": 11,
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   }
+  }
+ ]
+}

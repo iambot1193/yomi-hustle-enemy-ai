@@ -27,8 +27,12 @@ func _panel():
 func _process(_delta):
 	if game == null or not is_instance_valid(game) or game.game_finished:
 		return
-	var f = game.get_player(seat)
+	var net = game.get("duo_net")
+	var f = game.get_player(net.mine if net != null else seat)
 	var ab = _panel()
+	# opts.human_until: para de jogar nesse tick (testa o tempo esgotado do jogo)
+	if game.current_tick >= int(Global.get_meta("ai_batch").opts.get("human_until", 1000000)):
+		return
 	if f == null or ab == null or not is_instance_valid(ab):
 		return
 	if not (f.state_interruptable and ab.active and ab.visible and not ab.locked_in and not ab.lock_in_pressed):

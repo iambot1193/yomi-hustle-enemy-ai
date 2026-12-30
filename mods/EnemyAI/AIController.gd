@@ -727,7 +727,7 @@ func _ready():
 
 		# Autoplay overrides the dropdown: this controller owns the seat game.gd
 		# gave it. Online the AI is off entirely (id 0 above), so leave it alone.
-		if ai_id > 0 and not Network.multiplayer_active:
+		if ai_id > 0 and (not Network.multiplayer_active or Global.has_meta("ai_net_bots")):
 			id = ai_id
 			autoplay = true
 			# Cada assento tem a propria dificuldade em autoplay -- a dropdown
@@ -747,9 +747,14 @@ func _ready():
 				if seat_v4 != null and seat_v4:
 					use_v4 = true
 					optimized = true
+			# 2v2 online: dificuldade escolhida pelo host na tela de personagem, mesma IA do 1v1
+			if Global.has_meta("ai_net_bots"):
+				difficulty = int(clamp(int(game.match_data.get("duo_level", 1)), 0, 3))
+				use_v4 = true
+				optimized = true
 			_apply_batch_seat_opts()
 			# §62: modo show pelo menu do mod (o lote escolhe por assento acima)
-			if not Global.has_meta("ai_batch"):
+			if not Global.has_meta("ai_batch") and not Global.has_meta("ai_net_bots"):
 				var sm = ModOptions.get_setting("_EnemyAIOptions", "show_mode")
 				if sm != null and sm:
 					show_engine = true
@@ -1296,16 +1301,25 @@ func _refresh_buttons(fighter_id):
 # 2v2: o jogo so tem painel pro 1 e pro 2. O do 3 e do 4 nasce escondido, so pra IA ler o menu.
 func _duo_panel(fighter_id):
 	var ab = load("res://ui/ActionSelector/ActionButtons.tscn").instance()
-	ab.name = "P" + str(fighter_id) + "ActionButtons"
-	ab.player_id = fighter_id
+	var pid = fighter_id + (10 if game.duo_net != null else 0) # online: id que nao e lado da rede
+	ab.name = "P" + str(pid) + "ActionButtons"
+	ab.player_id = pid
 	main.add_child(ab)
 	ab.opposite_buttons = main.find_node("P" + str(fighter_id % 2 + 1) + "ActionButtons", true, false)
-	ab.init(game, fighter_id)
+	_duo_panel_init(ab, fighter_id)
 	ab.rect_position = Vector2(-5000, 0) # so a IA le este painel
 	return ab
 
+func _duo_panel_init(ab, fighter_id):
+	var shown = Network.action_button_panels.get(fighter_id)
+	ab.init(game, fighter_id)
+	if shown != null:
+		Network.action_button_panels[fighter_id] = shown
+
 func _buttons_for(fighter_id):
 	var action_buttons_name = "P"+str(fighter_id if game.duo else 2-fighter_id%2)+"ActionButtons"
+	if game.duo and game.duo_net != null: # P1 e P2 da tela sao das pessoas: a IA le paineis proprios
+		action_buttons_name = "P1" + str(fighter_id) + "ActionButtons"
 	# 2026-12-09 (log do modo contra humano): o painel nao era achado (ab=False) -> menu
 	# vazio, IA so dava Continue e nunca travava o P2. Null nao entra mais no cache
 	# (1a busca cedo demais prendia null pra partida toda) e a busca nao exige owner.
@@ -1314,6 +1328,8 @@ func _buttons_for(fighter_id):
 		ab = main.find_node(action_buttons_name, true, false)
 		if ab == null and game.duo:
 			ab = _duo_panel(fighter_id)
+		elif game.duo and ab.rect_position.x <= -5000 and ab.get("game") != game:
+			_duo_panel_init(ab, fighter_id) # sobrou da luta anterior (revanche, ressincronizar), preso a ela
 		if is_instance_valid(ab):
 			action_buttons_cache[action_buttons_name] = ab
 	return ab

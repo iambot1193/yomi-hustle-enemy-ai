@@ -5,7 +5,7 @@ extends "res://game.gd"
 # ser um literal inline no print() la embaixo (_ready), nao so a const abaixo
 # -- ja tentou usar so a const e so comentario acima e os dois quebraram o
 # grep (pegou o texto errado). Atualize a string nos dois lugares junto.
-const _BUILD_TAG = "192-hide"
+const _BUILD_TAG = "193-coop"
 
 # ponytail: estatisticas de uso de golpe por partida (autoplay). Usa os sinais
 # reais que o vanilla ja dispara (on_parry/on_block/on_player_acted, conectados
@@ -42,7 +42,7 @@ var _observer = null
 # (call_multilevel): o do res://game.gd ja roda antes deste. Chamar ._ready() ou
 # ._process() aqui rodava o do jogo 2x (apontado por dev de mod, 2026-12-10).
 func _ready():
-	print("EnemyAI: build 192-hide")
+	print("EnemyAI: build 193-coop")
 	# partida online: o mod nao mexe em nada (sem IA, sem Observer, sem log)
 	if _ai_online():
 		return
@@ -707,7 +707,8 @@ func _forgotten_moves(pid):
 func _ai_online():
 	# multiplayer_active tem getter que da false pra quem ASSISTE (Network.gd do jogo):
 	# sem os dois de baixo a IA ligava na partida online assistida (§102)
-	return Network.multiplayer_active or SteamLobby.SPECTATING or Network.relay_spectating
+	# ai_net_bots: host do prototipo de 2v2 online (DuoNet.gd), que pensa pelos bots
+	return (Network.multiplayer_active or SteamLobby.SPECTATING or Network.relay_spectating) and not Global.has_meta("ai_net_bots")
 
 # log de desenvolvimento (Observer, enemyai_stats): a pasta vem de fora do mod, da
 # variavel YOMI_DEV_DIR (lote) ou do texto de user://enemyai_dev.flag. Sem isso, "" = nao grava.

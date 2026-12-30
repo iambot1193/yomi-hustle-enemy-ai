@@ -19,6 +19,7 @@ var duo_human = 1 # assento de quem joga; a previa mostra os avisos dele e do al
 var _duo_new_ms = 0 # custo dos 2 lutadores a mais (evento duo_preview)
 var _duo_rest = null # so na previa: dupla que p1/p2 mostram entre os ticks
 var duo_names = {}
+var duo_net = null # DuoNet.gd: 2v2 online
 var _duo_think_combo = []
 var duo_hud_pair = null # DuoHud: dupla que get_player(1) e (2) devolvem enquanto o HUD do jogo liga
 var _duo_friendly = false # conta de golpe entre aliados em andamento
@@ -78,6 +79,14 @@ func _duo_start(md):
 				duo_f[seat].set_color(DUO_COLORS[seat])
 		return
 	_duo_dress(md)
+	# Network.undo: partida refeita pelo botao de ressincronizar; ela continua ao vivo depois
+	if Network.multiplayer_active and md.get("duo_net") and (not ReplayManager.playback or Network.undo):
+		# Main liga os paineis e as barras logo depois, no mesmo quadro: o lado 2 da rede e o lutador 3
+		duo_hud_pair = [1, 3]
+		call_deferred("set", "duo_hud_pair", null)
+		duo_net = preload("res://EnemyAI/DuoNet.gd").new()
+		duo_net.game = self
+		add_child(duo_net)
 	print("EnemyAI 2v2: 4 lutadores")
 
 # Cor do time, marca na cabeca e HUD.
@@ -511,6 +520,26 @@ func get_player(id):
 	return .get_player(id)
 
 # --- fim ------------------------------------------------------------------------
+
+# O jogo desiste por lado da rede e ja marcou Forfeit no lutador de mesmo numero: o lado 2 e o lutador 3.
+func forfeit(id):
+	if duo_net != null and id == 2 and not forfeit:
+		duo_f[2].queued_action = null
+		duo_f[3].on_action_selected("Forfeit", null, null)
+		id = 3
+	.forfeit(id)
+
+# Ressincronizar volta ao ultimo tick que os lados 1 e 2 tem gravado; bot nocauteado parou de gravar antes.
+func undo(cut = true):
+	if duo_net != null and not cut:
+		var target = -1
+		for seat in duo_f:
+			var ticks = ReplayManager.frames[seat].keys()
+			if _duo_alive(seat) and not ticks.empty():
+				var last = ticks.max()
+				target = last if target < 0 else int(min(target, last))
+		Network.resim_target_tick = target
+	.undo(cut)
 
 func _duo_best(a, b):
 	return a if duo_f[a].hp >= duo_f[b].hp else b

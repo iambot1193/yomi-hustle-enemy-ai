@@ -4611,3 +4611,48 @@ era gravado antes da trava trocar o golpe por Continue (ReplayManager.frames, o 
 `_duo_apply_lock` regrava o arquivo; repetido, igual.
 Aberto: crash antigo do 2v2 no Boss (2 vezes, sem mods), nunca repetido, causa desconhecida.
 **Proximo passo:** 2v2 com amigo no mesmo PC (o usuario testa por ultimo), depois online.
+
+### Camera do 2v2 e prototipo do online (2026-12-30, 07h)
+
+**Camera** (`DuoHud._frame_all`): o jogo so enquadra p1 e p2; em 14 lutas o 3 ou o 4 ficava fora da tela em ~30% do
+tempo (estimado). Agora enquadra todos os vivos, abre o zoom na hora e fecha devagar. Medido quadro a quadro em 3 lutas: 0 fora,
+menos quando o proprio mod foca a camera (`focused_object`, 77 de 598 quadros na luta de mods). Gravacao conferida.
+Limite: no 2v2 a roda do mouse nao aproxima a ponto de cortar alguem.
+
+**Online 2v2, prototipo so de teste** (`DuoNet.gd`; o menu nao oferece). 2 jogos no mesmo PC, 127.0.0.1, conexao direta:
+- Lado 1 da rede = lutador 1, lado 2 = lutador 3, seja quem for o host (o sorteio de lados nao importa). Bots = 2 e 4.
+- Cada um escolhe o seu na tela normal; o host monta `match_data` (escolha do lado 2 vai pro assento 3, bot no 2, regras juntas).
+- So o host pensa pelos bots; as jogadas vao em `extra.duo_bots` da jogada dele. Morto envia `Continue` sozinho.
+- Achado: o jogo abre a vez do p1 e do p2 em quadros separados e religa os dois; bot que envia no meio perde a vez e trava.
+- Provas: 340 ticks Easy, 145 ticks ate o nocaute (host morto antes do fim) e 208 com bots Medium, 0 diferentes nos 4
+  lutadores (vida, posicao, golpe, combo). 1v1 online 935 ticks 0 diferentes; 1v1 offline 992 identico; regras 10/10.
+- Repetir: filas `queue_net_duo.json` e `queue_net_duo_full.json`; comparar com `_retomar_2v2/ndrep.py <lote>`.
+
+**Falta pro online de verdade:** botao e lista de bots na tela online; aperto de mao de versao; travar o Select do host ate os
+bots pensarem; desistencia e tempo esgotado (`UILayer` 1110/1120 usa `get_player(2)` = bot); painel de info do aliado;
+espectador, revanche, queda e ressincronia; personagem de mod nos 2 PCs; Steam com 2 contas; ver a tela do convidado.
+
+**Partida online inteira, gravada (20261230-070702):** vida cheia, bots Easy, 801 ticks, 0 diferentes, mesmo placar nos 2 PCs.
+Video das duas telas: `_retomar_2v2/online.mp4` (gravador `netrec.py`). Vistos na tela, a corrigir na interface online:
+- As barras abrem em 1 e 2: o convidado (lutador 3) nao ve a propria vida sem clicar na seta.
+- Painel do aliado (balas do Cowboy) e relogio dele aparecem embaixo do bot 2.
+- O fim mostra "P2 WIN" pra vitoria dos bots; o botao "Mode: 1v1" aparece na tela online sem fazer nada.
+
+**2v2 online pronto pra ensaio (build `193-coop`, versao 1.2.0, 2026-12-30). Substitui o "Falta pro online de verdade" acima.**
+Menu de verdade: na tela online de personagem o host tem o botao Mode, as 2 listas de bots e a dificuldade; o convidado ve o texto.
+So liga se os 2 PCs tiverem o mesmo codigo do mod (md5 dos scripts, trocado pelo `sync_name_color` do jogo, ids 101/102).
+Sem o mod ou com outra versao: 2v2 bloqueado com aviso, 1v1 normal. O jogo NAO compara a versao (mod `client_side`).
+- Interface: cada pessoa abre na propria dupla; "You" so no proprio lutador (previa inclusive); um relogio so; "BLUE/RED WINS";
+  chat escondido na luta; o resultado nao entra na estatistica de vitorias da Steam.
+- Camera: `_frame_all` poe os pes entre y 70 e 225 (VIEW_H 155, VIEW_Y 32, `limit_bottom` segue o zoom). 1284 quadros: 0 fora, 0 atras dos botoes.
+- Consertado: luta refeita (revanche, resync, replay do fim) travava ou caia: meta `ai_net_bots` e paineis dos bots presos na luta anterior.
+- Host x convidado, 0 ticks diferentes: desistencia dos 2 lados, saida, queda do amigo, tempo esgotado, resync, revanche, Medium,
+  Boss (4 pares, 153 a 201 ticks), personagem de mod, sem mod, outra versao (lotes 20261230-081521, -081959, -091356, -091400).
+- Regressao: 1v1 offline 6/6 identicas; regras 10, vitoria 6, humano falso 4, Boss 5, mods 4, regressao 29: 0 crash.
+- 1 host nao abriu (`boot_hang`, 8 jogos ao mesmo tempo, antes de qualquer evento); repetido ok e +3 pares ok. Causa nao achada.
+- Partida inteira gravada na versao final: 865 ticks ate o fim, 0 diferentes, RED WINS nos 2 PCs (`_retomar_2v2/online_final.mp4`).
+- "P1 WIN" no log do NetTest em teste cortado por tempo e o texto padrao escondido, nao o fim da luta.
+
+**Nao testado:** Steam com 2 contas, relay, espectador, atraso de rede real. Conhecido: conquista pode contar pra pessoa do lado 2
+por acao do bot 2 (`is_you()` usa id 2); `/em` do lado 2 sai no bot 2; o lobby da Steam mostra o bot como personagem do convidado.
+Ferramentas: `tools/batch/out/_retomar_2v2/` (`netrec.py` grava as 2 telas, `ndrep.py` compara, `fin.sh` roda tudo, filas `g1/g2/h1/h2`).
