@@ -33,7 +33,8 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = r"D:\dev\yomi hustle"
-GAME_DIR = r"D:\Steam\steamapps\common\YourOnlyMoveIsHUSTLE"
+STEAM_GAME = r"D:\Steam\steamapps\common\YourOnlyMoveIsHUSTLE"
+GAME_DIR = os.environ.get("YOMI_GAME_DIR", STEAM_GAME)  # copia do jogo com outro build: testa sem tocar no instalado
 EXE = os.path.join(GAME_DIR, "YourOnlyMoveIsHUSTLE.exe")
 EXE_NAME = "YourOnlyMoveIsHUSTLE.exe"
 MODDED_JSON = os.path.join(os.environ.get("APPDATA", ""), "YourOnlyMoveIsHUSTLE", "modded.json")
@@ -216,6 +217,8 @@ def check_events(lines, m):
                 vhit[1] += 1
                 if e["vms"] >= (cfg.get(s) or {}).get("max_ms", 10 ** 9):
                     vhit[0] += 1
+    if m.get("duo") and 3 not in cfg:
+        warn.append("2V2 NAO RODOU: sem assento 3 (build instalado nao e o da branch?)")
     for s in (1, 2):
         want, c = m.get("seat%d" % s) or {}, cfg.get(s)
         if c is None:
@@ -369,7 +372,7 @@ def light_profile():
     o Wizard e pesa 1,1 GB por jogo). O perfil do usuario (modded.json, logs, replays) nem e tocado."""
     global MODDED_JSON, GAME_RAM_MB, GAME_COMMIT_MB
     off = []
-    for p in glob.glob(os.path.join(GAME_DIR, "..", "..", "workshop", "content", "2212330", "*", "*.zip")):
+    for p in glob.glob(os.path.join(STEAM_GAME, "..", "..", "workshop", "content", "2212330", "*", "*.zip")):
         with zipfile.ZipFile(p) as z:
             for n in z.namelist():
                 if n.endswith("_metadata"):  # regex: o JSON do Godot aceita virgula sobrando, o do Python nao
@@ -421,7 +424,8 @@ def run_one(run_dir, m, match_id, bl, attempt=1):
         "variant": m.get("variant", "base"),
         "opts": {k: v for k, v in m.items() if k not in QUEUE_KEYS},
     })
-    env = dict(os.environ, YOMI_BATCH=cfg_path, YOMI_DEV_DIR=os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")).replace("\\", "/"))
+    # _NO_DEBUG_HEAP: sem isto o jogo aberto pelo procdump usa o heap de depuracao e fica varias vezes mais lento
+    env = dict(os.environ, _NO_DEBUG_HEAP="1", YOMI_BATCH=cfg_path, YOMI_DEV_DIR=os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")).replace("\\", "/"))
     use_pd = want_procdump(m, attempt, PROCDUMP_POLICY)
     if use_pd and os.path.exists(PROCDUMP):
         cmd = [PROCDUMP, "-accepteula", "-ma", "-e", "-x", dump_dir, EXE]
@@ -471,6 +475,8 @@ def run_one(run_dir, m, match_id, bl, attempt=1):
     rec = {"match_id": match_id, "p1": m["p1"], "p2": m["p2"], "outcome": outcome,
            "variant": m.get("variant", "base"), "pair": m.get("pair"), "holder": m.get("holder"),
            "procdump": use_pd,
+           # separa crash (0xc0000005) de jogo encerrado por fora (0x1); com procdump o codigo e o dele
+           "exit": hex(proc.returncode & 0xFFFFFFFF),
            "wall_s": round(time.time() - t0, 1), "result": res,
            "metrics": match_metrics(decision_ms, res, decision_w)}
     if outcome == "ok":
@@ -501,7 +507,7 @@ def run_one(run_dir, m, match_id, bl, attempt=1):
             rec["blacklisted_now"] = record_culprit(bl, culprit)
             write_json(BLACKLIST, bl)
             append_jsonl(os.path.join(run_dir, "incidents.jsonl"), rec)
-        say("INCIDENT", match_id, m["p1"], "x", m["p2"], outcome, "culpado:", culprit, "culpa:", rec.get("culpa"),
+        say("INCIDENT", match_id, m["p1"], "x", m["p2"], outcome, rec["exit"], "culpado:", culprit, "culpa:", rec.get("culpa"),
             "| lista negra" if rec["blacklisted_now"] else "")
     with _dump_lock:
         prune_dumps()
@@ -589,6 +595,12 @@ def main():
         say("VARIANT", v, json.dumps(s))
     if sprt_cfg:
         say("PAIRS", json.dumps(out.get("pairs")), "SPRT", state["sprt"])
+    sys.path.insert(0, os.path.join(ROOT, "tools", "analysis"))
+    import loop_report
+    loops = loop_report.report(run_dir)
+    for r in loops:
+        if r["kind"] == "SUSPEITO":
+            say("LOOP luta", r["match"], "assento", r["seat"], "ticks", r["ticks"], "%dx" % r["n"], " > ".join(r["cycle"]), "alvo", r["foe"], "distancia", r["dx"])
     say("BATCH DONE", run_dir, json.dumps(out["counts"]))
 
 

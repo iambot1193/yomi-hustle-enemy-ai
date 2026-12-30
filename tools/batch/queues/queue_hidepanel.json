@@ -1,0 +1,39 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "seed": 36000,
+   "variant": "hidepanel",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fake_human": 1,
+   "log_sv": false,
+   "no_turn_ui": false
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "seed": 36001,
+   "variant": "hidepanel",
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fake_human": 1,
+   "log_sv": false,
+   "no_turn_ui": false
+  }
+ ],
+ "repeat": 1
+}

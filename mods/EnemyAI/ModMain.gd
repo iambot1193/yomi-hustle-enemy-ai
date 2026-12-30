@@ -10,6 +10,7 @@ const BATCH_ENV = "YOMI_BATCH"
 func _init(modLoader = ModLoader):
 	modLoader.installScriptExtension("res://EnemyAI/ModOptions.gd")
 	modLoader.installScriptExtension("res://EnemyAI/game.gd")
+	modLoader.installScriptExtension("res://EnemyAI/Duo.gd")
 
 func _ready():
 	var path = OS.get_environment(BATCH_ENV)
@@ -18,8 +19,22 @@ func _ready():
 	for a in OS.get_cmdline_args():
 		if a.begins_with("--enemyai-child="):
 			path = a.substr(16)
+	_duo_menu()
 	if path != "":
 		_batch_boot(path)
+
+func _duo_menu():
+	var main = null
+	while main == null or not Global.mods_loaded:
+		yield(get_tree(), "idle_frame")
+		main = get_tree().root.get_node_or_null("Main")
+	var css = main.get_node_or_null("%CharacterSelect")
+	if css == null:
+		return
+	var menu = preload("res://EnemyAI/DuoMenu.gd").new()
+	menu.name = "EnemyAIDuoMenu"
+	menu.css = css
+	css.add_child(menu)
 
 # Mesmo caminho do humano, sem clicar: botao Singleplayer
 # (Main._on_game_started), um botao por assento (CharacterSelect.buffer_select)
@@ -49,6 +64,14 @@ func _batch_boot(path):
 	# baixa sem o vsync.
 	OS.vsync_enabled = false
 	Engine.target_fps = 60
+	# opts.fast = pular animacao: relogio solto e tela sem desenhar (a luta anda igual, por tick).
+	# ponytail: o teto vira a CPU; com 4 jogos juntos usa 4 nucleos inteiros.
+	if cfg.get("opts", {}).get("fast"):
+		Engine.iterations_per_second = 1200
+		Engine.target_fps = 0
+		VisualServer.render_loop_enabled = false
+		OS.set_window_title("EnemyAI: teste automatico (tela desligada, nao travou)")
+		OS.window_minimized = true
 	# Aviso vanilla de assinatura do Workshop (ui/ModWarningWindow) cobre a luta
 	# e ninguem clica no lote: fica escondido so neste processo.
 	var warn = main.find_node("ModWarningWindow", true, false)
@@ -57,6 +80,9 @@ func _batch_boot(path):
 		warn.connect("visibility_changed", warn, "hide")
 	cfg["boot_ms"] = OS.get_ticks_msec()
 	Global.set_meta("ai_batch", cfg)
+	if cfg.get("opts", {}).has("net"): # 2 jogos no mesmo PC, partida online de verdade
+		get_tree().root.add_child(load("res://EnemyAI/NetTest.gd").new())
+		return
 	main._on_game_started(true)
 	yield(get_tree(), "idle_frame")
 	var css = main.get_node("%CharacterSelect")
@@ -70,7 +96,7 @@ func _batch_boot(path):
 		if not cfg.opts.get("follow"):
 			Global.set_meta("ai_pre_replay", true)
 		css.hide() # senao a escolha de personagem cobre a luta
-		main._on_loaded_replay(ReplayManager.load_replay(cfg.opts.replay))
+		main.ui_layer.emit_signal("loaded_replay", ReplayManager.load_replay(cfg.opts.replay)) # como a lista de replays
 		return
 	for char_name in [cfg.p1, cfg.p2]:
 		var button = null
@@ -121,6 +147,22 @@ func _batch_boot(path):
 		if ghost_button != null:
 			ghost_button.pressed = false
 	print("EnemyAI batch: iniciando ", cfg.p1, " x ", cfg.p2, " variante ", cfg.get("variant", "base"), " opts ", opts)
+	# opts.duo_menu: 2v2 ligado pelo botao do menu, com o menu parado na tela por N ms (gravacao)
+	var menu = css.get_node_or_null("EnemyAIDuoMenu")
+	if menu and cfg.get("opts", {}).has("duo_menu"):
+		menu._toggle()
+		var want = cfg.opts.get("duo_pick", []) # escolhe na lista, como o jogador
+		for i in range(want.size()):
+			var list = [menu._ally, menu._foe][i]
+			menu._fill(list)
+			for j in range(list.get_item_count()):
+				if list.get_item_text(j) == want[i]:
+					list.select(j)
+		yield(get_tree().create_timer(cfg.opts.duo_menu / 1000.0), "timeout")
+		menu.go()
+		return
+	if menu and opts.get("duo") is Array:
+		yield(menu.load_chars(opts.duo), "completed")
 	css.go()
 
 # §63b: o jogo visivel ja montou o match_data (mesma semente/palco); o filho so

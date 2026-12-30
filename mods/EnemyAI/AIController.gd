@@ -646,6 +646,7 @@ var multihustle = false
 # game.gd stamps ai_id before add_child; 0 keeps the original single-AI behaviour.
 export var ai_id = 0
 var autoplay = false
+var duo_seat = 0 # 2v2 contra humano: assento desta IA
 var debug_state = false
 # "sim" = ghost + eval_move (o motor de sempre, caro e exato). "frame" = motor
 # de frame data (secao 13), gratis e aproximado -- fraco de proposito, e por
@@ -710,6 +711,8 @@ func _ready():
 			difficulty = int(difficulty_int) if difficulty_int != null and not Network.multiplayer_active else 0
 			var tp_opt = ModOptions.get_setting("_EnemyAIOptions", "target_player")
 			id = int(tp_opt) if tp_opt != null else 0
+			if duo_seat > 0:
+				id = duo_seat
 			experimental_speedup = ModOptions.get_setting("_EnemyAIOptions", "experimental_speedup")
 			var rnd = ModOptions.get_setting("_EnemyAIOptions", "random_ai")
 			if rnd != null:
@@ -763,6 +766,11 @@ func _ready():
 			# game.get_player(ai_id) (log da decisao, menu, painel) -> NIL.get() mata o
 			# processo no release (§2). O assento real da IA aqui e `id`.
 			ai_id = id
+			if duo_seat > 2 or (id > 0 and ModOptions.get_setting("_EnemyAIOptions", "hide_enemy_moves") != false):
+				var hp = preload("res://EnemyAI/HidePanel.gd").new()
+				hp.main = main
+				hp.seat = id
+				add_child(hp)
 			# §93 lote com FakeHuman: forca a dificuldade (o resto do caminho segue o normal)
 			if Global.has_meta("ai_batch") and Global.get_meta("ai_batch").get("opts", {}).has("human_difficulty"):
 				difficulty = int(Global.get_meta("ai_batch").opts.human_difficulty)
@@ -771,7 +779,7 @@ func _ready():
 		# usa a simulacao de sempre, com os knobs que ja existiam por
 		# difficulty (self_leeway, frames_to_simulate, o passe extra do Hard).
 		if difficulty == 3 and use_v4 and not show_engine and not _batch_seat_max_ms():
-			MAX_DECISION_MS = BOSS_DECISION_MS
+			MAX_DECISION_MS = BOSS_DECISION_MS if duo_seat == 0 else BOSS_DECISION_MS / 3 # 3 IAs pensam em fila
 		engine = "frame" if difficulty == 0 else "sim"
 		if show_engine:
 			engine = "show"
@@ -964,6 +972,9 @@ func _start_decision_thread():
 	# already submitted would decide again and overwrite its own submitted move.
 	if autoplay and target_player and not target_player.state_interruptable:
 		return
+	# 2v2: o codigo do jogo reabre p1 e p2 a cada turno, mesmo ja nocauteados
+	if game.duo and target_player and target_player.hp <= 0:
+		return
 	# Singleplayer: game.process_tick emite player_actionable uma vez pelo turno do P1 e
 	# outra pelo do P2, no mesmo tick e com o mesmo estado. Contra humano a IA decidia 2x
 	# (espera dobrada, log de 2026-12-09). Uma decisao por tick.
@@ -996,6 +1007,11 @@ func _start_decision_thread():
 		_decide()
 
 func _decide():
+	game.duo_think_begin(ai_id)
+	_decide_inner()
+	game.duo_think_end()
+
+func _decide_inner():
 	# Em autoplay o duelo de motores manda: a opcao random_ai fica salva no
 	# config do usuario e um valor velho ligaria os dois lados no modo aleatorio,
 	# esvaziando o experimento sem avisar.
@@ -1051,7 +1067,11 @@ func _decide():
 				_avail.append(b.action_name)
 		var me2 = game.get_player(ai_id)
 		_avail.append("@dist=" + str(int(me2.get_pos().x - me2.opponent.get_pos().x)))
-	_batch_event({"ev": "decision", "seat": ai_id, "t": game.current_tick, "combo": game.get_player(ai_id).combo_count, "avail": _avail,
+	var _me = game.get_player(ai_id)
+	_batch_event({"ev": "decision", "seat": ai_id, "t": game.current_tick,
+		# sensor de loop (tools/analysis/loop_report.py): alvo, distancia, e se esta levando combo
+		"foe": _me.opponent.id, "dx": _me.opponent.get_pos().x - _me.get_pos().x, "hurt": _me.opponent.combo_count > 0, "busy": _me.busy_interrupt,
+		"combo": game.get_player(ai_id).combo_count, "avail": _avail,
 		"action": queued_action, "ms": OS.get_ticks_msec() - decide_start_ms,
 		"w": decide_start_ms, "setup": _setup_hits.duplicate(),
 		# §65 Mutant: HP agora + previsao (media nos sims dessa acao) -> previsto x real
@@ -1076,6 +1096,7 @@ func _decide():
 		"v": _value_now() if _batch_opt("log_sv") else null,
 		# §80: soma da extensao por linha da v4, ou o motivo de nao ter rodado
 		"ext": _decision_info.get("ext"),
+		"duo": _decision_info.get("duo"),
 		# golpe que entrou pela vaga reservada (SPAWN_SLOT), se houve
 		"rsv": _decision_info.get("rsv"),
 		# golpe que a IA teria como 1o quando errou de proposito (ERR_PCT)
@@ -1272,14 +1293,27 @@ func _refresh_buttons(fighter_id):
 	if is_instance_valid(ab) and ab.get("fighter") != null and is_instance_valid(ab.fighter):
 		ab.update_buttons(false)
 
+# 2v2: o jogo so tem painel pro 1 e pro 2. O do 3 e do 4 nasce escondido, so pra IA ler o menu.
+func _duo_panel(fighter_id):
+	var ab = load("res://ui/ActionSelector/ActionButtons.tscn").instance()
+	ab.name = "P" + str(fighter_id) + "ActionButtons"
+	ab.player_id = fighter_id
+	main.add_child(ab)
+	ab.opposite_buttons = main.find_node("P" + str(fighter_id % 2 + 1) + "ActionButtons", true, false)
+	ab.init(game, fighter_id)
+	ab.rect_position = Vector2(-5000, 0) # so a IA le este painel
+	return ab
+
 func _buttons_for(fighter_id):
-	var action_buttons_name = "P"+str(2-fighter_id%2)+"ActionButtons"
+	var action_buttons_name = "P"+str(fighter_id if game.duo else 2-fighter_id%2)+"ActionButtons"
 	# 2026-12-09 (log do modo contra humano): o painel nao era achado (ab=False) -> menu
 	# vazio, IA so dava Continue e nunca travava o P2. Null nao entra mais no cache
 	# (1a busca cedo demais prendia null pra partida toda) e a busca nao exige owner.
 	var ab = action_buttons_cache.get(action_buttons_name)
 	if not is_instance_valid(ab):
 		ab = main.find_node(action_buttons_name, true, false)
+		if ab == null and game.duo:
+			ab = _duo_panel(fighter_id)
 		if is_instance_valid(ab):
 			action_buttons_cache[action_buttons_name] = ab
 	return ab
@@ -1899,7 +1933,7 @@ func _random_move():
 		if button.is_visible() and !(button.action_name in states_to_ignore or "StrikeAPose" in button.action_name or "StrikeA_Pose" in button.action_name):
 			cands.append(button)
 	if not cands.empty():
-		var button = cands[target_player.randi_range(0, cands.size() - 1)]
+		var button = cands[_ai_randi_range(0, cands.size() - 1)]
 		var variants = get_option_data(button.action_name, {}, button.state.data_ui_scene if button.state != null else null, game.get_player(id))
 		var usable = []
 		for v in variants:
@@ -1907,7 +1941,7 @@ func _random_move():
 				usable.append(v)
 		if not usable.empty():
 			queued_a = button.action_name
-			queued_d = usable[target_player.randi_range(0, usable.size() - 1)]
+			queued_d = usable[_ai_randi_range(0, usable.size() - 1)]
 	# ponytail: keep OUR copy too. _edit_queue re-applies queued_* on every
 	# action_selected, so leaving them stale here fed the fighter a null action
 	# the moment anything else submitted the turn -- and _auto_submit reads them.
@@ -2458,7 +2492,7 @@ func _apply_batch_blacklist():
 	# fica invulneravel e zera o proprio hp no frame 170, alem do horizonte da
 	# sim). A sim so ve a parte boa e a IA desistia no 1o turno. Generico: o
 	# titulo do golpe declara "forfeit"/"surrender".
-	for pid in [1, 2]:
+	for pid in [1, 2, 3, 4]:
 		var f = game.get_player(pid)
 		if f == null or f.get("state_machine") == null:
 			continue
@@ -2470,7 +2504,7 @@ func _apply_batch_blacklist():
 		var parts = str(entry).split("|")
 		if parts.size() < 2:
 			continue
-		for pid in [1, 2]:
+		for pid in [1, 2, 3, 4]:
 			var f = game.get_player(pid)
 			if f != null and f.filename == parts[0] and not (parts[1] in states_to_ignore):
 				states_to_ignore.append(parts[1])
@@ -3144,7 +3178,7 @@ func _eval_move_v3_body(action, data, extra, id, opponent_action="Continue", opp
 	# (ver _ai_fix_objs_map_nulls no game.gd). Desligado por padrao: entrou
 	# como suspeito do crash de 2026-07-27, so religar com teste controlado.
 	if EVAL_JITTER > 0:
-		eval += (target_player.randi_range(0, 200) - 100) / 100.0 * EVAL_JITTER
+		eval += (_ai_randi_range(0, 200) - 100) / 100.0 * EVAL_JITTER
 
 	# §64 bonus de armar (ver SETUP_BONUS_WEIGHT)
 	var setup_gain = 0
@@ -3458,12 +3492,19 @@ func _match_data_shape(variants, data_ui_scene, fighter):
 			out.append(shape.duplicate(true))
 	return out
 
+var _duo_ghosts = {}
+
 func setup_ghost_game():
 	# ponytail: root cause of the multi-second freeze per AI decision was
 	# reinstancing + restarting Game.tscn (full character reload) on every
 	# single eval_move()/get_block_data() call inside the button x data-variant
 	# loop. Reuse the same ghost_game instance and just resync state (cheap)
 	# instead of rebuilding the whole scene (expensive) each time.
+	# 2v2: um ghost por dupla assento x oponente (no maximo 2 por IA). Destruir e recriar a cada
+	# troca de oponente derrubava o jogo no turno da troca.
+	var seats = game.duo_ghost_seats()
+	if seats != null:
+		ghost_game = _duo_ghosts.get(str(seats))
 	if not (ghost_game and is_instance_valid(ghost_game)):
 		var _new_start_ms = OS.get_ticks_msec()
 		var gg_scene = load("res://Game.tscn")
@@ -3477,7 +3518,7 @@ func setup_ghost_game():
 		ghost_game.visible = false
 		ghost_viewport.add_child(ghost_game)
 
-		ghost_game.start_game(true, main.match_data)
+		ghost_game.start_game(true, game.duo_ghost_data(main.match_data))
 		# §95: partida com a opcao "Prediction" desligada: o ghost herdava false e
 		# Game.tick voltava na 1a linha -- nenhuma sim andava, a IA jogava cega.
 		ghost_game.prediction_enabled = true
@@ -3488,6 +3529,8 @@ func setup_ghost_game():
 		ghost_game.set_process(false)
 		ghost_game.set_physics_process(false)
 		_ghost_new_ms += OS.get_ticks_msec() - _new_start_ms
+		if seats != null:
+			_duo_ghosts[str(seats)] = ghost_game
 
 	# medido sempre (era so com debug_state): o evento de decisao do modo lote
 	# (resync_ms/sims, §49.7) saia zerado com o debug desligado. Custo: 2 leituras
@@ -3934,7 +3977,7 @@ func _reserve_spawn_slot(top, rest):
 
 func get_best_move_v3(extra:Dictionary, id:int, leeway_percentage:float, allow_leeway:bool, limit_by_difficulty:bool, randomise_burst:bool, opponent_action="Continue", opponent_data=null, opponent_extra=null) -> Dictionary:
 	var moves = _v3_candidate_moves(extra, id, leeway_percentage, allow_leeway, limit_by_difficulty, randomise_burst, opponent_action, opponent_data, opponent_extra)
-	var chosen_move = moves[target_player.randi_range(0, moves.size()-1)].duplicate() if !moves.empty() else {"action":"Continue", "eval":-999999, "data":null, "feint":false}
+	var chosen_move = moves[_ai_randi_range(0, moves.size()-1)].duplicate() if !moves.empty() else {"action":"Continue", "eval":-999999, "data":null, "feint":false}
 	debug_print("Picking " + chosen_move.action + " with eval of " + str(chosen_move.eval) + " and data " + str(chosen_move.data))
 	return chosen_move
 
@@ -4061,6 +4104,85 @@ func _v4_payoff_matrix(my_moves, opp_moves, extra, seat_id, di, deadline_ms):
 # §80 Fase 4: EXT_W * (turno seguinte simulado) somado na linha inteira de cada candidato
 # nosso, medido contra a jogada mais provavel dele (coluna 0). Todas as linhas ou nenhuma:
 # linha sem extensao ficaria com 0 e o equilibrio penderia so por isso.
+# 2v2: a matriz so conhece a IA e o alvo. Cada finalista roda mais uma vez com os 4 lutadores, e a
+# diferenca de dano entre as duas sims (golpe do outro inimigo em mim, acerto meu nos dois, fogo
+# amigo) entra na linha inteira dele.
+# ponytail: quem esta livre pra agir e nao e eu nem o alvo fica parado na sim (a jogada dele deste
+# turno ninguem sabe). Prever os dois custa 3 varreduras a mais por decisao.
+export var DUO_W = 1.0
+const DUO_COST_MS = 80
+var _duo_four_ghost = null
+
+func _duo_four_setup():
+	if not is_instance_valid(_duo_four_ghost):
+		var g = load("res://Game.tscn").instance()
+		g.is_ghost = true
+		g.duo_four = true
+		g.visible = false
+		ghost_viewport.add_child(g)
+		g.start_game(true, main.match_data)
+		g.prediction_enabled = true
+		g.ghost_speed = 100
+		g.ghost_freeze = false
+		g.set_process(false)
+		g.set_physics_process(false)
+		_duo_four_ghost = g
+	game.duo_copy_four(_duo_four_ghost, experimental_speedup)
+	return _duo_four_ghost
+
+# [dano dado aos inimigos, dano levado por mim, dano no aliado]
+func _duo_four_sim(mv, my_ex, id, top, opp_extra):
+	var g = _duo_four_setup()
+	if not g.duo:
+		return null
+	for s in g.duo_f:
+		g.duo_f[s].is_ghost = true
+		g.duo_f[s].queued_action = null
+	var me = g.duo_f[id]
+	var op = me.opponent
+	var mate = g.duo_f[id + 2 if id < 3 else id - 2]
+	var foe2 = g.duo_f[op.id + 2 if op.id < 3 else op.id - 2]
+	op.queued_action = top.action
+	op.queued_data = top.data
+	if opp_extra != null:
+		op.queued_extra = opp_extra
+	me.queued_action = mv.action
+	me.queued_data = mv.data
+	me.queued_extra = my_ex
+	_sim_turn_taken(me, op)
+	var hp = [me.hp, op.hp, foe2.hp, mate.hp]
+	var me_free = false
+	var op_free = false
+	for t in range(FRAMES_TO_SIMULATE * 2):
+		g.simulate_one_tick()
+		me_free = me_free or me.state_interruptable or me.dummy_interruptable or me.state_hit_cancellable
+		op_free = op_free or op.state_interruptable or op.dummy_interruptable or op.state_hit_cancellable
+		if me.hp <= 0 or (t >= FRAMES_TO_SIMULATE - 1 and me_free) or (me_free and op_free):
+			break
+	return [hp[1] - op.hp + hp[2] - foe2.hp, hp[0] - me.hp, hp[3] - mate.hp]
+
+func _duo_adjust(matrix, my_moves, top, opponent_extra, extra, id):
+	if DUO_W <= 0 or not game.duo_others_alive(id):
+		return
+	var t0 = OS.get_ticks_msec()
+	var end = _clock_ms() + EXT_BUDGET_MS
+	var add = []
+	for mv in my_moves:
+		var my_ex = extra if mv.get("pe") == null else _with_pe(extra, mv.pe)
+		var rec = _sim_record.get(_sim_key(id, mv.action, mv.data, top.action, top.data, my_ex.get("_pek")))
+		if rec == null or _clock_ms() + DUO_COST_MS > end:
+			_decision_info.duo = "sem base" if rec == null else "prazo"
+			return # meia conta favoreceria quem ficou sem ela
+		var r = _duo_four_sim(mv, my_ex, id, top, opponent_extra)
+		if r == null:
+			return
+		add.append(DUO_W * (DAMAGE_WEIGHT_DEALT * (r[0] - rec.dmg_dealt) \
+			- DAMAGE_WEIGHT_TAKEN * (r[1] - rec.dmg_taken) - DAMAGE_WEIGHT_TAKEN * r[2] * int(game.duo_friendly_fire())))
+	for i in range(matrix.size()):
+		for j in range(matrix[i].size()):
+			matrix[i][j] += add[i]
+	_decision_info.duo = {"add": add, "ms": OS.get_ticks_msec() - t0}
+
 const EXT_COST_MS = 90  # custo de uma sim estendida (~97 ticks), pro prazo; §99, era 120 no 88
 func _v4_extend(matrix, my_moves, top, opponent_extra, extra, id, deadline_ms):
 	if _clock_ms() + my_moves.size() * EXT_COST_MS > deadline_ms:
@@ -4299,7 +4421,7 @@ func _v4_exploit(probs, matrix, opp_moves, opp_id):
 func _v4_sample(probs):
 	if probs.empty():
 		return 0
-	var roll = target_player.randi_range(0, 9999) / 10000.0
+	var roll = _ai_randi_range(0, 9999) / 10000.0
 	var acc = 0.0
 	for i in range(probs.size()):
 		acc += probs[i]
@@ -4307,12 +4429,30 @@ func _v4_sample(probs):
 			return i
 	return probs.size() - 1
 
+# Mesmo sorteio do lutador (deterministico), num gerador da IA que comeca igual ao dele. Sortear no do
+# lutador mudava a luta ao vivo: o replay nao pensa, nao sorteia, e saia diferente (Undyne/Chara, 30/12).
+var _draw_rng = null
+var _draw_owner = null
+
+func _ai_randi_range(a, b):
+	var f = target_player
+	var live = f.logic_rng
+	if _draw_owner != f:
+		_draw_owner = f
+		_draw_rng = BetterRng.new()
+		_draw_rng.seed = live.seed
+		_draw_rng.state = live.state
+	f.logic_rng = _draw_rng
+	var r = f.randi_range(a, b)
+	f.logic_rng = live
+	return r
+
 # Ver ERR_PCT. null = sem erro nesta decisao. Com chance 0 nao consome o RNG da luta.
 func _pick_mistake():
 	var pct = ERR_PCT
 	if pct < 0:
 		pct = 0 if Global.has_meta("ai_batch") else ERR_BY_DIFFICULTY[int(clamp(difficulty, 0, 3))]
-	if pct <= 0 or target_player.randi_range(0, 99) >= pct:
+	if pct <= 0 or _ai_randi_range(0, 99) >= pct:
 		return null
 	var pool = []
 	for a in _my_sweep:
@@ -4320,7 +4460,7 @@ func _pick_mistake():
 			pool.append(a)
 	if pool.size() < 2:
 		return null
-	var pick = pool[target_player.randi_range(1, int(max(1, pool.size() / 2)))]
+	var pick = pool[_ai_randi_range(1, int(max(1, pool.size() / 2)))]
 	return {"action": pick.button.action_name, "eval": pick.eval, "data": pick.data, "feint": pick.feint, "pe": pick.get("pe")}
 
 # Decisao completa da v4. Devolve o choice no MESMO formato que
@@ -4421,11 +4561,13 @@ func _v4_decide(extra, di):
 		# resolver.
 		_decision_info.v4_path = "pure"
 		var best = 0
-		if EXT_W > 0 and my_moves.size() > 1:
+		if (EXT_W > 0 or game.duo) and my_moves.size() > 1:
 			var col = []
 			for mv in my_moves:
 				col.append([mv.eval])
-			_v4_extend(col, my_moves, top, opponent_extra, extra, id, deadline_ms + EXT_BUDGET_MS)
+			if EXT_W > 0:
+				_v4_extend(col, my_moves, top, opponent_extra, extra, id, deadline_ms + EXT_BUDGET_MS)
+			_duo_adjust(col, my_moves, top, opponent_extra, extra, id)
 			for i in range(col.size()):
 				if col[i][0] > col[best][0]:
 					best = i
@@ -4435,6 +4577,7 @@ func _v4_decide(extra, di):
 	var matrix = _v4_payoff_matrix(my_moves, opp_moves, extra, id, di, deadline_ms)
 	if EXT_W > 0:
 		_v4_extend(matrix, my_moves, top, opponent_extra, extra, id, deadline_ms + EXT_BUDGET_MS)
+	_duo_adjust(matrix, my_moves, top, opponent_extra, extra, id)
 	var probs = _v4_solve_mixed(matrix)
 	if V4_EXPLOIT > 0:
 		probs = _v4_exploit(probs, matrix, opp_moves, opp_id)
@@ -4867,7 +5010,7 @@ func get_best_move(extra:Dictionary, id:int, leeway_percentage:float, allow_leew
 	if moves.empty() or randomise_burst and moves[0].action == "Burst": 
 		moves.append({"action":"Continue", "eval":0, "data":null, "feint":false})
 	
-	var chosen_move = moves[target_player.randi_range(0, moves.size()-1)].duplicate() if !moves.empty() else {"action":"Continue", "eval":-999999, "data":null, "feint":false}
+	var chosen_move = moves[_ai_randi_range(0, moves.size()-1)].duplicate() if !moves.empty() else {"action":"Continue", "eval":-999999, "data":null, "feint":false}
 	debug_print("Picking " + chosen_move.action + " with eval of " + str(chosen_move.eval) + " and data " + str(chosen_move.data))
 	debug_print("Assuming opponent chooses " + opponent_action + " with data " + str(opponent_data))
 	# ponytail: ghost_game is kept alive for the whole match now (state is

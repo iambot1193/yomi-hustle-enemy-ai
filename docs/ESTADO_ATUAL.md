@@ -4472,3 +4472,142 @@ sem filtro. Habito do rival (o que ele fez depois do mesmo golpe) acerta 20% em 
 - **Plano do 2v2 (decisao do usuario):** 1o 2v2 offline com IAs, 2o 2v2 online com 2 jogadores contra 2 bots. Base MultiHustle se o autor permitir; se nao, achar outro caminho. Nada que use o MultiHustle e publicado sem a permissao.
 - **Pra retomar o 2v2:** `python tools/batch/run_coop.py --secs 60` (jogo fechado) reproduz o crash do 2o turno em ~20 s. Primeiro passo: descobrir se a culpa e do MultiHustle ou do `EnemyLocalCoop`, ligando `random_ai` (sem simulacao). O `AIController.gd` do coop e de antes da v4: nao tem os consertos dos builds 92 a 191.
 - **Se o uGuardian nao for atualizar:** publicar uma copia corrigida do mod dele exige outra permissao, alem da de depender dele.
+
+## §104 2v2 proprio, dentro do Enemy AI (branch `feat/2v2`, 2026-12-29)
+**Decisao do usuario:** nao usar o MultiHustle. O 2v2 entra no proprio Enemy AI, com botao de modo; so 1v1 ou 2v2. Ordem: 2v2 com 4 IAs, depois 2v2 local com um amigo, depois online. A etapa seguinte so comeca com a anterior testada com todos os personagens.
+
+### Como funciona (`mods/EnemyAI/Duo.gd`)
+- Extensao separada do `game.gd`, escrita a partir do codigo do jogo. Sem `match_data.duo`, toda funcao so repassa.
+- 4 lutadores em `duo_f` (assentos 1 a 4). `p1`/`p2` viram uma visao: a dupla que o codigo do jogo enxerga naquele instante. Colisao e golpe rodam o codigo original uma vez por dupla inimiga.
+- **Times por paridade: 1 e 3 contra 2 e 4.** O jogo calcula o inimigo de um objeto como `(id % 2) + 1` (`game.gd`, `apply_hitboxes`).
+- `opponent` = inimigo vivo mais proximo, trocado so na abertura do turno e nunca no meio de combo ou agarrao.
+- IA: cada decisao e uma dupla 1v1 (assento x oponente) num ghost normal de 2. Custo por decisao igual ao 1v1, mas ela nao ve os outros dois.
+- Combo e contado por atacante (o contador fica no atacante). Combo compartilhado ainda nao existe.
+- Teste: opcao de lote `duo: ["Wizard", "Robot"]` (assentos 3 e 4), fila `queue_duo1.json`.
+
+### Opcao "Hide enemy move list" (`HidePanel.gd`), ligada por padrao
+O painel do assento da IA fica transparente e sem clique, mas continua "visivel" pro jogo, porque a IA le o menu dele. Conferido em gravacao de uma luta Cowboy x Ninja com `fake_human`.
+
+### Estudo do online com 4 lutadores (so leitura do `Network.gd`, nada testado)
+- O jogo tem so 2 lados na rede (`opponent_player_id` devolve 1 ou 2; `action_inputs`, `commit_hashes`, `ticks` tem so as chaves 1 e 2).
+- Cada turno: os dois mandam o hash da jogada (`multiplayer_commit_hash`), e so depois a jogada (`send_action_reveal`: action, data, extra). O hash cobre o `extra` inteiro.
+- **Caminho proposto:** as jogadas dos 2 bots vao dentro do `extra` do host. O jogo ja entrega, confere o hash e grava no replay, sem canal novo. Todos escolhem em todo turno, entao sempre ha um envio do host pra carregar as dos bots.
+- A escolha dos 4 personagens cabe no `match_data`, que ja e enviado inteiro (`send_match_data`).
+- **A adaptar:** o amigo e o lado 2 na rede, mas joga no time do host: lado 2 da rede = assento 3 da luta.
+- **Riscos:** o host precisa esperar os bots antes de travar a propria jogada; `client_side` do mod teria que mudar (os dois precisam do mod na mesma versao); espectador e reconexao nao estudados.
+
+### Pedidos do usuario pra esta entrega
+- Testar sempre primeiro com a IA no Easy.
+- No fim dos testes e da entrega: repetir as lutas que ja causaram bug ou crash no Enemy AI (fila de regressao unica) e deixar essa repeticao agendada.
+
+### Defeitos achados e corrigidos no 2v2
+1. **Objeto de um terceiro na luta de 2** (bomba do Wizard, gancho do Ninja): a copia da simulacao so tem 2 lutadores, e o objeto procurava o dono (`creator`) que nao estava la; metodo em nulo mata o processo. Acontecia na sim da IA e na previa fantasma do jogo (`Main` chama `copy_to` direto). Conserto em `Duo.copy_to` e `Duo._ai_copy_to_ghost`: so copia objetos da dupla.
+2. **Morto continuava jogando:** o codigo do jogo reabre p1 e p2 a cada turno. A IA de assento com 0 de vida nao decide mais.
+3. **Replay de 2v2** apagava as entradas dos assentos 3 e 4 e nao trocava o oponente. Corrigido.
+5. **Objeto do assento 3 ou 4 sem dono na sim** (Boss, bomba do Wizard no assento 3, tick 236): `fast_copy_to` refaz `objs_map` so com P1 e P2 antes de criar os objetos. Conserto em `Duo._ai_copy_objects`.
+4. O ghost era destruido a cada troca de oponente; agora ha um por dupla (no maximo 2 por IA).
+
+### Provas (2026-12-29)
+- **1v1 igual ao build 191:** 992 decisoes em 6 lutas (3 Easy, 3 com simulacao), todas iguais (`queue_duo_reg1v1.json`).
+- **2v2 Easy:** as 5 combinacoes de personagens do jogo terminam sem crash (`queue_duo_easy.json`).
+- **Cuidado:** uma rodada saiu "ok" rodando 1v1, porque o deploy tinha falhado e o build instalado era o antigo. O rodador agora avisa `2V2 NAO RODOU` se nao houver assento 3.
+
+### Ferramentas novas
+- **Sensor de loop** (`tools/analysis/loop_report.py`): acha golpe ou ciclo de 1 a 4 golpes repetido por 8+ decisoes. Separa forcado, andando, produtivo e SUSPEITO. Roda no fim de todo lote (linhas `LOOP`).
+- **Pular animacao** (opcao de lote `fast: true`): relogio solto e tela sem desenhar. Mesma luta, decisao por decisao; luta longa de 74 s para 28 s. No Boss ajuda pouco, porque o tempo e a IA pensando.
+- **Regressao:** `queue_regress_all.json` agora tem as 22 lutas antigas (com mods) e as 6 do 2v2.
+- **2v2 Boss:** as 5 combinacoes terminam sem crash, com limite de 240 ticks (`queue_duo_boss.json`). Medium nao testado no 2v2; luta Boss inteira tambem nao.
+- **Condicao de vitoria do 2v2** (menu "2v2 win condition", `match_data.duo_win`): 0 = derrotar os dois (padrao), 1 = primeiro nocaute vence. Testado no Easy, 5 combinacoes + 1 no padrao, vencedor certo em todas (`queue_duo_win.json`). Por tempo, vence o time do lutador com mais vida, nao a soma do time.
+
+### Regras e tela do 2v2 pedidas em 2026-12-29
+- **Alvo da IA** (`Duo._duo_target_bonus`): distancia menos vantagens. Socorro a aliado em combo pesa mais; depois alvo indefeso e alvo com pouca vida. Pesos no olho, nao medidos contra o alvo mais proximo. A sim ainda nao enxerga os outros dois lutadores.
+- **Ultimo vivo:** ganha uma vez metade do maximo de super e de burst (`_duo_last_stand`). Vida nao muda.
+- **Fogo amigo** (menu "2v2 friendly fire", `match_data.duo_ff`, desligado): golpes e projeteis acertam o aliado; agarroes nao.
+- **Tempo esgotado:** vence a maior soma de vida do time.
+- **Tela:** time azul (1 e 3) e vermelho (2 e 4), seta na cabeca (escolha do usuario, `DuoIcon.gd`). Botao no canto troca a dupla mostrada (`DuoHud.gd`), so na tela de quem clica; vida em texto foi retirada a pedido. Botao = setas azul e vermelha (escolha do usuario). Trocar o HUD nao muda a luta: 634 decisoes iguais.
+- **Combo da dupla** (escolha A do usuario): quem acerta uma vitima que o aliado ja esta combando continua a contagem dele (`Duo._duo_share_combo`). Evento `duo_combo`. O contador "hits" da tela continua por atacante.
+- **Deploy falha calado se so olhar a ultima linha:** uma rodada valeu pro build antigo por isso. Parar se `deploy.ps1` sair com erro.
+- Provas no Easy: `queue_duo_rules.json` 10/10 sem crash (5 com fogo amigo), bonus uma vez por luta.
+- **Futuro:** reviver aliado; 2 contra 1 Boss (planejamento). **Descartado:** aviso de aliado em perigo, melhor de 3.
+
+### Modo no menu, IA enxergando os 4 e hits somado (2026-12-29)
+- **Menu** (`DuoMenu.gd`): botao "Mode: 1v1 / 2v2" na escolha de personagem do Singleplayer, listas do aliado e do 2o inimigo, aviso de que e offline. Escreve `match_data.duo`. A lista so mostra personagem ja carregado: o de mod entra depois de clicado uma vez na grade.
+- **Contra humano:** `game._ai_human_controllers` poe uma IA em cada assento livre (`AIController.duo_seat`). Boss usa 1/3 do prazo, porque as 3 IAs pensam em fila.
+- **IA enxerga os 4** (`AIController._duo_adjust`, `Duo.duo_copy_four`): cada finalista roda mais uma vez num ghost com os 4 lutadores, e a diferenca de dano entra na nota. So na v4, nao no Easy. Quem esta livre pra agir e nao e a IA nem o alvo fica parado na sim. Forca nao medida contra a versao sem isso (`DUO_W` 0 desliga).
+- **Hits somado** (`DuoHud._physics_process`): so texto da tela; no lutador daria conquista da Steam por combo de dois.
+- Teste do caminho humano: `queue_duo_human.json` (opcao de lote `duo_menu` = ms com o menu na tela).
+- **Previa com os 4** (`Duo._duo_copy_preview`): o ghost do jogo nasce com `match_data.duo`, entao ja tem os 4; a copia do jogo roda por dupla e os objetos entram no fim. Avisos "Ready in" saem do humano e do alvo dele. Bot livre aparece sem golpe, pra previa nao entregar a escolha dele. Evento `duo_preview` no lote confere a copia (`bad` vazio) e o custo.
+
+### Estrutura do online, 2a leitura (2026-12-29, so codigo do jogo, nada testado)
+- **2 lados fixos:** `action_inputs`, `commit_hashes`, `ticks` e `opponent_player_id` so conhecem 1 e 2. Nao mexer nisso: a rede continua com 2 pessoas, e os 4 lutadores existem so na luta.
+- **Turno:** cada lado manda o hash da jogada (`multiplayer_commit_hash`); com os dois hashes, manda a jogada (`send_action_reveal`), que cai em `player_objects[lado].on_action_selected`. O hash cobre `extra` inteiro, entao as jogadas dos bots viajam em `extra.duo_bots` do host, protegidas do mesmo jeito.
+- **Assentos:** host = 1, amigo = 3 (times por paridade). Hoje `BaseChar.init` grava `player_objects[id]`; no 2v2, `player_objects[2]` tem que apontar pro lutador 3, e o painel do amigo (assento 3) tem que enviar como lado 2, porque `ActionButtons` so envia se `Network.player_id == player_id`.
+- **Host espera os bots:** a jogada dele so trava depois de os 2 bots decidirem. Com bot morto, vai sem a jogada dele.
+- **Humano morto:** o lado dele precisa enviar um `Continue` automatico, senao o outro espera pra sempre.
+- **Sincronia:** `end_turn_simulation` so libera o turno com o mesmo tick nos 2 lados; compara tick, nao vida nem posicao. Pro 2v2, mandar junto uma soma das vidas e posicoes dos 4 pra pegar divergencia cedo.
+- **Resync:** `send_opponent_replay_for_resim` manda `ReplayManager.frames` inteiro, que ja inclui os assentos 3 e 4. `p1/p2_undo_action` so conhecem 2.
+- **Versao do mod:** com `client_side: true` o jogo nao compara o mod entre os 2 PCs. Trocar pra false impediria jogar 1v1 online com quem nao tem o mod. Melhor: manter true e fazer aperto de mao proprio (build + modo) antes de liberar o 2v2.
+- **Teste sem amigo (provado em 2026-12-29):** `queue_net.json --jobs 2` abre 2 jogos no mesmo PC (`NetTest.gd`, opts.net host/join) e faz uma partida online 1v1 real pela conexao direta, so em 127.0.0.1. `net_report.py <pasta>` compara os 2 lados tick a tick. Nao cobre: Steam (exige 2 contas), atraso e perda de pacote de internet.
+- **Lados sorteados:** `assign_players` embaralha; o host pode ser o lado 2. O 2v2 tem que mapear assento por quem e host, nao por `player_id`.
+- **Quem vale na rede e `cl_port/Network.gd`** (extensao do proprio jogo): troca `register_player`, `host_game_direct`, `player_connected`. O cadastro leva a lista de mods (`_direct_mod_payload`); sem ela o host cai em `_compare_checksum`.
+- **Copia de teste do jogo:** `python tools/batch/stage.py <copia>` + `YOMI_GAME_DIR=<copia>`: testa um build novo sem tocar no jogo instalado.
+- **Sem estudo ainda:** espectadores (Steam e relay), revanche e desconexao no meio.
+
+### ABERTO: crash raro no Boss 2v2 com 4 IAs (2026-12-29)
+- Lote 20261229-171106 (sem procdump): caiu em 2 de 7, Robot x Wizard + Mutant/Cowboy no tick 163 e Wizard x Mutant no tick 134, depois das 4 decisoes, sem simulacao em voo (`inflight` vazio). Nenhum evento no Windows.
+- Com procdump, as mesmas lutas: 10 de 10 ok (2 no build antigo, 8 no com o resync da previa). Humano simulado x 3 Boss com procdump: 2 partidas inteiras ok, 476 previas.
+- Sem procdump, depois: 8 de 8 ok no build novo (20261229-184709) e 8 de 8 ok no antigo (20261229-185501). Ou seja, nem procdump nem o resync da previa explicam: a queda nao se repetiu em 26 tentativas. Cada par usa a mesma semente, entao sao 2 lutas repetidas, nao 26 lutas diferentes.
+- Causa desconhecida. O `run_batch.py` agora grava o codigo de saida (`exit`): 0xc0000005 = crash do jogo, 0x1 = processo encerrado por fora.
+- **Medium e Hard 2v2:** 10 de 10 ok ate 600 ticks (`queue_duo_mid.json`, 20261229-190327), sem loop suspeito.
+- **Personagens de mod em 2v2** (`queue_duo_mods.json`: Diavolo, Sans, Undyne, Chara). A 1a rodada deu ok falso: virou 1v1 calado (aviso `2V2 NAO RODOU`). Tres defeitos consertados:
+  1. O jogo so carrega personagem de mod no clique, dos lados 1 e 2. `DuoMenu.load_chars` carrega os 3 e 4 no Go, e a lista mostra os ainda nao carregados.
+  2. Crash (Chara, tick 47): mods leem `Main.match_data.selected_characters[opponent.id]["name"]` (12 dos instalados). `_duo_start` cadastra 3 e 4.
+  3. Luta sem fim (Undyne): a vez do aliado abria a escolha do lutador ocupado, que cancelava a propria transformacao; o tempo e o inimigo ficavam congelados. `_duo_lock_turn`/`_duo_apply_lock`: ocupado sem inimigo dele livre so faz Continue (evento `duo_lock`). Custo: WhiffInstantCancel e Burst tambem ficam fora nessa hora, igual ao 1v1.
+- **Replay do 2v2** (`tools/analysis/replay_duo_check.py` compara tick final e vida dos 4): 19 de 19 iguais com personagens do jogo (Easy, Boss, jogador simulado). Com mods, 2 defeitos consertados:
+  1. Assentos 3 e 4 de mod nao carregavam e o replay abria como 1v1. `DuoMenu._on_loaded_replay` carrega antes (religado no `_enter_tree`, porque `Global.reload` recria o Main).
+  2. Introducao de mod (25 dos instalados) guarda as variaveis do oponente, id junto, e devolve a cada tick. Com troca de alvo, o lutador 3 virava id 1 e a jogada dele era gravada por cima da do 1. `_duo_keep_opening`: quem ainda esta no estado inicial fica com o 1o oponente. Depois: ids certos em 7359 ticks e replays iguais.
+- **Previa enquanto o bot pensa:** `duo_think_begin` empresta o combo do aliado ao lutador real, e a previa copiava esse valor (dano menor). `_duo_copy_preview` agora devolve o valor proprio. As "27 de 40 diferentes" no Medium com mods nao eram previas do jogador: era a copia da IA desviada pra ca (ver "Ponto de parada", crash com mods).
+- **Memoria:** 5 jogos juntos (3 Boss + 2 com mods) fizeram o sistema matar os lotes em 2026-12-29. Usar no maximo 2 jogos sem mods ou 1 com mods.
+- Dump com mods ocupa ~5,7 GB e a captura deixa a luta ~3x mais lenta: usar `--procdump never` e ligar so pra um crash que se repete.
+- **Rodada final do dia com a trava de turno instalada:** Boss 5/5 (20261229-195621, 240 ticks), jogador simulado 4/4 (195622), Easy 10/10 (200230), 1v1 992 decisoes identicas ao build publicado (195624). Previa: 5 de 858 diferentes do real (nao analisadas).
+
+### Ponto de parada do 2v2 (2026-12-29, 21:50, pausado a pedido do usuario)
+
+Branch `feat/2v2`, nada commitado (tudo em `git add`). Build 192-hide instalado no jogo = codigo atual. Workshop intocada.
+
+- **Passou neste build:** 1v1 igual ao publicado (20261229-204908), Easy 10/10 (205252), regra de vitoria 6/6 (205547), jogador simulado 4/4 (205734), mods no Easy 4/4 (210153).
+- **Crash repetivel com mods no Medium: ACHADO E CONSERTADO (22:20).** As 3 lutas caiam sempre nos ticks 157, 13 e 28. Com personagem de mod, `_ai_copy_to_ghost` chama `copy_to`, que o `Duo.gd` desviava pra copia da PREVIA quando o ghost tem 4 lutadores. Ela trocava a dupla no meio de `duo_copy_four`: o lutador 3 era escrito no corpo do 1, e um estado que so existe num deles (`HitGrab`) dava nulo. So no simulado (Medium pra cima) e so com mod. Conserto: `copy_to` nao desvia com `game.duo_four`. As 3 lutas passaram dos ticks.
+  - Sinal que estava la: `duo_preview` em massa enquanto os bots pensavam. A previa de verdade aparece 1 vez por turno do jogador.
+- **Captura de crash rapida:** rodar com `_NO_DEBUG_HEAP=1`. Sem isso o Windows liga o heap de depuracao no jogo aberto pelo procdump: a mesma luta passou de 4 min sem cair; com a variavel, dump em 30 s.
+- **Trava repetivel (Diavolo x Sans + Undyne/Chara, Medium, tick 696): ACHADA E CONSERTADA (30/12).** Lancada durante a conta de acertos, a lanca do assento 3 nascia com o id emprestado (1) e ficava com ele: `_duo_pair_hits` so devolvia o id de quem ja existia. Na luta real contava como projetil do aliado; na sim do 3 faltava, e o `current_blue` do mod procura a lanca num laco sem fim. Agora objeto novo recebe o id do dono. Vale pra qualquer personagem que crie objeto ao acertar.
+- **Combo zerado na copia de 4 (previa e sim da IA):** copiar um lutador em `Burst` roda o `_enter`, que zera o combo do oponente, e esse podia ser da dupla ja copiada. `_duo_pair_opp` prende o oponente a dupla durante a copia. Previas do jogador simulado: antes 8 linhas diferentes em 634, depois 0 em 582.
+- **Rodada de 29-30/12 antes desses 2 consertos:** 1v1 identico, Easy 10/10, vitoria 6/6, jogador simulado 4/4, Boss curto 5/5, Boss completo 3/3 (5/5 somando a tarde), regressao 29/29, mods no Easy 4/4, mods no Boss 3/3, Medium 2/3 (a trava acima), replays 23/23 iguais.
+- **Jogo travado:** `procdump64 -ma <pid>` e `tools/dump/dump_gdstack.py` (le dump sem excecao, thread principal).
+- **Outro defeito aberto:** crash antigo do Boss 2v2 (2 vezes, nao se repetiu em 26+ tentativas).
+- **Retomar a fila:** arquivos em `tools/batch/out/_retomar_2v2/` (fora do git). `final2.sh` pula fase com `BATCH DONE` no log; ajustar `O=` pra essa pasta e apagar `z_modshard.log`.
+- **Depois dos testes:** 2v2 com amigo no mesmo PC (o usuario testa por ultimo), depois online.
+
+#### Rodada de 2026-12-30 (madrugada) e dois defeitos novos
+
+Suite inteira: 1v1 identico, Easy/regras/vitoria/humano simulado, Boss curto e completo, regressao 29/29 e mods
+Easy todos ok. A trava do tick 696 (Undyne) nao voltou. Sobraram dois casos, ja corrigidos no codigo:
+
+- **Luta que nunca acaba** (Diavolo x Sans + Undyne/Chara, Medium, 1 h de limite nas 2 tentativas, tick 3.800+ com
+  limite 500). A transformacao da Undyne congela o oponente e soma 1 ao tempo por tick ate a cena terminar. Ela
+  comecou contra a Chara, trocou de alvo pro Sans no meio, e a vez livre da Chara (que mirava nela) liberou um
+  WhiffInstantCancel: cena cortada, `ANIM` ligado pra sempre. `_duo_holds`: com o oponente congelado (hitlag) nao
+  troca de alvo nem ganha a vez pelo outro inimigo.
+- **Replay diferente** (Boss, 25 de vida no fim). A IA sorteava com `target_player.randi_range`, o gerador do lutador
+  ao vivo; o replay nao pensa e nao sorteia. So aparece quando o personagem usa sorteio no golpe. Agora
+  `_ai_randi_range` usa um gerador da IA com o mesmo comeco (1v1 continuou identico, 992 decisoes). Quebraria o online.
+
+Conferir: `_retomar_2v2/ver.sh` (6 lutas de mods + replays com sorteio por tick) e `_retomar_2v2/final5.sh` (resto).
+
+**Resultado final (2026-12-30, 06h):** suite com as correcoes toda ok: 1v1 992 decisoes identicas, regras 10, vitoria 6,
+humano simulado 4, Boss 5+3, regressao 29, mods Easy 4, mods Medium 3/3, mods Boss 3/3. Mais 8 lutas Easy longas com a
+Undyne: a transformacao aconteceu em 3 e foi ate o fim (a trava barrou 20+ cancelamentos em cada uma das 2 conferidas).
+Replays: 6/6 com mods iguais sorteio por sorteio, 22/23 no resto. O diferente era so do ambiente de teste: `luta.replay`
+era gravado antes da trava trocar o golpe por Continue (ReplayManager.frames, o replay do jogo, estava certo).
+`_duo_apply_lock` regrava o arquivo; repetido, igual.
+Aberto: crash antigo do 2v2 no Boss (2 vezes, sem mods), nunca repetido, causa desconhecida.
+**Proximo passo:** 2v2 com amigo no mesmo PC (o usuario testa por ultimo), depois online.

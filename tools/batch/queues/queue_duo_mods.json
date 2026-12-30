@@ -1,0 +1,134 @@
+{
+ "repeat": 1,
+ "matches": [
+  {
+   "p1": "Diavolo",
+   "p2": "Sans",
+   "duo": [
+    "Undyne",
+    "Chara"
+   ],
+   "variant": "duo-mods",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 3000
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Chara",
+   "duo": [
+    "Diavolo",
+    "Robot"
+   ],
+   "variant": "duo-mods-misto",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 3000
+   }
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Undyne",
+   "duo": [
+    "Sans",
+    "Wizard"
+   ],
+   "variant": "duo-mods-misto",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 3000
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "duo-mods-menu",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true,
+   "duo_menu": 1500,
+   "duo_pick": [
+    "Undyne",
+    "Diavolo"
+   ],
+   "match_data": {
+    "game_length": 3000
+   }
+  }
+ ]
+}

@@ -35,7 +35,7 @@ func _process(_delta):
 		_wait_ms = -1
 		return
 	if _wait_ms < 0:
-		_wait_ms = OS.get_ticks_msec() + rng.randi_range(50, 2500)
+		_wait_ms = OS.get_ticks_msec() + rng.randi_range(50, int(Global.get_meta("ai_batch").opts.get("human_ms", 2500)))
 		return
 	if OS.get_ticks_msec() < _wait_ms:
 		return

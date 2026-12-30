@@ -1,0 +1,325 @@
+{
+ "repeat": 1,
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "duo": [
+    "Robot",
+    "Wizard"
+   ],
+   "variant": "duo-medium",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "duo": [
+    "Wizard",
+    "Mutant"
+   ],
+   "variant": "duo-medium",
+   "seed": 50301,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Robot",
+   "p2": "Wizard",
+   "duo": [
+    "Mutant",
+    "Cowboy"
+   ],
+   "variant": "duo-medium",
+   "seed": 50302,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "duo": [
+    "Cowboy",
+    "Ninja"
+   ],
+   "variant": "duo-medium",
+   "seed": 50303,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "duo": [
+    "Ninja",
+    "Robot"
+   ],
+   "variant": "duo-medium",
+   "seed": 50304,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "duo": [
+    "Robot",
+    "Wizard"
+   ],
+   "variant": "duo-hard",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "duo": [
+    "Wizard",
+    "Mutant"
+   ],
+   "variant": "duo-hard",
+   "seed": 50301,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Robot",
+   "p2": "Wizard",
+   "duo": [
+    "Mutant",
+    "Cowboy"
+   ],
+   "variant": "duo-hard",
+   "seed": 50302,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "duo": [
+    "Cowboy",
+    "Ninja"
+   ],
+   "variant": "duo-hard",
+   "seed": 50303,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "duo": [
+    "Ninja",
+    "Robot"
+   ],
+   "variant": "duo-hard",
+   "seed": 50304,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 600
+   }
+  }
+ ]
+}

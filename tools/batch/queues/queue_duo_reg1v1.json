@@ -1,0 +1,110 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "reg-easy",
+   "seed": 50200,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Robot",
+   "variant": "reg-easy",
+   "seed": 50201,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "reg-easy",
+   "seed": 50202,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "reg",
+   "seed": 50200,
+   "vclock": true,
+   "no_turn_ui": true,
+   "match_data": {
+    "game_length": 250
+   },
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Robot",
+   "variant": "reg",
+   "seed": 50201,
+   "vclock": true,
+   "no_turn_ui": true,
+   "match_data": {
+    "game_length": 250
+   },
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Ninja",
+   "variant": "reg",
+   "seed": 50202,
+   "vclock": true,
+   "no_turn_ui": true,
+   "match_data": {
+    "game_length": 250
+   },
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   }
+  }
+ ],
+ "repeat": 1
+}

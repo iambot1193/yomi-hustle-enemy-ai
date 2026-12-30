@@ -26,7 +26,7 @@ ALLOWED = {
     # API do Godot 3.5 que o vanilla nao usa em lugar nenhum
     "is_item_disabled", "set_script", "find_parent", "iterations_per_second", "get_signal_list",
     "get_signal_connection_list", "READ_WRITE", "seek_end", "get_class", "lightened", "get_datetime",
-    "render_target_update_mode", "UPDATE_DISABLED", "get_path_to",
+    "render_target_update_mode", "render_loop_enabled", "is_hovered", "set_bind_ip", "set_window_title", "window_minimized", "get_item_metadata", "set_item_metadata", "UPDATE_DISABLED", "get_path_to",
     # MultiHustle, so dentro de `if multihustle`
     "multihustle_action_button_manager", "set_active_buttons", "GetRealID", "multiHustle_CharManager",
     # Diavolo, so no teste dirigido do lote (_ai_probe_airgrab / _ai_sweep)

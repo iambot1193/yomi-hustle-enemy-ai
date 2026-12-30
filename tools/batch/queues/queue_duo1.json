@@ -1,0 +1,67 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "duo": [
+    "Wizard",
+    "Robot"
+   ],
+   "variant": "duo",
+   "seed": 50100,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 2
+   },
+   "match_data": {
+    "game_length": 600
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "duo": [
+    "Wizard",
+    "Robot"
+   ],
+   "variant": "duo-easy",
+   "seed": 50100,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "match_data": {
+    "game_length": 600
+   }
+  }
+ ],
+ "repeat": 1
+}

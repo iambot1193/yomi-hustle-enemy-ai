@@ -1,0 +1,300 @@
+{
+ "matches": [
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "duo": [
+    "Robot",
+    "Wizard"
+   ],
+   "variant": "duo-ff",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true,
+   "duo_ff": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "duo": [
+    "Wizard",
+    "Mutant"
+   ],
+   "variant": "duo-ff",
+   "seed": 50301,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true,
+   "duo_ff": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Wizard",
+   "duo": [
+    "Mutant",
+    "Cowboy"
+   ],
+   "variant": "duo-ff",
+   "seed": 50302,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true,
+   "duo_ff": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "duo": [
+    "Cowboy",
+    "Ninja"
+   ],
+   "variant": "duo-ff",
+   "seed": 50303,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true,
+   "duo_ff": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "duo": [
+    "Ninja",
+    "Robot"
+   ],
+   "variant": "duo-ff",
+   "seed": 50304,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true,
+   "duo_ff": true
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Ninja",
+   "duo": [
+    "Robot",
+    "Wizard"
+   ],
+   "variant": "duo-easy",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "duo": [
+    "Wizard",
+    "Mutant"
+   ],
+   "variant": "duo-easy",
+   "seed": 50301,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true
+  },
+  {
+   "p1": "Robot",
+   "p2": "Wizard",
+   "duo": [
+    "Mutant",
+    "Cowboy"
+   ],
+   "variant": "duo-easy",
+   "seed": 50302,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Mutant",
+   "duo": [
+    "Cowboy",
+    "Ninja"
+   ],
+   "variant": "duo-easy",
+   "seed": 50303,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Cowboy",
+   "duo": [
+    "Ninja",
+    "Robot"
+   ],
+   "variant": "duo-easy",
+   "seed": 50304,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fast": true
+  }
+ ],
+ "repeat": 1
+}

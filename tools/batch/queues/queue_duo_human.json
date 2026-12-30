@@ -1,0 +1,143 @@
+{
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Robot",
+   "variant": "humano-inteira",
+   "seed": 50301,
+   "vclock": false,
+   "no_turn_ui": false,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fake_human": 1,
+   "human_difficulty": 0,
+   "duo_menu": 1500
+  },
+  {
+   "p1": "Wizard",
+   "p2": "Ninja",
+   "variant": "humano-rapido",
+   "seed": 60000,
+   "vclock": false,
+   "no_turn_ui": false,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fake_human": 1,
+   "human_difficulty": 0,
+   "duo_menu": 500,
+   "human_ms": 80
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Mutant",
+   "variant": "humano-rapido",
+   "seed": 60001,
+   "vclock": false,
+   "no_turn_ui": false,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fake_human": 1,
+   "human_difficulty": 0,
+   "duo_menu": 500,
+   "human_ms": 80
+  },
+  {
+   "p1": "Robot",
+   "p2": "Cowboy",
+   "variant": "humano-rapido",
+   "seed": 60002,
+   "vclock": false,
+   "no_turn_ui": false,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fake_human": 1,
+   "human_difficulty": 0,
+   "duo_menu": 500,
+   "human_ms": 80
+  },
+  {
+   "p1": "Mutant",
+   "p2": "Wizard",
+   "variant": "humano-rapido",
+   "seed": 60003,
+   "vclock": false,
+   "no_turn_ui": false,
+   "seat1": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat2": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat3": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "seat4": {
+    "engine": "frame",
+    "difficulty": 0
+   },
+   "fake_human": 1,
+   "human_difficulty": 0,
+   "duo_menu": 500,
+   "human_ms": 80
+  }
+ ]
+}

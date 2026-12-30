@@ -5,7 +5,7 @@ extends "res://game.gd"
 # ser um literal inline no print() la embaixo (_ready), nao so a const abaixo
 # -- ja tentou usar so a const e so comentario acima e os dois quebraram o
 # grep (pegou o texto errado). Atualize a string nos dois lugares junto.
-const _BUILD_TAG = "191-online"
+const _BUILD_TAG = "192-hide"
 
 # ponytail: estatisticas de uso de golpe por partida (autoplay). Usa os sinais
 # reais que o vanilla ja dispara (on_parry/on_block/on_player_acted, conectados
@@ -42,7 +42,7 @@ var _observer = null
 # (call_multilevel): o do res://game.gd ja roda antes deste. Chamar ._ready() ou
 # ._process() aqui rodava o do jogo 2x (apontado por dev de mod, 2026-12-10).
 func _ready():
-	print("EnemyAI: build 191-online")
+	print("EnemyAI: build 192-hide")
 	# partida online: o mod nao mexe em nada (sem IA, sem Observer, sem log)
 	if _ai_online():
 		return
@@ -81,18 +81,18 @@ func _ready():
 	elif not is_ghost and Global.has_meta("ai_batch") and Global.get_meta("ai_batch").get("opts", {}).get("fake_human", 0) > 0:
 		# §93: caminho contra humano no lote -- IA pelo caminho normal (sem ai_id, le o
 		# assento das opcoes do mod) e FakeHuman jogando o outro assento pela interface.
-		add_child(preload("res://EnemyAI/AIController.tscn").instance())
+		_ai_human_controllers(int(Global.get_meta("ai_batch").opts.fake_human))
 		var fh = preload("res://EnemyAI/FakeHuman.gd").new()
 		fh.game = self
 		fh.seat = int(Global.get_meta("ai_batch").opts.fake_human)
 		add_child(fh)
 	elif not is_ghost and (Global.has_meta("ai_batch") or _ai_option("autoplay", false)):
-		for pid in [1, 2]:
+		for pid in ([1, 2, 3, 4] if _ai_duo_names() != null else [1, 2]):
 			var c = preload("res://EnemyAI/AIController.tscn").instance()
 			c.ai_id = pid
 			add_child(c)
 	else:
-		add_child(preload("res://EnemyAI/AIController.tscn").instance())
+		_ai_human_controllers(2 if str(_ai_option("target_player", 2)) == "1" else 1)
 	if not is_ghost:
 		_ai_is_replay = Global.has_meta("ai_pre_replay")
 		Global.remove_meta("ai_pre_replay")
@@ -116,6 +116,27 @@ func _ready():
 # §77 semente fixa no lote (opts.seed): mesma semente = mesmos sorteios da luta.
 # match_data e o mesmo Dictionary do Main -- o ghost da IA e o replay leem dele.
 # Assinatura sem tipo, igual ao override que ja roda no EnemyLocalCoop.
+func _ai_duo_names():
+	var names = null
+	if Global.has_meta("ai_batch"):
+		names = Global.get_meta("ai_batch").get("opts", {}).get("duo")
+	var m = find_parent("Main")
+	if names == null and m != null and m.get("match_data") is Dictionary:
+		names = m.match_data.get("duo")
+	return names if names is Array and names.size() == 2 else null
+
+# Contra humano: 1 IA no 1v1 (o assento vem da opcao do mod); no 2v2, uma em cada assento livre.
+func _ai_human_controllers(human):
+	if is_ghost or _ai_duo_names() == null or Network.multiplayer_active:
+		add_child(preload("res://EnemyAI/AIController.tscn").instance())
+		return
+	set("duo_human", human)
+	for seat in [1, 2, 3, 4]:
+		if seat != human:
+			var c = preload("res://EnemyAI/AIController.tscn").instance()
+			c.duo_seat = seat
+			add_child(c)
+
 func start_game(singleplayer, match_data):
 	if not is_ghost and Global.has_meta("ai_batch"):
 		var sd = Global.get_meta("ai_batch").get("opts", {}).get("seed")

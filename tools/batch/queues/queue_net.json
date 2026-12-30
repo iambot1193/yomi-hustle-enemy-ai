@@ -1,0 +1,23 @@
+{
+ "repeat": 1,
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "net-host",
+
+   "net": "host",
+   "human_ms": 400,
+   "seed": 11
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "variant": "net-join",
+
+   "net": "join",
+   "human_ms": 400,
+   "seed": 22
+  }
+ ]
+}

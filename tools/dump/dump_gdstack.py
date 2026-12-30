@@ -23,7 +23,8 @@ from minidump.minidumpfile import MinidumpFile
 DMP = sys.argv[1]
 mf = MinidumpFile.parse(DMP)
 reader = mf.get_reader()
-exc = mf.exception.exception_records[0]
+# jogo travado (procdump -ma <pid>) nao tem excecao: vale a primeira thread, a principal
+exc = mf.exception.exception_records[0] if mf.exception else mf.threads.threads[0]
 
 ctx = None
 for t in mf.threads.threads:

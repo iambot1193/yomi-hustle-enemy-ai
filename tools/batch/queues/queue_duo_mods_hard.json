@@ -1,0 +1,197 @@
+{
+ "repeat": 1,
+ "matches": [
+  {
+   "p1": "Diavolo",
+   "p2": "Sans",
+   "duo": [
+    "Undyne",
+    "Chara"
+   ],
+   "variant": "duo-mods-medium",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 500
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Chara",
+   "duo": [
+    "Diavolo",
+    "Robot"
+   ],
+   "variant": "duo-mods-medium",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 500
+   }
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Undyne",
+   "duo": [
+    "Sans",
+    "Wizard"
+   ],
+   "variant": "duo-mods-medium",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 1
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 500
+   }
+  },
+  {
+   "p1": "Diavolo",
+   "p2": "Sans",
+   "duo": [
+    "Undyne",
+    "Chara"
+   ],
+   "variant": "duo-mods-boss",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 300
+   }
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Chara",
+   "duo": [
+    "Diavolo",
+    "Robot"
+   ],
+   "variant": "duo-mods-boss",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 300
+   }
+  },
+  {
+   "p1": "Cowboy",
+   "p2": "Undyne",
+   "duo": [
+    "Sans",
+    "Wizard"
+   ],
+   "variant": "duo-mods-boss",
+   "seed": 50300,
+   "vclock": true,
+   "no_turn_ui": true,
+   "seat1": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat2": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat3": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "seat4": {
+    "engine": "v4",
+    "difficulty": 3
+   },
+   "fast": true,
+   "match_data": {
+    "game_length": 300
+   }
+  }
+ ]
+}
