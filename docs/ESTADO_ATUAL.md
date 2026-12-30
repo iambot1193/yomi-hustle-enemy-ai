@@ -4656,3 +4656,15 @@ Sem o mod ou com outra versao: 2v2 bloqueado com aviso, 1v1 normal. O jogo NAO c
 **Nao testado:** Steam com 2 contas, relay, espectador, atraso de rede real. Conhecido: conquista pode contar pra pessoa do lado 2
 por acao do bot 2 (`is_you()` usa id 2); `/em` do lado 2 sai no bot 2; o lobby da Steam mostra o bot como personagem do convidado.
 Ferramentas: `tools/batch/out/_retomar_2v2/` (`netrec.py` grava as 2 telas, `ndrep.py` compara, `fin.sh` roda tudo, filas `g1/g2/h1/h2`).
+
+**Rede ruim e resync (build `194-resync`, 1.2.0, 2026-12-30, pacote em `modupload`, envio e do usuario).** `lagproxy.py` (UDP entre os 2 jogos,
+atraso/variacao/perda). 120 a 350 ms e ate 8% de perda, corte de 8 s: 0 ticks diferentes.
+- **Resync com atraso travava ou caia** (sem atraso passava). 3 causas: cada PC escolhia sozinho o tick de volta; `Network.undo` era apagado
+  por uma vez que abria no meio, e a luta nova nascia sem DuoNet; o aviso de tick do mais rapido se perdia enquanto o outro refazia.
+  Agora: `DuoNet.resync` (troca o tick, "ok" dos 2), `Duo.duo_resync`, `_born_step` (a vez so reabre com as 2 lutas novas prontas).
+  Provas: 20261230-102313 (2 na mesma luta, tick 0, pelo host, pouca vida), 0 diferentes.
+- Lado 2: `/em` sai no lutador 3 e conquista do bot 2 nao conta mais (`_fix_side2`; conquista conferida so pela marca `is_in_replay`).
+- Troca 2v2/1v1 na revanche, Mutant x4, Wizard Hard: 0 diferentes.
+- Bateria final: 1v1 6/6 identicas, regras 10, vitoria 6, regressao 29, Boss 5, mods 4, online 32 ok. 3 `boot_hang` com a maquina cheia, refeitos ok.
+- **Aberto:** 1 crash 0xc0000005 no 2v2 OFFLINE (20261230-103933/4-1, Mutant x Wizard, humano falso rapido, tick 980, depois das decisoes e antes
+  da previa). Replay ok e 6 repeticoes com dump (`hr.json`) sem cair. Causa desconhecida.

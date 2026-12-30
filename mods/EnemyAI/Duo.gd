@@ -79,8 +79,13 @@ func _duo_start(md):
 				duo_f[seat].set_color(DUO_COLORS[seat])
 		return
 	_duo_dress(md)
-	# Network.undo: partida refeita pelo botao de ressincronizar; ela continua ao vivo depois
-	if Network.multiplayer_active and md.get("duo_net") and (not ReplayManager.playback or Network.undo):
+	# resimulating: partida refeita pelo botao de ressincronizar; ela continua ao vivo depois. A marca do jogo pra
+	# isso (Network.undo) some se uma vez abrir no meio do caminho, entao e refeita aqui
+	var again = Network.multiplayer_active and ReplayManager.resimulating
+	if again:
+		Network.undo = true
+		Network.auto = true
+	if Network.multiplayer_active and md.get("duo_net") and (not ReplayManager.playback or again):
 		# Main liga os paineis e as barras logo depois, no mesmo quadro: o lado 2 da rede e o lutador 3
 		duo_hud_pair = [1, 3]
 		call_deferred("set", "duo_hud_pair", null)
@@ -531,15 +536,25 @@ func forfeit(id):
 
 # Ressincronizar volta ao ultimo tick que os lados 1 e 2 tem gravado; bot nocauteado parou de gravar antes.
 func undo(cut = true):
-	if duo_net != null and not cut:
+	if is_instance_valid(duo_net) and not cut and not game_finished:
 		var target = -1
 		for seat in duo_f:
 			var ticks = ReplayManager.frames[seat].keys()
 			if _duo_alive(seat) and not ticks.empty():
 				var last = ticks.max()
 				target = last if target < 0 else int(min(target, last))
-		Network.resim_target_tick = target
+		duo_net.resync(target)
+		return
 	.undo(cut)
+
+# os 2 PCs combinaram o tick (DuoNet.resync); jogada gravada depois dele nao vale mais
+func duo_resync(target):
+	for seat in duo_f:
+		for t in ReplayManager.frames[seat].keys():
+			if t > target:
+				ReplayManager.frames[seat].erase(t)
+	Network.resim_target_tick = target
+	.undo(false)
 
 func _duo_best(a, b):
 	return a if duo_f[a].hp >= duo_f[b].hp else b

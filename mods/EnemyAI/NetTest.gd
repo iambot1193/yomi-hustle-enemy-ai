@@ -37,7 +37,7 @@ func _wait(what, obj, method, args = []):
 	var t0 = OS.get_ticks_msec()
 	yield(get_tree(), "idle_frame") # sempre devolve um yield, senao o "completed" de quem chama quebra
 	while not obj.callv(method, args):
-		if OS.get_ticks_msec() - t0 > 60000:
+		if OS.get_ticks_msec() - t0 > 120000:
 			_ev({"ev": "net_timeout", "step": what})
 			get_tree().quit(5)
 			yield(get_tree().create_timer(5.0), "timeout")
@@ -80,8 +80,12 @@ func _menu_ready():
 func _set_mode():
 	var m = _menu()
 	if cfg.opts.has("net_duo"):
-		if not m.on:
+		# opts.net_modes: 1 = 2v2, 0 = 1v1, por rodada (trocar de modo na revanche)
+		var want = int(cfg.opts.get("net_modes", [1, 1, 1, 1])[_round - 1]) == 1
+		if m.on != want:
 			m._toggle()
+		if not want:
+			return
 		for i in [0, 1]:
 			var list = [m._ally, m._foe][i]
 			m._fill(list)
@@ -184,7 +188,10 @@ func _act():
 	var a = cfg.opts.get("net_act")
 	if _acted or a == null or a.who != cfg.opts.net or _last_tick < int(a.at) or not Network.turn_synced:
 		return
-	_acted = true
+	_acted = int(a.get("n", 1)) <= 1
+	if not _acted: # repete 40 ticks depois
+		a.n = int(a.n) - 1
+		a.at = _last_tick + 40
 	_ev({"ev": "net_act", "do": a["do"], "t": _last_tick})
 	match a["do"]:
 		"forfeit":
@@ -193,6 +200,10 @@ func _act():
 			_ui()._on_SoftlockResetButton_pressed()
 		"quit":
 			_ui()._on_quit_button_pressed()
+		"emote":
+			Network.rpc_("player_emote", [Network.player_id, "/em oi"])
+			yield(get_tree().create_timer(1.0), "timeout")
+			_ev({"ev": "net_text", "emotes": ReplayManager.frames.emotes, "sem_conquista": _game.is_in_replay})
 		"kill":
 			OS.kill(OS.get_process_id())
 

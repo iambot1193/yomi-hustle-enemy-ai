@@ -14,6 +14,14 @@ var _held = null # jogada do host travada antes de os bots acabarem
 
 func _ready():
 	mine = SEATS[Network.player_id]
+	if Network.undo:
+		Network.reset_action_inputs()
+		_born = 1
+		game.network_sync_tick = Network.resim_target_tick # quem avisa o tick e o _born_step
+	else: # luta nova: sobra de um ressincronizar que o outro largou no meio
+		for side in SEATS:
+			Network.player_name_colors.erase(RESYNC + side)
+			Network.player_name_colors.erase(BORN + side)
 	game.duo_human = mine
 	Network.player_objects[2] = game.duo_f[3]
 	for side in SEATS:
@@ -105,10 +113,90 @@ func _show_you():
 		for seat in gg.duo_f:
 			gg.duo_f[seat].you_label.visible = seat == mine
 
+# O jogo trata o lado 2 da rede como lutador 2, que aqui e um bot: o /em da pessoa saia nele e as
+# conquistas dele iam pra conta dela. (is_in_replay so serve pra isso e pra vida mostrada no lobby.)
+func _fix_side2():
+	var em = ReplayManager.frames.emotes
+	for t in em[2].keys():
+		var msg = em[2][t]
+		em[2].erase(t)
+		var bot = game.duo_f[2]
+		if is_instance_valid(bot.emote_tween):
+			bot.emote_tween.kill()
+		bot.set_emote_visible(0.0)
+		game.duo_f[3].emote(msg)
+	if Network.player_id == 2:
+		game.is_in_replay = true
+
+# Botao de ressincronizar. O jogo faz cada PC escolher sozinho o tick pra onde voltar; com atraso de rede, uma
+# jogada chega no meio, cada um volta pra um tick e a luta trava. Aqui: 1) para de enviar e manda o meu tick;
+# 2) com o tick do outro na mao, avisa "ok"; 3) com o "ok" do outro (nada dele mais vem no caminho), refaz a luta.
+const RESYNC = 102 # mesmo canal do aperto de mao do DuoMenu, lados 103 e 104
+var _rs = null
+
+func resync(target):
+	if _rs == null:
+		_rs = {"at": target, "ok": false, "ms": OS.get_ticks_msec()}
+		_held = null
+		Network.rpc_("sync_name_color", [RESYNC + Network.player_id, {"at": target}])
+
+# Luta refeita: a vez so abre depois que os 2 PCs dizem que a deles ja nasceu. Antes disso o aviso de tick ou a
+# jogada do mais rapido chegava enquanto o outro ainda refazia, se perdia, e a luta parava.
+const BORN = 104 # lados 105 e 106
+var _born = 0 # 1 = refazendo, 2 = avisei, 0 = normal
+
+func _born_step():
+	if ReplayManager.resimulating or ReplayManager.playback or not (game.p1_turn and game.p2_turn):
+		return
+	if _born == 1:
+		_born = 2
+		Network.rpc_("sync_name_color", [BORN + Network.player_id, {"at": game.current_tick}])
+	var key = BORN + 3 - Network.player_id
+	if Network.player_name_colors.get(key) is Dictionary:
+		Network.player_name_colors.erase(key)
+		_born = 0
+		Network.rpc_("end_turn_simulation", [game.current_tick, Network.player_id])
+
+func _resync_step():
+	if _rs.get("done"): # luta velha, esperando a nova nascer
+		return
+	if not Network.commit_sent: # tranca o envio; reveal_sent evita mandar uma revelacao vazia
+		Network.commit_sent = true
+		Network.reveal_sent = true
+	var key = RESYNC + 3 - Network.player_id
+	var peer = Network.player_name_colors.get(key)
+	var late = OS.get_ticks_msec() - _rs.ms > 15000
+	if peer is Dictionary and not _rs.ok:
+		_rs.ok = true
+		Network.rpc_("sync_name_color", [RESYNC + Network.player_id, {"at": _rs.at, "ok": true}])
+	if not late and not (peer is Dictionary and peer.get("ok")):
+		return
+	var target = _rs.at
+	if peer is Dictionary and peer.get("at") is int:
+		target = int(min(target, peer.at))
+	Network.player_name_colors.erase(key)
+	_rs.done = true
+	Network.reset_action_inputs()
+	# continua trancado ate a luta nova nascer (_ready): jogada travada nessa fresta chegava no outro PC como
+	# se fosse da luta nova, e ela parava ou caia
+	Network.commit_sent = true
+	Network.reveal_sent = true
+	# sem isto a vez abria com o tick antigo do outro
+	Network.ticks = {1: null, 2: null}
+	Network.turn_synced = false
+	Network.can_open_action_buttons = false
+	game.duo_resync(target)
+
 func _process(_delta):
+	if _rs != null:
+		_resync_step()
+		return
+	if _born > 0:
+		_born_step()
 	if ReplayManager.playback or game.game_finished or not Network.multiplayer_active:
 		return
 	_show_you()
+	_fix_side2()
 	if game.duo_f[mine].hp <= 0:
 		var panel = Network.action_button_panels.get(Network.player_id)
 		if is_instance_valid(panel):
