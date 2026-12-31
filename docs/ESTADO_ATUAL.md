@@ -4730,7 +4730,7 @@ O build 211 passou 48 resyncs e ainda caia: resync raro no teste (a cada 40 tick
 Pilha do dump: `dump_gdstack.py` precisa do pacote `minidump` (venv a parte). Com procdump ligado, 2 de 16 pares ficaram presos no boot, antes do mod.
 1.2.2 publicada 2026-12-30 23:38 (conferida: tamanho, descricao, notas). Falta testar o resync pela Steam com 2 contas.
 
-## §105 Fechamento da 1.2.2 e resposta ao dev de mod (2026-12-31, build `213-resync`, commit `7146c4e` em `feat/2v2`, sem push)
+## §105 Fechamento da 1.2.2 e resposta ao dev de mod (2026-12-31, build `213-resync`, commit `7146c4e` em `feat/2v2`, enviada ao GitHub em 2026-12-31)
 **Publicado em 2026-12-30:** 1.2.0, 1.2.1 (16:59) e 1.2.2 (23:38), item 3853844733.
 
 **As 3 criticas do dev de mod, conferidas no codigo da 1.2.2:**
@@ -4751,7 +4751,7 @@ Filas: `queue_net_resync_*.json`; como rodar: `tools/README.md`, "Online 2v2 tes
 **Ponto de parada, o que falta:**
 1. Ensaio pela Steam com 2 contas: marca "2v2" verde na sala, luta curta, resync uma vez. Nunca feito.
 2. Apagar `override.cfg` da pasta do jogo quando o usuario terminar os testes (liga `flush_stdout_on_print`, criado por nos).
-3. Push de `feat/2v2` e juntar na `main`: so com o usuario mandando.
+3. Juntar `feat/2v2` na `main` (a branch ja esta no GitHub): so com o usuario mandando.
 4. Assistir a um 2v2 sem o mod: provavelmente mostra uma luta errada. Nao testado.
 5. Sem causa conhecida: 1 queda 2v2 offline (Mutant x Wizard, tick 980), 2 no 2v2 Boss, jogo preso no boot (2 de 16 pares com procdump). Nenhuma repetiu depois.
 Ideias guardadas: reviver aliado, 2 contra 1 Boss. Voltar versao: `%APPDATA%/YourOnlyMoveIsHUSTLE/modupload_backup_1.2.1`.
