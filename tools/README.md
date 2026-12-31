@@ -388,6 +388,26 @@ without any behavior change: when that happens, point the test at the new name i
 
 ---
 
+## Online 2v2 tests (two games on one PC)
+
+`NetTest.gd` opens the direct-connection lobby, picks the fighters and plays both people by itself. Test on a copy of
+the game, so the installed one stays untouched (the copy also takes the non-script files from the installed mod zip):
+
+```
+python tools/batch/stage.py <copy>
+YOMI_GAME_DIR=<copy> python tools/batch/run_batch.py tools/batch/queues/queue_net_resync_normal.json --jobs 2 --procdump never --concurrent
+python tools/analysis/net_report.py <run folder>
+```
+
+- One queue = one pair, host and join, on the same `net_port`. Two pairs at once need two ports and a start a few
+  seconds apart: run folders are named by the second, and a collision stops the second run.
+- `net_act` `{who, at, do, n, gap}`: what a person does mid-fight (`resync`, `forfeit`, `quit`, `emote`, `kill`),
+  repeated `n` times every `gap` ticks. For resync use `gap: 1`; rare resyncs hide the crash.
+- `net_click`: a menu click on every frame, to catch clicks still pending when the fight is rebuilt.
+- `net_friend`: `"none"` (friend without the mod, simulated) or `"old"` (another version). The match must become a normal 1v1.
+- A `net_stuck` event means 8 s without a new tick. Right after the other side's `net_end` it is only the time limit.
+- After a side's `net_end` it stops recording, so a resync next to the limit can show false differences.
+
 ## Before publishing to the Workshop
 
 1. `python tools/tests/test_vanilla_api.py`, `python tools/tests/test_clientside.py` and the full test suite

@@ -4729,3 +4729,29 @@ Correcao em `DuoNet`: `_shut_panels` fecha os da tela e para o `_process` de tod
 O build 211 passou 48 resyncs e ainda caia: resync raro no teste (a cada 40 ticks) nao prova nada, usar `gap` baixo e `net_click`.
 Pilha do dump: `dump_gdstack.py` precisa do pacote `minidump` (venv a parte). Com procdump ligado, 2 de 16 pares ficaram presos no boot, antes do mod.
 1.2.2 publicada 2026-12-30 23:38 (conferida: tamanho, descricao, notas). Falta testar o resync pela Steam com 2 contas.
+
+## §105 Fechamento da 1.2.2 e resposta ao dev de mod (2026-12-31, build `213-resync`, commit `7146c4e` em `feat/2v2`, sem push)
+**Publicado em 2026-12-30:** 1.2.0, 1.2.1 (16:59) e 1.2.2 (23:38), item 3853844733.
+
+**As 3 criticas do dev de mod, conferidas no codigo da 1.2.2:**
+| Critica | 1.1.0 | 1.2.2 |
+|---|---|---|
+| Log em pasta que nao existe | gravava em `D:/dev/...` em toda partida | nenhum caminho fixo; log de dev so com `YOMI_DEV_DIR` ou `user://enemyai_dev.flag` |
+| `._ready()` / `._process()` do base 2x | sim | zero chamadas |
+| Muda o jogo online | sim | 1v1: IA e mudancas na luta desligadas, para quem joga e assiste. **2v2 online muda a luta nos 2 PCs, de proposito**, so com a mesma versao nos dois |
+
+- O `_metadata` continua `client_side: true`: certo pro 1v1, nao pro 2v2. O mod ainda estende `game.gd`; fora do 2v2 `Duo.gd` repassa pro jogo.
+- `test_clientside.py` nao foi rodado antes da 1.2.2 e dava alarme falso (`set:\n` num texto do `DuoMenu.gd` parecia caminho `X:\`). Regra ajustada:
+  a letra do disco nao pode ter outra letra antes. Roda OK no codigo publicado.
+
+**Bateria da 1.2.2 (arquivo final):** 6 lutas 2v2 online com resync, 2v2 online com revanche e amigo com outra versao (virou 1v1): 0 diferencas entre
+os PCs; 3 replays iguais; 3 lutas 1v1 offline ok. Os 180 resyncs com `gap: 1` foram em 7 lutas, no mesmo codigo antes de empacotar.
+Filas: `queue_net_resync_*.json`; como rodar: `tools/README.md`, "Online 2v2 tests".
+
+**Ponto de parada, o que falta:**
+1. Ensaio pela Steam com 2 contas: marca "2v2" verde na sala, luta curta, resync uma vez. Nunca feito.
+2. Apagar `override.cfg` da pasta do jogo quando o usuario terminar os testes (liga `flush_stdout_on_print`, criado por nos).
+3. Push de `feat/2v2` e juntar na `main`: so com o usuario mandando.
+4. Assistir a um 2v2 sem o mod: provavelmente mostra uma luta errada. Nao testado.
+5. Sem causa conhecida: 1 queda 2v2 offline (Mutant x Wizard, tick 980), 2 no 2v2 Boss, jogo preso no boot (2 de 16 pares com procdump). Nenhuma repetiu depois.
+Ideias guardadas: reviver aliado, 2 contra 1 Boss. Voltar versao: `%APPDATA%/YourOnlyMoveIsHUSTLE/modupload_backup_1.2.1`.

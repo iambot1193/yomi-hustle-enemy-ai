@@ -1,0 +1,69 @@
+{
+ "repeat": 1,
+ "matches": [
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "net_duo": [
+    "Robot",
+    "Wizard"
+   ],
+   "net_level": 0,
+   "human_ms": 300,
+   "net_limit_ms": 110000,
+   "variant": "resync_normal-host",
+   "net": "host",
+   "seed": 54001,
+   "net_port": 52460,
+   "match_data": {
+    "game_length": 1500
+   },
+   "net_rounds": 1,
+   "net_modes": [
+    1
+   ],
+   "next_turn": false,
+   "duo_big": false,
+   "net_act": {
+    "who": "host",
+    "at": 8,
+    "do": "resync",
+    "n": 60,
+    "gap": 1
+   },
+   "net_click": false
+  },
+  {
+   "p1": "Ninja",
+   "p2": "Cowboy",
+   "net_duo": [
+    "Robot",
+    "Wizard"
+   ],
+   "net_level": 0,
+   "human_ms": 300,
+   "net_limit_ms": 110000,
+   "variant": "resync_normal-join",
+   "net": "join",
+   "seed": 54001,
+   "net_port": 52460,
+   "match_data": {
+    "game_length": 1500
+   },
+   "net_rounds": 1,
+   "net_modes": [
+    1
+   ],
+   "next_turn": false,
+   "duo_big": false,
+   "net_act": {
+    "who": "host",
+    "at": 8,
+    "do": "resync",
+    "n": 60,
+    "gap": 1
+   },
+   "net_click": false
+  }
+ ]
+}

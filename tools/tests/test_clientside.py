@@ -59,7 +59,7 @@ def main():
         assert x in on, "_ai_online sem " + x
     # nenhum caminho absoluto dentro do mod
     for gd in (MODS / "EnemyAI").glob("*.gd"):
-        assert not re.search(r"[A-Za-z]:[/\\\\](?!/)", code(gd.read_text(encoding="utf-8"))), gd.name + " com caminho absoluto"
+        assert not re.search(r"(?<![A-Za-z])[A-Za-z]:[/\\\\](?!/)", code(gd.read_text(encoding="utf-8"))), gd.name + " com caminho absoluto"
     print("test_clientside: OK")
 
 

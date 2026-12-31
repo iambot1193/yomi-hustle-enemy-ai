@@ -2,7 +2,7 @@
 
 > **Fork do [General AI - ALL CHARACTERS OPPONENT](https://steamcommunity.com/sharedfiles/filedetails/?id=3577160476), de AxNoodle.** A ideia e a base são dele: carregamento pelo ModLoader, partida fantasma para simular e a avaliação de golpes original, que continua dentro deste mod. Começou como um estudo de como a IA dele funciona, porque no meu PC as decisões travavam o jogo por vários segundos. Ver [Créditos](#créditos) e [o que mudou](#o-que-mudou-em-relação-ao-original).
 >
-> *English: fork of AxNoodle's General AI. The base (ModLoader setup, ghost-match simulation, original move scoring) is theirs. This fork focuses on a per-decision time limit, a payoff-matrix engine, escape DI and modded character support. Against the original engine in mirror matches, the engine behind Medium, Hard and Boss wins 72% of 123 matches in this repository (build 182, no deliberate mistakes); the Workshop version (1.1.1, build 190) includes those fixes.*
+> *English: fork of AxNoodle's General AI. The base (ModLoader setup, ghost-match simulation, original move scoring) is theirs. This fork focuses on a per-decision time limit, a payoff-matrix engine, escape DI and modded character support. Against the original engine in mirror matches, the engine behind Medium, Hard and Boss wins 72% of 123 matches in this repository (build 182, no deliberate mistakes); the Workshop version (1.2.2, build 213) includes those fixes. Since 1.2.0 it also has a 2v2 mode, offline and online.*
 
 Mod para o jogo de luta por turnos simultâneos [Your Only Move Is HUSTLE](https://store.steampowered.com/app/2212330/) (Godot 3.5). Uma IA controla um dos lados contra você e funciona com qualquer personagem, inclusive os de mod: ela lê os botões de golpe do próprio jogo e não tem nada escrito por personagem.
 
@@ -107,10 +107,18 @@ O resto do menu a IA simulou e preferiu outro golpe. Golpes "cegos" (simulados s
 mods/EnemyAI/          o mod (GDScript)
   AIController.gd      motor de decisão: simulação, fases 1 e 2, matriz, extensão, dificuldade
   game.gd              extensão do game.gd do jogo: cria a IA, cópia rápida da partida para a simulação
+  Duo.gd               2v2: a luta com 3 a 6 lutadores (extensão do game.gd)
+  DuoMenu.gd           2v2: botão Teams, cartões BOT / PLAYER, times, Big bots, conferência de versão online
+  DuoHud.gd            2v2: barras de vida, abas por par, placas dos bots
+  DuoMoves.gd          2v2: lista (só leitura) dos golpes que um bot pode usar
+  DuoNet.gd            2v2 online: o host pensa pelos bots, e o resync
+  DuoLobby.gd          marca "2v2" / "old" ao lado do nome na sala da Steam
+  PreviewTurn.gd       opção "one turn": a prévia para na próxima escolha
+  NetTest.gd           partida online automática (só nos testes)
   ModMain.gd           registro do mod e partida automática para os testes em lote
   ModOptions.gd        menu: quem a IA controla e a dificuldade
   Observer.gd          registro por turno (só nos testes em lote)
-mods/EnemyLocalCoop/   variante 2v1 / 2v2 (experimental, precisa do mod MultiHustle)
+mods/EnemyLocalCoop/   variante antiga 2v1 / 2v2 (parada, precisava do mod MultiHustle)
 tools/                ferramentas de desenvolvimento, fora do mod publicado (mapa em tools/README.md)
   build/               deploy.ps1 (confere a sintaxe, tira o BOM e empacota o zip do mod)
   batch/               testes em lote sem interface: run_batch.py, sweep.py (golpe por golpe), queues/
@@ -119,14 +127,20 @@ tools/                ferramentas de desenvolvimento, fora do mod publicado (map
   tests/               testes Python da lógica
   media/               record.py (grava partida ou replay em GIF/MP4) e charts.py (gráficos e diagrama SVG)
 docs/index.html        página que toca o vídeo (GitHub Pages)
-docs/ESTADO_ATUAL.md   diário técnico completo (em português, §103 é o mais recente)
+docs/ESTADO_ATUAL.md   diário técnico completo (em português, §105 é o mais recente)
 ```
 
-## Variante 2v1 / 2v2
+## Modo 2v2
 
-`mods/EnemyLocalCoop` coloca dois humanos contra uma ou duas IAs, em cima do mod MultiHustle (experimental; o MultiHustle está desligado nesta máquina).
+Desde a 1.2.0, dentro do próprio mod e sem o MultiHustle. Ainda em teste.
 
-![2v2 local: dois humanos contra duas IAs](assets/novoui.PNG)
+- **Offline:** botão **Teams** no topo da tela de personagem. Até 6 lutadores, times azul e vermelho em qualquer divisão (2x2, 1x3, 1x5, 3x3), cada um BOT ou PLAYER. Um amigo pode jogar no mesmo PC, como aliado ou rival. **Big bots** dá 2x de vida e de tamanho aos bots.
+- **Online:** duas pessoas contra dois bots. Só o host calcula os bots. Liga apenas se os dois tiverem a mesma versão do mod; senão, a partida é um 1v1 normal.
+- **O 2v2 online não é client-side:** ele muda a luta nos dois PCs. O mod segue marcado como client-side por causa do 1v1, em que a IA e as mudanças na luta ficam desligadas online, para quem joga e para quem assiste.
+
+**Limites conhecidos:** testado online só com dois jogos no mesmo PC, não pela Steam com duas contas. Quem assistir a um 2v2 sem o mod provavelmente vê uma luta errada (não testado).
+
+`mods/EnemyLocalCoop` é a tentativa antiga, em cima do MultiHustle; está parada.
 
 ## Testes em lote
 
@@ -156,7 +170,8 @@ Os relatórios ficam em `tools/analysis/`. Uma lição medida aqui: braços de 2
 - **Toda diferença entre a cópia fantasma e o jogo real cega a IA.** Variável que só o `copy_to` do personagem copia, nó criado com `call_deferred`, `data` com formato diferente do painel: cada um apareceu como golpe que "nunca dá dano" ou como crash só na simulação. **Quarenta e um casos já consertados** (Stand do Diavolo, som criado com atraso, formato do `data` do Delta, bonecos velhos do Alonso, super cobrado duas vezes, Wizard que flutuava em toda simulação depois da primeira...), listados em `docs/ESTADO_ATUAL.md` §89.4, §97.6 e §98. O ghost é reaproveitado entre simulações para não travar o jogo, então tudo que o `copy_to` não leva fica velho nele. E o contrário também: golpe de mod escreve em `Global.current_game`, que é a partida real mesmo dentro da simulação (um golpe do Beast somava 3,3 s ao relógio cada vez que a IA pensava nele).
 - **O jogo desliga os mods sozinho depois de uma abertura interrompida** (`modded.json`: `lastLaunchOk`, depois `modsEnabled: false`). Matar um lote no meio fazia todo lote seguinte travar sem mods; o rodador agora regrava o arquivo antes e durante cada abertura, para uma parada no meio também não deixar o jogo do dono do PC sem mods.
 
-- **Godot 3 já chama `_ready`, `_process` e `_physics_process` do script base.** Chamar `._ready()` numa extensão roda o do jogo duas vezes. A versão 1.1.0 fazia isso, gravava log numa pasta de desenvolvimento (`D:/dev/...`) e mexia na partida online. Corrigido na 1.1.1, publicada em 2026-12-29 (apontado por um dev de mod), com `tools/tests/test_clientside.py` para não voltar.
+- **Godot 3 já chama `_ready`, `_process` e `_physics_process` do script base.** Chamar `._ready()` numa extensão roda o do jogo duas vezes. A versão 1.1.0 fazia isso, gravava log numa pasta de desenvolvimento (`D:/dev/...`) e mexia na partida online. Corrigido na 1.1.1, publicada em 2026-12-29 (apontado por um dev de mod), com `tools/tests/test_clientside.py` para não voltar. A 1.1.2 desligou a IA também para quem assiste online e tirou os caminhos fixos do código.
+- **Lote verde sem provocar o defeito não prova nada.** A primeira correção do resync do 2v2 passou 48 ressincronizações e o jogo ainda fechava. O defeito só foi entendido com o dump e com um teste que pede resync quase a cada turno; a correção final passou 180.
 - **Teste automático também erra.** A varredura golpe por golpe (`tools/batch/sweep.py`) deu crash falso até passar posição como inteiro, montar o painel do golpe como a IA monta e testar só golpe visível no menu. Um personagem vanilla na lista serve de controle: se ele crasha, o problema é o teste.
 
 ## Instalar
@@ -171,7 +186,7 @@ Os relatórios ficam em `tools/analysis/`. Uma lição medida aqui: braços de 2
 
 ## Em desenvolvimento
 
-- **2v2 (próximo objetivo):** hoje o mod só funciona offline, em 1v1. O plano é usar o MultiHustle, de uGuardian, como base, se ele permitir; se não, procurar outro caminho para o 2v2. Nos dois casos: primeiro 2v2 offline com IAs, depois 2v2 online com 2 jogadores contra 2 bots.
+- **2v2:** ensaio pela Steam com duas contas, incluindo o resync. Ideias para depois: reviver o aliado e 2 contra 1 Boss.
 - **Brilho da jogada da IA:** fazer brilhar, no painel, os botões que a IA escolheu, antes da animação do turno. Há um protótipo no código (`game.gd`, `ai_reveal_arm`: aura colorida no personagem + letreiro com golpe, mira e DI), desligado e fora do menu.
 
 ## Créditos
