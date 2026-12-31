@@ -5,7 +5,9 @@ extends "res://game.gd"
 # O jogo so conhece p1 e p2. Aqui ha 4 lutadores (duo_f, assentos 1 a 4) e p1/p2 viram uma "visao":
 # a dupla que o codigo do jogo enxerga naquele instante. Cada conta de dupla (colisao, golpe) roda o
 # codigo original uma vez por dupla inimiga, em vez de uma copia nossa dele.
-# Times por paridade: 1 e 3 contra 2 e 4. O jogo ja calcula o inimigo de um objeto como (id % 2) + 1.
+# Times por paridade: 1, 3, 5 contra 2, 4, 6. O jogo ja calcula o inimigo de um objeto como (id % 2) + 1.
+# match_data.duo = nomes dos assentos 3, 4, 5...; "" = assento vazio. Assim 1x3 e ["", "B", "", "C"] (1 contra 2, 4 e 6).
+# match_data.duo_humans = assentos de pessoas neste PC (sem isso, so o de quem joga).
 # Sem match_data.duo toda funcao daqui so repassa: o 1v1 nao muda.
 # A sim comum da IA e uma dupla 1v1 (ela e o alvo). A sim de 4 (duo_copy_four) reconfere os finalistas.
 
@@ -21,15 +23,56 @@ var _duo_rest = null # so na previa: dupla que p1/p2 mostram entre os ticks
 var duo_names = {}
 var duo_net = null # DuoNet.gd: 2v2 online
 var _duo_think_combo = []
+var duo_options = {} # assento -> [ocupado, pode cancelar no acerto] na abertura do turno
 var duo_hud_pair = null # DuoHud: dupla que get_player(1) e (2) devolvem enquanto o HUD do jogo liga
 var _duo_friendly = false # conta de golpe entre aliados em andamento
 var _duo_bonus = {}       # assentos que ja ganharam o bonus de ultimo vivo
-const DUO_COLORS = {1: Color("5b93ff"), 3: Color("9cc4ff"), 2: Color("ff4f4f"), 4: Color("ff9a8c")}
+const DUO_COLORS = {1: Color("5b93ff"), 3: Color("9cc4ff"), 2: Color("ff4f4f"), 4: Color("ff9a8c"),
+		5: Color("c9d8ff"), 6: Color("ffc4b8")}
+var duo_panels = [1, 2] # assentos dos 2 menus de golpe da tela. Fora do padrao, a IA le paineis proprios
+
+# assento 7 em diante (5 contra 1): repete a ultima cor do time
+func duo_color(seat):
+	return DUO_COLORS.get(seat, DUO_COLORS[6 - seat % 2])
+
+func _duo_extra():
+	var out = []
+	for seat in duo_f:
+		if seat > 2:
+			out.append(seat)
+	return out
+
+func duo_side(seat):
+	var out = []
+	for s in duo_f:
+		if s % 2 == seat % 2:
+			out.append(s)
+	return out
+
+func duo_mates(seat):
+	var out = duo_side(seat)
+	out.erase(seat)
+	return out
+
+# Duplas [impar, par] que juntas cobrem todos: 2x2 = [1,2] [3,4]; 1x3 = [1,2] [1,4] [1,6].
+func duo_cover():
+	var a = duo_side(1)
+	var b = duo_side(2)
+	var out = []
+	for i in range(int(max(a.size(), b.size()))):
+		out.append([a[int(min(i, a.size() - 1))], b[int(min(i, b.size() - 1))]])
+	return out
+
+func _duo_panel_seats(md):
+	if md.get("duo_net"):
+		return [1, 3]
+	var people = md.get("duo_humans")
+	return people if people is Array and people.size() == 2 else [1, 2]
 
 func start_game(singleplayer, match_data):
 	if not is_ghost and Global.has_meta("ai_batch"):
 		var extra = Global.get_meta("ai_batch").get("opts", {}).get("duo")
-		if extra is Array and extra.size() == 2:
+		if extra is Array and not extra.empty():
 			match_data["duo"] = extra.duplicate()
 			match_data["duo_win"] = int(Global.get_meta("ai_batch").opts.get("duo_win", 0))
 			match_data["duo_ff"] = bool(Global.get_meta("ai_batch").opts.get("duo_ff", false))
@@ -38,12 +81,45 @@ func start_game(singleplayer, match_data):
 		match_data["duo_win"] = int(_ai_option("duo_win", 0))
 		match_data["duo_ff"] = bool(_ai_option("duo_friendly_fire", false))
 	var r = .start_game(singleplayer, match_data)
+	var bar = find_parent("Main")
+	if not is_ghost and bar != null:
+		preload("res://EnemyAI/PreviewTurn.gd").add_to(bar)
 	# ghost com duo no match_data = sim de 4 da IA ou previa do jogo; o de dupla vem sem (duo_ghost_data)
 	if match_data.get("duo") is Array:
 		var t0 = OS.get_ticks_msec()
 		_duo_start(match_data)
 		_duo_new_ms = OS.get_ticks_msec() - t0
+	for seat in match_data.get("duo_big", []):
+		var f = duo_f.get(seat) if duo else get_player(seat) # simulacao de dupla: assentos 1 e 2
+		if f != null:
+			_duo_grow(f)
 	return r
+
+# "Big bots": 2x de vida e de tamanho. Desenho, corpo, golpes e agarroes dobram juntos; projetil e distancia andada nao.
+func _duo_grow(f):
+	f.MAX_HEALTH *= 2
+	f.hp = f.MAX_HEALTH
+	f.trail_hp = f.MAX_HEALTH
+	f.scale = Vector2(2, 2)
+	for c in f.get_children():
+		if c is Control: # "Ready in 3f", "YOU": letra do tamanho normal
+			c.rect_pivot_offset = Vector2(c.rect_size.x / 2, c.rect_size.y)
+			c.rect_scale = Vector2(0.5, 0.5)
+	for side in f.default_hurtbox:
+		f.default_hurtbox[side] *= 2
+	_duo_grow_boxes(f)
+
+func _duo_grow_boxes(node):
+	for c in node.get_children():
+		if c is CollisionBox:
+			for side in ["x", "y", "width", "height", "to_x", "to_y"]: # to_*: golpe em linha (SweptHitbox)
+				if c.get(side) != null:
+					c.set(side, c.get(side) * 2)
+			var before = c.get("prev_state") # HurtboxState ja ligado guarda o corpo a devolver
+			if before is Dictionary:
+				for side in ["x", "y", "width", "height"]:
+					before[side] *= 2
+		_duo_grow_boxes(c)
 
 func _duo_start(md):
 	duo_f = {1: p1, 2: p2}
@@ -52,9 +128,12 @@ func _duo_start(md):
 	var main = find_parent("Main")
 	for d in [md, main.get("match_data") if main else null]:
 		if d is Dictionary and d.get("selected_characters") is Dictionary:
-			for seat in [3, 4]:
-				d.selected_characters[seat] = {"name": md.duo[seat - 3]}
-	for seat in [3, 4]:
+			for i in range(md.duo.size()):
+				if md.duo[i] != "":
+					d.selected_characters[i + 3] = {"name": md.duo[i]}
+	for seat in range(3, md.duo.size() + 3):
+		if md.duo[seat - 3] == "":
+			continue
 		var path = Global.character_path(md.duo[seat - 3])
 		var scene = load(path) if path != "" else null
 		if scene == null:
@@ -62,7 +141,7 @@ func _duo_start(md):
 			duo_f = {}
 			return
 		duo_f[seat] = scene.instance()
-	for seat in [3, 4]:
+	for seat in _duo_extra():
 		_duo_add(seat, md)
 	for seat in duo_f:
 		duo_f[seat].objs_map = objs_map
@@ -73,10 +152,14 @@ func _duo_start(md):
 		duo_f[seat].update_facing()
 		duo_f[seat].update_data()
 	show_state()
+	duo_panels = _duo_panel_seats(md)
 	if is_ghost:
 		if not duo_four:
+			if duo_panels != [1, 2]: # Main poe a jogada de cada menu em get_player(1) e (2), neste mesmo quadro
+				duo_hud_pair = duo_panels
+				call_deferred("set", "duo_hud_pair", null)
 			for seat in duo_f:
-				duo_f[seat].set_color(DUO_COLORS[seat])
+				duo_f[seat].set_color(duo_color(seat))
 		return
 	_duo_dress(md)
 	# resimulating: partida refeita pelo botao de ressincronizar; ela continua ao vivo depois. A marca do jogo pra
@@ -87,22 +170,28 @@ func _duo_start(md):
 		Network.auto = true
 	if Network.multiplayer_active and md.get("duo_net") and (not ReplayManager.playback or again):
 		# Main liga os paineis e as barras logo depois, no mesmo quadro: o lado 2 da rede e o lutador 3
-		duo_hud_pair = [1, 3]
+		duo_hud_pair = duo_panels
 		call_deferred("set", "duo_hud_pair", null)
 		duo_net = preload("res://EnemyAI/DuoNet.gd").new()
 		duo_net.game = self
 		add_child(duo_net)
-	print("EnemyAI 2v2: 4 lutadores")
+	elif duo_panels != [1, 2]:
+		duo_hud_pair = duo_panels
+		call_deferred("set", "duo_hud_pair", null)
+	print("EnemyAI 2v2: ", duo_f.size(), " lutadores")
 
 # Cor do time, marca na cabeca e HUD.
 func _duo_dress(md):
-	duo_names = {1: md.selected_characters[1]["name"], 2: md.selected_characters[2]["name"], 3: md.duo[0], 4: md.duo[1]}
+	duo_names = {1: md.selected_characters[1]["name"], 2: md.selected_characters[2]["name"]}
+	for seat in _duo_extra():
+		duo_names[seat] = md.duo[seat - 3]
 	var opts = Global.get_meta("ai_batch").get("opts", {}) if Global.has_meta("ai_batch") else {}
 	for seat in duo_f:
-		duo_f[seat].set_color(DUO_COLORS[seat])
+		duo_f[seat].set_color(duo_color(seat))
 		var icon = preload("res://EnemyAI/DuoIcon.gd").new()
 		icon.fighter = duo_f[seat]
 		icon.seat = seat
+		icon.game = self
 		duo_f[seat].add_child(icon)
 	var m = find_parent("Main")
 	var layer = m.get_node_or_null("%HudLayer") if m else null
@@ -110,9 +199,32 @@ func _duo_dress(md):
 		var h = preload("res://EnemyAI/DuoHud.gd").new()
 		h.game = self
 		h.hud = layer
+		camera_zoom = float(opts.get("zoom", camera_zoom)) # lote: no lugar da roda do mouse
 		if opts.get("hud_flip"):
 			h._flip_ms = OS.get_ticks_msec() + 5000
 		layer.add_child(h)
+
+# Numero mostrado na tela: o do cartao no menu. Sem isso (online, replay antigo), a ordem dos assentos.
+func duo_number(seat):
+	var numbers = match_data.get("duo_numbers")
+	if numbers is Dictionary and numbers.has(seat):
+		return numbers[seat]
+	var seats = duo_f.keys()
+	seats.sort()
+	return seats.find(seat) + 1
+
+# Quem ja deu Lock In nesta vez: true = pronto, false = falta, null = nao joga agora (ou nao da pra saber).
+# Online a jogada do outro so chega quando os dois travam; antes vem so o aviso (Network.turns_ready).
+func duo_ready(seat):
+	var f = duo_f[seat]
+	if f.hp <= 0 or game_finished or ReplayManager.playback or not is_waiting_on_player():
+		return null
+	var done = f.queued_action != null
+	if duo_net != null and seat % 2 == 1:
+		done = done or Network.turns_ready.get(1 if seat == 1 else 2, false) or (seat == duo_net.mine and duo_net.waiting())
+	elif duo_net != null and not Network.is_host():
+		return true if Network.turns_ready.get(1, false) else null # so o PC do host sabe dos bots
+	return true if done else false if f.state_interruptable else null
 
 func _duo_add(seat, md):
 	var f = duo_f[seat]
@@ -153,9 +265,10 @@ func _duo_add(seat, md):
 	connect_signals(f)
 	objs_map["P" + str(seat)] = f
 	f.objs_map = objs_map
-	var mate = duo_f[seat - 2]
-	f.set_pos(mate.get_pos().x + (-60 if seat == 3 else 60), mate.get_pos().y)
-	f.set_facing(1 if seat == 3 else -1)
+	var first = duo_f[2 - seat % 2]
+	var step = 60 * ((seat - 1) / 2)
+	f.set_pos(first.get_pos().x + (-step if seat % 2 == 1 else step), first.get_pos().y)
+	f.set_facing(1 if seat % 2 == 1 else -1)
 
 # --- quem enfrenta quem -------------------------------------------------------
 
@@ -192,7 +305,7 @@ func _duo_nearest():
 			continue
 		var best = 0
 		var best_d = 0
-		for foe in ([2, 4] if seat % 2 == 1 else [1, 3]):
+		for foe in duo_side(seat + 1):
 			if not _duo_alive(foe):
 				continue
 			var a = duo_f[seat].get_pos()
@@ -208,10 +321,10 @@ func _duo_nearest():
 # Alvo = distancia menos vantagens, em pixels. So le estado que o replay tambem tem no tick da jogada.
 # ponytail: pesos no olho; medir se a escolha de alvo virar problema.
 func _duo_target_bonus(seat, foe):
-	var mate = seat + 2 if seat < 3 else seat - 2
 	var f = duo_f[foe]
 	var bonus = 0
-	if f.combo_count > 0 and duo_opp.get(foe) == mate and _duo_alive(mate):
+	var prey = duo_opp.get(foe, seat)
+	if f.combo_count > 0 and prey != seat and _duo_alive(prey):
 		bonus += 1000 # socorro: ele esta combando o aliado
 	if f.current_state().is_hurt_state:
 		bonus += 120 # indefeso: chance maior de acertar
@@ -266,7 +379,12 @@ func tick():
 		if not _duo_alive(seat):
 			f.game_over = true
 			f.state_interruptable = false
-			_duo_last_stand(seat + 2 if seat < 3 else seat - 2)
+			var left = []
+			for s in duo_side(seat):
+				if _duo_alive(s):
+					left.append(s)
+			if left.size() == 1:
+				_duo_last_stand(left[0])
 			continue
 		if (f.state_interruptable or f.dummy_interruptable) and not f.busy_interrupt:
 			for foe in duo_f:
@@ -290,17 +408,23 @@ func _duo_last_stand(seat):
 func resolve_same_x_coordinate():
 	if not duo:
 		return .resolve_same_x_coordinate()
-	for seat in [3, 4]:
+	for seat in _duo_extra():
 		duo_f[seat].current_tick = current_tick
 		duo_f[seat].lowest_tick = -1
-	duo_view(3, 4)
-	var order = resolve_port_priority()
-	for f in order:
-		f.tick_before()
-	for f in order:
-		f.update_advantage()
-	for f in order:
-		f.tick()
+	var done = [1, 2]
+	for pair in duo_cover():
+		duo_view(pair[0], pair[1])
+		var order = []
+		for f in resolve_port_priority():
+			if not f.id in done:
+				order.append(f)
+				done.append(f.id)
+		for f in order:
+			f.tick_before()
+		for f in order:
+			f.update_advantage()
+		for f in order:
+			f.tick()
 	for pair in _duo_pairs():
 		duo_view(pair[0], pair[1])
 		.resolve_same_x_coordinate()
@@ -308,8 +432,8 @@ func resolve_same_x_coordinate():
 
 func _duo_pairs():
 	var out = []
-	for a in [1, 3]:
-		for b in [2, 4]:
+	for a in duo_side(1):
+		for b in duo_side(2):
 			if _duo_alive(a) and _duo_alive(b):
 				out.append([a, b])
 	return out
@@ -349,9 +473,10 @@ func apply_hitboxes(players):
 				all.append(o)
 		_duo_apply_opp()
 	if match_data.get("duo_ff", false):
-		for pair in [[1, 3], [2, 4]]:
-			if _duo_alive(pair[0]) and _duo_alive(pair[1]):
-				_duo_friendly_hits(pair, all)
+		for a in duo_f:
+			for b in duo_mates(a):
+				if a < b and _duo_alive(a) and _duo_alive(b):
+					_duo_friendly_hits([a, b], all)
 	active_objects = all
 	duo_view(1, 2)
 	_duo_busy = [p1.busy_interrupt, p2.busy_interrupt]
@@ -404,10 +529,13 @@ func get_colliding_hitbox(hitboxes, hurtbox):
 const COMBO_SHARED = ["combo_count", "hitstun_decay_combo_count", "combo_proration", "combo_proration_set"]
 
 func _duo_share_combo(x, victim):
-	var mate = x.id + 2 if x.id < 3 else x.id - 2
-	if not _duo_alive(mate) or duo_opp.get(mate) != victim.id or not victim.current_state().is_hurt_state:
+	if not victim.current_state().is_hurt_state:
 		return null
-	if duo_f[mate].combo_count <= x.combo_count:
+	var mate = x.id
+	for s in duo_mates(x.id):
+		if _duo_alive(s) and duo_opp.get(s) == victim.id and duo_f[s].combo_count > duo_f[mate].combo_count:
+			mate = s
+	if mate == x.id:
 		return null
 	var own = {}
 	for k in COMBO_SHARED:
@@ -453,7 +581,7 @@ func _duo_pair_hits(a, b, players):
 func show_state():
 	.show_state()
 	if duo:
-		for seat in [3, 4]:
+		for seat in _duo_extra():
 			duo_f[seat].position = duo_f[seat].get_pos_visual()
 			duo_f[seat].update()
 
@@ -474,8 +602,12 @@ func process_tick():
 	if duo and super_freeze_ticks <= 0 and not ReplayManager.playback and is_waiting_on_player() and not p1_turn and not p2_turn:
 		_duo_nearest()
 		_duo_lock_turn()
+		for seat in duo_f: # antes de alguem escolher: Lock In apaga estas marcas (lista de golpes do bot, DuoMoves)
+			var f = duo_f[seat]
+			var busy = not f.state_interruptable and not (f.current_state().interruptible_on_opponent_turn or f.feinting or negative_on_hit(f))
+			duo_options[seat] = [busy, f.state_hit_cancellable]
 		var free = p1.state_interruptable or p2.state_interruptable
-		for seat in ([3, 4] if free else [1, 3, 4]):
+		for seat in (_duo_extra() if free else [1] + _duo_extra()):
 			var f = duo_f[seat]
 			if not _duo_alive(seat):
 				continue
@@ -556,10 +688,21 @@ func duo_resync(target):
 	Network.resim_target_tick = target
 	.undo(false)
 
-func _duo_best(a, b):
-	return a if duo_f[a].hp >= duo_f[b].hp else b
+# assento com mais vida (ou menos) do time
+func _duo_best(side, least = false):
+	var best = 0
+	for s in duo_side(side):
+		if best == 0 or (duo_f[s].hp < duo_f[best].hp if least else duo_f[s].hp > duo_f[best].hp):
+			best = s
+	return best
 
-# Regra "First knockout wins" (match_data.duo_win = 1); 0 = derrotar os dois.
+func _duo_side_hp(side):
+	var sum = 0
+	for s in duo_side(side):
+		sum += Utils.int_max(duo_f[s].hp, 0)
+	return sum
+
+# Regra "First knockout wins" (match_data.duo_win = 1); 0 = derrotar o time todo.
 func _duo_first_ko():
 	return int(match_data.get("duo_win", 0)) == 1
 
@@ -574,27 +717,32 @@ func should_game_end():
 		return .should_game_end()
 	if _duo_first_ko() and _duo_any_dead():
 		return true
-	return current_tick > time or not (_duo_alive(1) or _duo_alive(3)) or not (_duo_alive(2) or _duo_alive(4))
+	return current_tick > time or _duo_side_hp(1) <= 0 or _duo_side_hp(2) <= 0
 
 func end_game():
 	if not duo or game_finished:
 		return .end_game()
-	print("EnemyAI 2v2 fim: tick ", current_tick, " hp ", [duo_f[1].hp, duo_f[2].hp, duo_f[3].hp, duo_f[4].hp])
-	_ai_batch_ev({"ev": "duo_end", "t": current_tick, "hp": [duo_f[1].hp, duo_f[2].hp, duo_f[3].hp, duo_f[4].hp]})
+	var left = []
+	for seat in duo_f:
+		left.append(duo_f[seat].hp)
+	print("EnemyAI 2v2 fim: tick ", current_tick, " hp ", left)
+	_ai_batch_ev({"ev": "duo_end", "t": current_tick, "hp": left, "seats": duo_f.keys()})
 	# Game.end_game da a vitoria a quem tem mais vida entre p1 e p2. No primeiro nocaute quem
 	# representa o time e o nocauteado (dois no mesmo tick = empate).
 	if _duo_first_ko() and _duo_any_dead():
-		duo_view(1 if duo_f[1].hp <= duo_f[3].hp else 3, 2 if duo_f[2].hp <= duo_f[4].hp else 4)
+		duo_view(_duo_best(1, true), _duo_best(2, true))
 	else:
-		duo_view(_duo_best(1, 3), _duo_best(2, 4))
+		duo_view(_duo_best(1), _duo_best(2))
 	for seat in duo_f:
 		duo_f[seat].game_over = true
 	# fora do primeiro nocaute vale a soma da vida do time: decide a luta que acaba por tempo
 	var hp = [p1.hp, p2.hp]
 	var shown = [p1, p2]
 	if not (_duo_first_ko() and _duo_any_dead()):
-		p1.hp = Utils.int_max(duo_f[1].hp, 0) + Utils.int_max(duo_f[3].hp, 0)
-		p2.hp = Utils.int_max(duo_f[2].hp, 0) + Utils.int_max(duo_f[4].hp, 0)
+		# times de tamanho diferente: vale a media, senao 1x3 por tempo seria sempre do time de 3
+		var sums = [_duo_side_hp(1) * duo_side(2).size(), _duo_side_hp(2) * duo_side(1).size()]
+		p1.hp = sums[0]
+		p2.hp = sums[1]
 	.end_game()
 	shown[0].hp = hp[0]
 	shown[1].hp = hp[1]
@@ -627,6 +775,11 @@ func duo_ghost_data(md):
 		return md
 	var d = md.duplicate(true)
 	d.erase("duo")
+	var big = []
+	for side in [1, 2]:
+		if (p1 if side == 1 else p2).id in md.get("duo_big", []):
+			big.append(side)
+	d["duo_big"] = big
 	for side in [1, 2]:
 		var f = p1 if side == 1 else p2
 		if f.id > 2:
@@ -646,7 +799,7 @@ func duo_copy_four(ghost, fast):
 	var opp = [p1.opponent, p2.opponent]
 	var all = objects
 	objects = []
-	for pair in [[1, 2], [3, 4]]:
+	for pair in duo_cover():
 		duo_view(pair[0], pair[1])
 		ghost.duo_view(pair[0], pair[1])
 		ghost._duo_pair_opp()
@@ -731,7 +884,7 @@ func _duo_copy_preview(ghost):
 	var view = [p1, p2]
 	var all = objects
 	objects = []
-	for pair in [[1, 2], [3, 4]]:
+	for pair in duo_cover():
 		duo_view(pair[0], pair[1])
 		ghost.duo_view(pair[0], pair[1])
 		ghost._duo_pair_opp()
@@ -749,8 +902,9 @@ func _duo_copy_preview(ghost):
 		if e[1] != null:
 			for k in e[1]:
 				ghost.duo_f[e[0].id].set(k, e[1][k])
-	for seat in [3, 4]: # o golpe que o bot ja escolheu neste turno nao aparece
-		ghost.duo_f[seat].queued_action = null
+	for seat in duo_f: # o golpe que o bot ja escolheu neste turno nao aparece
+		if not seat in duo_panels:
+			ghost.duo_f[seat].queued_action = null
 	ghost.duo_opp = duo_opp.duplicate()
 	ghost._duo_opening = _duo_opening.duplicate()
 	ghost._duo_bonus = _duo_bonus.duplicate()
@@ -777,6 +931,31 @@ func _duo_copy_preview(ghost):
 				bad.append([seat, a.current_state().name, b.current_state().name, str(a.get_pos()), str(b.get_pos()),
 						[a.hp, foe, combo], [b.hp, b.opponent.id, b.combo_count]])
 		_ai_batch_ev({"ev": "duo_preview", "t": current_tick, "bad": bad, "new_ms": ghost._duo_new_ms, "copy_ms": copy_ms, "objs": [active_objects.size(), ghost.objects.size()]})
+
+# Previa "one turn" (PreviewTurn.gd): anda ate alguem que estava ocupado poder escolher de novo, que e quando
+# a luta real abre a proxima vez; segura a pose um instante e recomeca.
+const TURN_HOLD_MS = 1200
+var _turn_busy = {}
+var _turn_end_ms = 0
+
+func ghost_tick():
+	if not Global.has_meta("enemyai_next_turn") or not Global.get_meta("enemyai_next_turn") or preload("res://EnemyAI/PreviewTurn.gd").plain_online(match_data):
+		return .ghost_tick()
+	if _turn_end_ms > 0:
+		if OS.get_ticks_msec() > _turn_end_ms + TURN_HOLD_MS:
+			_turn_end_ms = OS.get_ticks_msec()
+			emit_signal("ghost_finished")
+		return
+	.ghost_tick()
+	for f in (duo_f.values() if duo else [p1, p2]):
+		if f.hp <= 0:
+			continue
+		if not f.state_interruptable:
+			_turn_busy[f.id] = true
+		elif _turn_busy.has(f.id):
+			_turn_end_ms = OS.get_ticks_msec()
+	if _turn_end_ms > 0:
+		_ai_batch_ev({"ev": "preview_turn", "t": current_tick, "ticks": ghost_simulated_ticks})
 
 func simulate_one_tick():
 	.simulate_one_tick()

@@ -10,19 +10,20 @@ extends Node
 
 var game = null
 var seat = 1
+var panel = 0 # menu da tela que ele usa (0 = o do proprio assento)
 var rng = RandomNumberGenerator.new()
 var _wait_ms = -1
 var _turns = 0
 var _picked = {}
 
 func _ready():
-	rng.seed = int(Global.get_meta("ai_batch").get("opts", {}).get("seed", 1)) + 7
+	rng.seed = int(Global.get_meta("ai_batch").get("opts", {}).get("seed", 1)) + 6 + seat
 
 func _panel():
 	var main = game.find_parent("Main") if game else null
 	if main == null:
 		return null
-	return main.find_node("P" + str(seat) + "ActionButtons", true, false)
+	return main.find_node("P" + str(panel if panel > 0 else seat) + "ActionButtons", true, false)
 
 func _process(_delta):
 	if game == null or not is_instance_valid(game) or game.game_finished:

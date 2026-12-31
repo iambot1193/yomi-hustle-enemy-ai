@@ -713,6 +713,8 @@ func _ready():
 			id = int(tp_opt) if tp_opt != null else 0
 			if duo_seat > 0:
 				id = duo_seat
+				# 2v2: vale a lista da tela de personagem (game.match_data ainda e nulo aqui)
+				difficulty = int(clamp(int(main.match_data.get("duo_level", difficulty)), 0, 3))
 			experimental_speedup = ModOptions.get_setting("_EnemyAIOptions", "experimental_speedup")
 			var rnd = ModOptions.get_setting("_EnemyAIOptions", "random_ai")
 			if rnd != null:
@@ -771,7 +773,9 @@ func _ready():
 			# game.get_player(ai_id) (log da decisao, menu, painel) -> NIL.get() mata o
 			# processo no release (§2). O assento real da IA aqui e `id`.
 			ai_id = id
-			if duo_seat > 2 or (id > 0 and ModOptions.get_setting("_EnemyAIOptions", "hide_enemy_moves") != false):
+			# duas pessoas no mesmo time: o menu P2 da tela e da 2a pessoa, e os dos bots ja nascem fora dela
+			var own = duo_seat > 0 and game._duo_panel_seats(main.match_data) != [1, 2]
+			if not own and (duo_seat > 2 or id > 0 and ModOptions.get_setting("_EnemyAIOptions", "hide_enemy_moves") != false):
 				var hp = preload("res://EnemyAI/HidePanel.gd").new()
 				hp.main = main
 				hp.seat = id
@@ -784,7 +788,7 @@ func _ready():
 		# usa a simulacao de sempre, com os knobs que ja existiam por
 		# difficulty (self_leeway, frames_to_simulate, o passe extra do Hard).
 		if difficulty == 3 and use_v4 and not show_engine and not _batch_seat_max_ms():
-			MAX_DECISION_MS = BOSS_DECISION_MS if duo_seat == 0 else BOSS_DECISION_MS / 3 # 3 IAs pensam em fila
+			MAX_DECISION_MS = BOSS_DECISION_MS if duo_seat == 0 else BOSS_DECISION_MS / 3 # ate 3 IAs pensam em fila
 		engine = "frame" if difficulty == 0 else "sim"
 		if show_engine:
 			engine = "show"
@@ -1301,7 +1305,7 @@ func _refresh_buttons(fighter_id):
 # 2v2: o jogo so tem painel pro 1 e pro 2. O do 3 e do 4 nasce escondido, so pra IA ler o menu.
 func _duo_panel(fighter_id):
 	var ab = load("res://ui/ActionSelector/ActionButtons.tscn").instance()
-	var pid = fighter_id + (10 if game.duo_net != null else 0) # online: id que nao e lado da rede
+	var pid = fighter_id + (10 if game.duo_panels != [1, 2] else 0) # id que nao e o de um menu da tela
 	ab.name = "P" + str(pid) + "ActionButtons"
 	ab.player_id = pid
 	main.add_child(ab)
@@ -1318,7 +1322,7 @@ func _duo_panel_init(ab, fighter_id):
 
 func _buttons_for(fighter_id):
 	var action_buttons_name = "P"+str(fighter_id if game.duo else 2-fighter_id%2)+"ActionButtons"
-	if game.duo and game.duo_net != null: # P1 e P2 da tela sao das pessoas: a IA le paineis proprios
+	if game.duo and game.duo_panels != [1, 2]: # P1 e P2 da tela sao das pessoas: a IA le paineis proprios
 		action_buttons_name = "P1" + str(fighter_id) + "ActionButtons"
 	# 2026-12-09 (log do modo contra humano): o painel nao era achado (ab=False) -> menu
 	# vazio, IA so dava Continue e nunca travava o P2. Null nao entra mais no cache
@@ -4156,8 +4160,6 @@ func _duo_four_sim(mv, my_ex, id, top, opp_extra):
 		g.duo_f[s].queued_action = null
 	var me = g.duo_f[id]
 	var op = me.opponent
-	var mate = g.duo_f[id + 2 if id < 3 else id - 2]
-	var foe2 = g.duo_f[op.id + 2 if op.id < 3 else op.id - 2]
 	op.queued_action = top.action
 	op.queued_data = top.data
 	if opp_extra != null:
@@ -4166,7 +4168,9 @@ func _duo_four_sim(mv, my_ex, id, top, opp_extra):
 	me.queued_data = mv.data
 	me.queued_extra = my_ex
 	_sim_turn_taken(me, op)
-	var hp = [me.hp, op.hp, foe2.hp, mate.hp]
+	var mates = g.duo_mates(id)
+	var foes = g.duo_side(op.id)
+	var hp = [me.hp, _duo_hp(g, foes), _duo_hp(g, mates)]
 	var me_free = false
 	var op_free = false
 	for t in range(FRAMES_TO_SIMULATE * 2):
@@ -4175,7 +4179,13 @@ func _duo_four_sim(mv, my_ex, id, top, opp_extra):
 		op_free = op_free or op.state_interruptable or op.dummy_interruptable or op.state_hit_cancellable
 		if me.hp <= 0 or (t >= FRAMES_TO_SIMULATE - 1 and me_free) or (me_free and op_free):
 			break
-	return [hp[1] - op.hp + hp[2] - foe2.hp, hp[0] - me.hp, hp[3] - mate.hp]
+	return [hp[1] - _duo_hp(g, foes), hp[0] - me.hp, hp[2] - _duo_hp(g, mates)]
+
+func _duo_hp(g, seats):
+	var sum = 0
+	for s in seats:
+		sum += g.duo_f[s].hp
+	return sum
 
 func _duo_adjust(matrix, my_moves, top, opponent_extra, extra, id):
 	if DUO_W <= 0 or not game.duo_others_alive(id):

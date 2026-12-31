@@ -4668,3 +4668,64 @@ atraso/variacao/perda). 120 a 350 ms e ate 8% de perda, corte de 8 s: 0 ticks di
 - Bateria final: 1v1 6/6 identicas, regras 10, vitoria 6, regressao 29, Boss 5, mods 4, online 32 ok. 3 `boot_hang` com a maquina cheia, refeitos ok.
 - **Aberto:** 1 crash 0xc0000005 no 2v2 OFFLINE (20261230-103933/4-1, Mutant x Wizard, humano falso rapido, tick 980, depois das decisoes e antes
   da previa). Replay ok e 6 repeticoes com dump (`hr.json`) sem cair. Causa desconhecida.
+
+**1.2.1 (build 198-dific, 2026-12-30), depois da 1a luta 2v2 pela Steam real (1.2.0 publicada as 11:30):**
+- A luta abriu e rodou com 2 contas. Queixa: "o player 2 nao ve o menu dele". O menu existia, na direita, com a vida
+  dele na esquerda; o menu cheio da esquerda era o do aliado (so previsao). Ocupado, o proprio menu so tem "Hold".
+- `DuoHud._dock_menus`: o botao do canto troca vida e menu juntos; o player 2 ja abre com os dois na esquerda. So troca
+  de lugar na tela, cada painel continua com o seu lado da rede. Volta ao normal no 1v1 e no replay.
+- `DuoMenu._tip_build`: janela ao ligar o 2v2 (OK + checkbox "Don't show again", arquivo `user://enemyai_2v2_tip_off`).
+- "freeze on ready" so da uma pausa curta na previa; "afterimages" OFF e o que tira as copias. O jogo nao tem opcao
+  de prever so o proximo golpe.
+- Checado: online 2v2, revanche, 2v2/1v1 e resync com 0 diferencas; telas do host, convidado e offline olhadas.
+- `DuoMenu`: o botao "Mode" ficava em cima da grade quando ha muitos personagens de mod. Virou `1v1 | 2v2` encostado no topo,
+  entre o P1 e as opcoes da luta, com as listas embaixo. Decisao do usuario: um visual so (3 vistas + botao View foram descartadas).
+  `_mode` continua existindo escondido: guarda texto e trava, usados por NetTest e ModMain.
+- Dificuldade no menu tambem no 2v2 offline (`match_data.duo_level`; comeca com o valor do Mod Options). `AIController._ready` roda
+  ANTES de `Game.match_data` existir contra humano: ler de `main.match_data` (com `game.match_data` caiu 3 de 3).
+- Listas ficavam travadas no offline depois de uma partida online: liberadas em `_refresh`.
+
+**Times livres no offline (build 199-times):**
+- `match_data.duo` = nomes dos assentos 3, 4, 5...; "" = vazio. Impar = azul, par = vermelho: 1x3 e `["", "B", "", "C"]` (1 contra 2, 4 e 6).
+  O motor nao supoe mais 4 lutadores (`duo_side`, `duo_mates`, `duo_cover`). Mais de 4: outra linha em `DuoMenu.ROWS` e outra lista.
+- `match_data.duo_humans` = pessoas neste PC (`[1]`, `[1, 2]` rival, `[1, 3]` aliada). Maximo 2: a tela tem 2 menus de golpe.
+  Pessoa no assento 3 usa o menu P2 da tela (`duo_panels`); os bots leem paineis proprios, como no online.
+- Fim por tempo compara a media de vida do time (na soma, o time de 3 ganharia sempre). Empate de tamanho: igual a antes.
+- Previa: Main punha a jogada do menu P2 no lutador 2, que no online e um bot. Agora vai pro 3.
+- Online segue 2 pessoas contra 2 bots.
+
+**build 201-vistas:** botoes `1v1 / Teams` e View fixos no topo; View muda so as opcoes de time (3 vistas) (`user://enemyai_2v2_view`), pedidas de volta pelo usuario. Botao do canto embaixo do
+botao de zoom, paginas sempre 1,2 | 3,4 | 5,6 (com amigo no mesmo PC tambem; o menu da pessoa 3 vai pra esquerda na pagina dela).
+Previa "one turn" (`PreviewTurn.gd` + `Duo.ghost_tick`): o jogo simula 90 quadros fixos; aqui para quando alguem ocupado volta a poder escolher. Nao achei mod que faca isso.
+
+**build 202-cartoes:** menu de times = cartoes lado a lado (P2, P3...), `+` poe, `x` tira ("None" saiu das listas). Maximo `MAX = 6` em `DuoMenu.gd`;
+cada cartao novo sai do laco, basta subir o numero. So 1 amigo no mesmo PC (a tela tem 2 menus de golpe) e online continua 2 pessoas x 2 bots.
+Testado: 1x5, 3x3 com amigo, 1x2, replay de 1x5 e 3x3 igual, 1x5 com mods ate o fim, 1x5 Boss (~1,5 s por decisao, por bot).
+
+**build 203-pronto:** o usuario escolheu a vista 3: botao View e as vistas 1 e 2 sairam (a janela abre ao clicar em Teams; `Edit teams` reabre).
+Quem falta dar Lock In: `Duo.duo_ready(seat)`; visto verde / tres pontos em `DuoIcon.gd`, texto "Waiting: ..." em `DuoHud.gd`. No convidado online os bots so aparecem prontos junto com o host.
+
+**build 205-zoom:** numero dentro da seta (`duo_number`), etiqueta com o dono em cima da lista de golpes. Neste PC a lista segue o par mostrado
+(`DuoHud._follow_lists`: some a de quem nao esta no par; quando a pessoa do par ja escolheu, pula pro par de quem falta; par so de bots mantem a ultima lista).
+Zoom automatico tirado a pedido (`_frame_all`): so a roda do mouse / botao do jogo; a camera ainda segue o meio dos vivos.
+
+**build 206-abas:** o botao de duas setas virou uma aba por par com os numeros (`_draw_tab`); em par so de bots a etiqueta da lista diz "(3 and 4 are bots)".
+Numero na luta = numero do cartao (`match_data.duo_numbers`, assento -> numero): P2 no azul senta no 3, mas aparece como 2 azul. Pares do HUD
+por numero, de qualquer time (`DuoHud._pairs`; o motor segue com `duo_cover`). Seta menor e do mesmo tamanho em qualquer zoom; "Waiting" com nome na cor do time.
+
+**build 207-bots:** lugar de bot mostra so "3 BOT ENEMY" / "3 BOT ALLY" na cor do time; em par so de bots nenhuma lista de golpes aparece (na vez nova a tela volta pra pessoa).
+
+**build 208-big:** opcao "Big bots" (`match_data.duo_big` = assentos com 2x de vida e tamanho; `Duo._duo_grow` dobra desenho, corpo, golpes e
+agarroes; projetil e distancia andada nao). Golpes do bot aparecem na cor do time (`DuoMoves.gd`, marcas da abertura do turno em `duo_options`).
+Online: 2v2 so com a mesma versao nos 2 PCs (`DuoMenu._peer_ok`), 1v1 online sem nada do mod (`PreviewTurn.plain_online`); `DuoLobby.gd` marca
+"2v2"/"old" na lista da sala da Steam (so testado com cartao falso). Teste do amigo sem mod: opts `no_hello` + `net_force`.
+**build 209-player:** o cartao do P2 estava em "Bot" no GO e a tela nao deixava claro: botao agora BOT / PLAYER (verde) e a linha "Players: ... Bots: ..."; o lote clica no botao de verdade.
+
+**1.2.1 publicada 2026-12-30 16:59 (build 209). 1.2.2 (build 213-resync):** resync no 2v2 online fechava o jogo (0xc0000005) ou parava a luta.
+Causa (2 dumps): `ActionButtons._send_ui_action` espera 2 quadros e chama `update_buttons`; luta refeita nesse meio = lutador que ja morreu.
+Vale para os 2 menus da tela (clique ou Lock In da pessoa) e, no host, para os menus escondidos dos bots (`AIController._duo_panel`).
+Correcao em `DuoNet`: `_shut_panels` fecha os da tela e para o `_process` de todos, 6 quadros depois a luta e refeita, `_open_panels` religa no fim de
+`_born_step`. `_reopen` (reserva) reabre menu escondido com a vez aberta. 180 resyncs (`net_act` com `gap: 1`) sem falha; antes 1 a cada ~13 a 31.
+O build 211 passou 48 resyncs e ainda caia: resync raro no teste (a cada 40 ticks) nao prova nada, usar `gap` baixo e `net_click`.
+Pilha do dump: `dump_gdstack.py` precisa do pacote `minidump` (venv a parte). Com procdump ligado, 2 de 16 pares ficaram presos no boot, antes do mod.
+1.2.2 publicada 2026-12-30 23:38 (conferida: tamanho, descricao, notas). Falta testar o resync pela Steam com 2 contas.

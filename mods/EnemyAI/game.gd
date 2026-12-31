@@ -5,7 +5,7 @@ extends "res://game.gd"
 # ser um literal inline no print() la embaixo (_ready), nao so a const abaixo
 # -- ja tentou usar so a const e so comentario acima e os dois quebraram o
 # grep (pegou o texto errado). Atualize a string nos dois lugares junto.
-const _BUILD_TAG = "194-resync"
+const _BUILD_TAG = "213-resync"
 
 # ponytail: estatisticas de uso de golpe por partida (autoplay). Usa os sinais
 # reais que o vanilla ja dispara (on_parry/on_block/on_player_acted, conectados
@@ -42,7 +42,7 @@ var _observer = null
 # (call_multilevel): o do res://game.gd ja roda antes deste. Chamar ._ready() ou
 # ._process() aqui rodava o do jogo 2x (apontado por dev de mod, 2026-12-10).
 func _ready():
-	print("EnemyAI: build 194-resync")
+	print("EnemyAI: build 213-resync")
 	# partida online: o mod nao mexe em nada (sem IA, sem Observer, sem log)
 	if _ai_online():
 		return
@@ -81,13 +81,15 @@ func _ready():
 	elif not is_ghost and Global.has_meta("ai_batch") and Global.get_meta("ai_batch").get("opts", {}).get("fake_human", 0) > 0:
 		# §93: caminho contra humano no lote -- IA pelo caminho normal (sem ai_id, le o
 		# assento das opcoes do mod) e FakeHuman jogando o outro assento pela interface.
-		_ai_human_controllers(int(Global.get_meta("ai_batch").opts.fake_human))
-		var fh = preload("res://EnemyAI/FakeHuman.gd").new()
-		fh.game = self
-		fh.seat = int(Global.get_meta("ai_batch").opts.fake_human)
-		add_child(fh)
+		var people = _ai_human_controllers(int(Global.get_meta("ai_batch").opts.fake_human))
+		for i in range(people.size()):
+			var fh = preload("res://EnemyAI/FakeHuman.gd").new()
+			fh.game = self
+			fh.seat = people[i]
+			fh.panel = i + 1 if people.size() > 1 else people[i]
+			add_child(fh)
 	elif not is_ghost and (Global.has_meta("ai_batch") or _ai_option("autoplay", false)):
-		for pid in ([1, 2, 3, 4] if _ai_duo_names() != null else [1, 2]):
+		for pid in _ai_duo_seats():
 			var c = preload("res://EnemyAI/AIController.tscn").instance()
 			c.ai_id = pid
 			add_child(c)
@@ -123,19 +125,33 @@ func _ai_duo_names():
 	var m = find_parent("Main")
 	if names == null and m != null and m.get("match_data") is Dictionary:
 		names = m.match_data.get("duo")
-	return names if names is Array and names.size() == 2 else null
+	return names if names is Array and not names.empty() else null
+
+# assentos ocupados: 1, 2 e os nomes nao vazios de match_data.duo (3, 4, 5...)
+func _ai_duo_seats():
+	var seats = [1, 2]
+	var names = _ai_duo_names()
+	for i in range(names.size() if names != null else 0):
+		if names[i] != "":
+			seats.append(i + 3)
+	return seats
 
 # Contra humano: 1 IA no 1v1 (o assento vem da opcao do mod); no 2v2, uma em cada assento livre.
 func _ai_human_controllers(human):
 	if is_ghost or _ai_duo_names() == null or Network.multiplayer_active:
 		add_child(preload("res://EnemyAI/AIController.tscn").instance())
-		return
-	set("duo_human", human)
-	for seat in [1, 2, 3, 4]:
-		if seat != human:
+		return [human]
+	var people = [human]
+	var m = find_parent("Main")
+	if m != null and m.match_data.get("duo_humans") is Array: # escolhido na tela de personagem
+		people = m.match_data.duo_humans
+	set("duo_human", people[0])
+	for seat in _ai_duo_seats():
+		if not seat in people:
 			var c = preload("res://EnemyAI/AIController.tscn").instance()
 			c.duo_seat = seat
 			add_child(c)
+	return people
 
 func start_game(singleplayer, match_data):
 	if not is_ghost and Global.has_meta("ai_batch"):

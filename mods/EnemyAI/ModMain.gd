@@ -153,11 +153,44 @@ func _batch_boot(path):
 		menu._toggle()
 		var want = cfg.opts.get("duo_pick", []) # escolhe na lista, como o jogador
 		for i in range(want.size()):
-			var list = [menu._ally, menu._foe][i]
+			if want[i] == "None":
+				menu._on_remove(i + 1)
+				continue
+			if not menu._used[i + 1]:
+				menu._on_add()
+			var list = menu._lists[i]
 			menu._fill(list)
 			for j in range(list.get_item_count()):
 				if list.get_item_text(j) == want[i]:
 					list.select(j)
+		yield(get_tree().create_timer(cfg.opts.duo_menu / 1000.0), "timeout")
+		menu._win.show()
+		var friend = -1
+		for t in cfg.opts.get("duo_teams", []): # [linha, vermelho?, pessoa?]
+			menu._red[int(t[0])] = t[1]
+			if t[2]:
+				friend = int(t[0])
+		menu._refresh()
+		if friend >= 0: # clique de verdade no botao, como a pessoa
+			yield(get_tree().create_timer(0.5), "timeout")
+			var b = menu._rows[friend][2]
+			for down in [true, false]:
+				var ev = InputEventMouseButton.new()
+				ev.button_index = BUTTON_LEFT
+				ev.pressed = down
+				ev.position = b.get_global_rect().get_center() * OS.window_size / menu.get_viewport_rect().size
+				ev.global_position = ev.position
+				Input.parse_input_event(ev)
+				yield(get_tree().create_timer(0.1), "timeout")
+			print("EnemyAI lote: clique em P", friend + 2, " -> ", b.text)
+		if cfg.opts.has("duo_level"):
+			menu._diff.select(int(cfg.opts.duo_level))
+		menu._big.pressed = bool(cfg.opts.get("duo_big", false))
+		if cfg.opts.has("duo_tip"): # aperta OK, com "Don't show again" marcado (true) ou nao, e espera de novo
+			var col = menu._tip.get_child(0)
+			col.get_child(1).pressed = cfg.opts.duo_tip
+			yield(get_tree().create_timer(3.0), "timeout")
+			col.get_child(2).emit_signal("pressed")
 		yield(get_tree().create_timer(cfg.opts.duo_menu / 1000.0), "timeout")
 		menu.go()
 		return

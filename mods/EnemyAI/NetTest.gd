@@ -74,7 +74,7 @@ func _menu():
 	return _css().get_node("EnemyAIDuoMenu")
 
 func _menu_ready():
-	return not _menu()._mode.disabled
+	return not _menu()._mode.disabled or bool(cfg.opts.get("net_force", false))
 
 # o host clica no botao de modo e escolhe os bots nas listas, como uma pessoa
 func _set_mode():
@@ -84,6 +84,7 @@ func _set_mode():
 		var want = int(cfg.opts.get("net_modes", [1, 1, 1, 1])[_round - 1]) == 1
 		if m.on != want:
 			m._toggle()
+			m._big.pressed = bool(Global.get_meta("ai_batch").get("opts", {}).get("duo_big", false)) if Global.has_meta("ai_batch") else false
 		if not want:
 			return
 		for i in [0, 1]:
@@ -191,7 +192,7 @@ func _act():
 	_acted = int(a.get("n", 1)) <= 1
 	if not _acted: # repete 40 ticks depois
 		a.n = int(a.n) - 1
-		a.at = _last_tick + 40
+		a.at = _last_tick + a.get("gap", 40)
 	_ev({"ev": "net_act", "do": a["do"], "t": _last_tick})
 	match a["do"]:
 		"forfeit":
@@ -224,7 +225,35 @@ func _rematch():
 	_last_tick = -1
 	yield(_play(), "completed")
 
+# luta parada ha 8 s: anota o que cada lado espera
+var _stuck = [-2, 0]
+func _watch_stuck():
+	if not is_instance_valid(_game) or _game.get("duo_f") == null or _game.game_finished:
+		return
+	if _stuck[0] != _game.current_tick:
+		_stuck = [_game.current_tick, OS.get_ticks_msec() + 8000]
+	elif OS.get_ticks_msec() > _stuck[1]:
+		_stuck[1] = OS.get_ticks_msec() + 20000
+		var f = {}
+		for s in _game.duo_f:
+			var x = _game.duo_f[s]
+			f[s] = [x.hp, x.state_interruptable, x.queued_action, x.busy_interrupt]
+		var ab = []
+		for i in [1, 2]:
+			var p = Network.action_button_panels.get(i)
+			ab.append([p.active, p.visible, p.locked_in, p.lock_in_pressed] if is_instance_valid(p) else null)
+		var net = _game.duo_net
+		_ev({"ev": "net_stuck", "t": _game.current_tick, "f": f, "turn": [_game.p1_turn, _game.p2_turn, _game.is_waiting_on_player()], "ab": ab,
+				"ticks": Network.ticks, "sync": [Network.turn_synced, Network.can_open_action_buttons], "ready": Network.turns_ready,
+				"commit": [Network.commit_sent, Network.reveal_sent], "hash": [Network.commit_hashes[1] != "", Network.commit_hashes[2] != ""],
+				"rm": [ReplayManager.playback, ReplayManager.resimulating], "net": [net._born, net._held != null, net._rs, net._thought, net.bots_ready()] if is_instance_valid(net) else null})
+
 func _physics_process(_delta):
+	_watch_stuck()
+	if cfg.opts.get("net_click"): # alguem mexendo no menu sem parar: pega clique pendente na hora do resync
+		var panel = Network.action_button_panels.get(Network.player_id)
+		if is_instance_valid(panel) and panel.is_visible_in_tree():
+			panel.send_ui_action("Continue") # sem o golpe: aqui ninguem apertou botao, iria sem direcao
 	if cfg.opts.get("net_friend") == "none" and cfg.opts.net == "join":
 		var m = _css().get_node_or_null("EnemyAIDuoMenu") if _css() else null
 		if m:

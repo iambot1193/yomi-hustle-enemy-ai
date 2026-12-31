@@ -39,6 +39,11 @@ func _ready():
 		_ctrl.append(c)
 
 func _exit_tree():
+	if _rs == null:
+		_open_panels()
+	else: # a luta refeita religa ao nascer; se ela nao vier (o outro saiu bem agora), religa sozinho
+		for panel in _all_panels():
+			get_tree().create_timer(8.0).connect("timeout", panel, "set_process", [true])
 	if Global.has_meta("ai_net_bots") and Global.get_meta("ai_net_bots") == get_instance_id():
 		Global.remove_meta("ai_net_bots")
 
@@ -155,11 +160,42 @@ func _born_step():
 	if Network.player_name_colors.get(key) is Dictionary:
 		Network.player_name_colors.erase(key)
 		_born = 0
+		_open_panels()
 		Network.rpc_("end_turn_simulation", [game.current_tick, Network.player_id])
 
+# Lock In dado com a luta velha esperando so termina 2 quadros depois: caia no lutador da luta nova, e ela parava ou o
+# jogo fechava. Menu fechado do pedido aceito ate a vez nova abrir (activate do jogo religa tudo).
+func _shut_panels():
+	for i in [1, 2]:
+		var panel = Network.action_button_panels.get(i)
+		if is_instance_valid(panel):
+			panel.active = false
+			panel.locked_in = true
+			panel.hide()
+	for panel in _all_panels():
+		panel.buffered_ui_actions = []
+		panel.set_process(false)
+
+# os 2 da tela e, no host, os escondidos que os bots usam (AIController._duo_panel)
+func _all_panels():
+	var out = []
+	for panel in Network.action_button_panels.values() + get_tree().root.get_node("Main").get_children():
+		if is_instance_valid(panel) and panel is ActionButtons and not panel in out:
+			out.append(panel)
+	return out
+
+func _open_panels():
+	for panel in _all_panels():
+		panel.buffered_ui_actions = []
+		panel.set_process(true)
+
 func _resync_step():
+	_shut_panels()
 	if _rs.get("done"): # luta velha, esperando a nova nascer
 		return
+	# clique no menu so termina 2 quadros depois; com a luta ja refeita ele atualizava os botoes de um lutador que
+	# ainda nao nasceu e o jogo fechava (ActionButtons.update_buttons). Menu fechado primeiro, luta refeita depois.
+	_rs.n = _rs.get("n", 0) + 1
 	if not Network.commit_sent: # tranca o envio; reveal_sent evita mandar uma revelacao vazia
 		Network.commit_sent = true
 		Network.reveal_sent = true
@@ -169,7 +205,7 @@ func _resync_step():
 	if peer is Dictionary and not _rs.ok:
 		_rs.ok = true
 		Network.rpc_("sync_name_color", [RESYNC + Network.player_id, {"at": _rs.at, "ok": true}])
-	if not late and not (peer is Dictionary and peer.get("ok")):
+	if _rs.n < 6 or not late and not (peer is Dictionary and peer.get("ok")):
 		return
 	var target = _rs.at
 	if peer is Dictionary and peer.get("at") is int:
@@ -187,6 +223,25 @@ func _resync_step():
 	Network.can_open_action_buttons = false
 	game.duo_resync(target)
 
+# Depois de ressincronizar, as vezes o jogo descarta o aviso de vez nova: vez aberta nos 2 PCs e o menu de um deles
+# escondido, com a luta parada pra sempre. Aqui o aviso e repetido pelo caminho do proprio jogo.
+var _hidden_ms = 0
+
+func _reopen():
+	var panel = Network.action_button_panels.get(Network.player_id)
+	var shut = is_instance_valid(panel) and not panel.active and not panel.visible
+	if not shut or Network.commit_sent or _held != null or _born > 0 or not Network.turn_synced or not Network.can_open_action_buttons \
+			or game.duo_f[mine].hp <= 0 or not (game.p1_turn and game.p2_turn) or not game.is_waiting_on_player():
+		_hidden_ms = OS.get_ticks_msec()
+	elif OS.get_ticks_msec() - _hidden_ms > 1500:
+		_hidden_ms = OS.get_ticks_msec()
+		print("EnemyAI 2v2: menu escondido com a vez aberta, reabrindo (tick ", game.current_tick, ")")
+		if Global.has_meta("ai_batch"):
+			game._append_jsonl(Global.get_meta("ai_batch").events, {"ev": "net_reopen", "t": game.current_tick})
+		var ui = get_tree().root.get_node("Main").ui_layer
+		ui.actionable = false
+		ui.on_player_actionable()
+
 func _process(_delta):
 	if _rs != null:
 		_resync_step()
@@ -201,6 +256,7 @@ func _process(_delta):
 		var panel = Network.action_button_panels.get(Network.player_id)
 		if is_instance_valid(panel):
 			panel.hide()
+	_reopen()
 	if Network.commit_sent or not Network.turn_synced or not game.is_waiting_on_player() or not bots_ready():
 		return
 	if _held != null:

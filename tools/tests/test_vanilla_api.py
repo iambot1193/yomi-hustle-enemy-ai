@@ -24,7 +24,7 @@ PCK_EXTRACT = ROOT / "tools" / "dump" / "pck_extract.py"
 # Nomes que o vanilla nao tem e o mod pode usar. Nome novo aqui so depois de conferir.
 ALLOWED = {
     # API do Godot 3.5 que o vanilla nao usa em lugar nenhum
-    "is_item_disabled", "set_script", "find_parent", "iterations_per_second", "get_signal_list",
+    "is_item_disabled", "rect_pivot_offset", "to_x", "to_y", "set_font", "pop", "add_text", "push_align", "push_color", "draw_string", "content_margin_left", "add_icon_override", "darkened", "content_margin_right", "GROW_DIRECTION_BOTH", "grow_vertical", "set_script", "find_parent", "iterations_per_second", "get_signal_list",
     "get_signal_connection_list", "READ_WRITE", "seek_end", "get_class", "lightened", "get_datetime",
     "render_target_update_mode", "render_loop_enabled", "is_hovered", "set_bind_ip", "set_window_title", "window_minimized", "get_item_metadata", "set_item_metadata", "UPDATE_DISABLED", "get_path_to",
     # MultiHustle, so dentro de `if multihustle`
